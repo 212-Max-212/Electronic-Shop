@@ -1,35 +1,44 @@
-ElectronicsStore
+# ElectronicsStore
 
-University project
+**University Project**
 
-Technologies
+Store for electronic products, developed as a university project.
 
-Java
+---
 
-JavaFX
+## Technologies
 
-PostgreSQL
+- Java
+- JavaFX
+- PostgreSQL
+- Maven
 
-Maven
+---
 
-Features
+## Features
 
-Product catalogue with search, filtering and sorting
+- Product catalogue with search, filtering and sorting
+- Product details, specifications and reviews
+- Shopping cart and order management
+- User accounts and order history
+- Administration of products, categories, stock and orders
 
-Product details, specifications and reviews
+---
 
-Shopping cart and order management
+## Database
 
-User accounts and order history
+The PostgreSQL database stores information about:
 
-Administration of products, categories, stock and orders
+- Users and their roles
+- Products, brands and categories
+- Product images and specifications
+- Reviews and ratings
+- Shopping carts and cart items
+- Orders and order items
 
-Database
+---
 
-The PostgreSQL database contains tables for users, products, categories, brands, reviews, shopping carts and orders.
+## Authors
 
-Authors
-
-Maksym Demydov
-
-Denys Yakubets
+- **Maksym Demydov**
+- **Denys Yakubets**
