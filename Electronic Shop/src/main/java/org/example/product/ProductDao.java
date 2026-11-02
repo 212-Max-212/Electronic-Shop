@@ -1,0 +1,26 @@
+package org.example.product;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+public interface ProductDao {
+    Product create(Product product);
+
+    Product findById(Long id);
+
+    Product findByName(String name);
+
+    List<Product> findByCategory(Long categoryId);
+
+    List<Product> findByBrand(Long brandId);
+
+    List<Product> findAllAvailable();
+
+    List<Product> findInPriceRange(BigDecimal lowerPrice, BigDecimal upperPrice);
+
+    List<Product> findAll();
+
+    void update(Product product);
+
+    void deactivate(Long id);
+}
