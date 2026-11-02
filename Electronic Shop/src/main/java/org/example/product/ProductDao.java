@@ -23,4 +23,6 @@ public interface ProductDao {
     void update(Product product);
 
     void deactivate(Long id);
+
+    void reactivate(Long id);
 }

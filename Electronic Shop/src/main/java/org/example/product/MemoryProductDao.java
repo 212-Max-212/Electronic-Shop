@@ -3,7 +3,7 @@ package org.example.product;
 import java.math.BigDecimal;
 import java.util.*;
 
-public class InMemoryProductDao implements ProductDao {
+public class MemoryProductDao implements ProductDao {
 
     private final Map<Long, Product> data = new HashMap<>();
     private long sequence = 0;
@@ -20,7 +20,7 @@ public class InMemoryProductDao implements ProductDao {
     @Override
     public Product findById(Long id) {
         Product product = data.get(id);
-        if (product == null) throw new NoSuchElementException("Product not found: " + id);
+        if (product == null) throw new NoSuchElementException("Product with id: " + id + " not found");
 
         return product;
     }
@@ -31,14 +31,14 @@ public class InMemoryProductDao implements ProductDao {
                 .stream()
                 .filter(p -> p.name().equals(name))
                 .findFirst()
-                .orElseThrow(() -> new NoSuchElementException("Product not found: " + name));
+                .orElseThrow(() -> new NoSuchElementException("Product " + name + " not found"));
     }
 
     @Override
     public List<Product> findByCategory(Long categoryId) {
         return data.values()
                 .stream()
-                .filter(p -> Objects.equals(p.categoryId(),categoryId))
+                .filter(p -> Objects.equals(p.categoryId(), categoryId))
                 .toList();
     }
 
@@ -46,7 +46,7 @@ public class InMemoryProductDao implements ProductDao {
     public List<Product> findByBrand(Long brandId) {
         return data.values()
                 .stream()
-                .filter(p -> Objects.equals(p.brandId(),brandId))
+                .filter(p -> Objects.equals(p.brandId(), brandId))
                 .toList();
     }
 
@@ -61,7 +61,8 @@ public class InMemoryProductDao implements ProductDao {
 
     @Override
     public List<Product> findInPriceRange(BigDecimal lowerPrice, BigDecimal upperPrice) {
-        if(lowerPrice.compareTo(upperPrice) > 0) throw new IllegalArgumentException("Lower price is greater than upper price");
+        if (lowerPrice.compareTo(upperPrice) > 0)
+            throw new IllegalArgumentException("Lower price is greater than upper price");
         return data.values()
                 .stream()
                 .filter(p -> p.price().compareTo(lowerPrice) >= 0 && p.price().compareTo(upperPrice) <= 0)
@@ -76,7 +77,7 @@ public class InMemoryProductDao implements ProductDao {
     @Override
     public void update(Product p) {
         if (p.id() == null || !data.containsKey(p.id()))
-            throw new NoSuchElementException("Product not found: " + p.id());
+            throw new NoSuchElementException("Product: " + p + " not found");
         data.put(p.id(), p);
     }
 
@@ -84,5 +85,12 @@ public class InMemoryProductDao implements ProductDao {
     public void deactivate(Long id) {
         if (id == null || !data.containsKey(id)) return;
         data.computeIfPresent(id, (key, product) -> product.withActive(false));
+    }
+
+    @Override
+    public void reactivate(Long id) {
+        if (id == null || !data.containsKey(id))
+            throw new NoSuchElementException("Product with id: " + id + " not found");
+        data.computeIfPresent(id, (key, product) -> product.withActive(true));
     }
 }

@@ -46,6 +46,7 @@ CREATE TABLE users (
     password_hash TEXT NOT NULL,                      -- length depends on the hash algorithm
     role          TEXT NOT NULL DEFAULT 'USER' CHECK (role IN ('USER', 'ADMIN')),
     phone         VARCHAR(20),
+    active        BOOLEAN NOT NULL DEFAULT TRUE,   -- instead of DELETE: hide user
     birth_date    DATE NOT NULL,
     CONSTRAINT users_first_name_min CHECK (char_length(first_name) >= 1),
     CONSTRAINT users_email_min      CHECK (char_length(email) >= 3)
