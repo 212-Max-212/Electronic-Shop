@@ -5,7 +5,7 @@ import java.util.*;
 
 public class MemoryProductDao implements ProductDao {
 
-    private final Map<Long, Product> data = new HashMap<>();
+    private final Map<Long, Product> products = new HashMap<>();
     private long sequence = 0;
 
     @Override
@@ -13,13 +13,13 @@ public class MemoryProductDao implements ProductDao {
         if (p.id() != null && p.id() != 0) throw new IllegalArgumentException("Product already exists");
 
         Product created = p.withId(++sequence);
-        data.put(created.id(), created);
+        products.put(created.id(), created);
         return created;
     }
 
     @Override
     public Product findById(Long id) {
-        Product product = data.get(id);
+        Product product = products.get(id);
         if (product == null) throw new NoSuchElementException("Product with id: " + id + " not found");
 
         return product;
@@ -27,7 +27,7 @@ public class MemoryProductDao implements ProductDao {
 
     @Override
     public Product findByName(String name) {
-        return data.values()
+        return products.values()
                 .stream()
                 .filter(p -> p.name().equals(name))
                 .findFirst()
@@ -36,7 +36,7 @@ public class MemoryProductDao implements ProductDao {
 
     @Override
     public List<Product> findByCategory(Long categoryId) {
-        return data.values()
+        return products.values()
                 .stream()
                 .filter(p -> Objects.equals(p.categoryId(), categoryId))
                 .toList();
@@ -44,7 +44,7 @@ public class MemoryProductDao implements ProductDao {
 
     @Override
     public List<Product> findByBrand(Long brandId) {
-        return data.values()
+        return products.values()
                 .stream()
                 .filter(p -> Objects.equals(p.brandId(), brandId))
                 .toList();
@@ -52,7 +52,7 @@ public class MemoryProductDao implements ProductDao {
 
     @Override
     public List<Product> findAllAvailable() {
-        return data.values()
+        return products.values()
                 .stream()
                 .filter(Product::active)
                 .filter(p -> p.stock() > 0)
@@ -63,7 +63,7 @@ public class MemoryProductDao implements ProductDao {
     public List<Product> findInPriceRange(BigDecimal lowerPrice, BigDecimal upperPrice) {
         if (lowerPrice.compareTo(upperPrice) > 0)
             throw new IllegalArgumentException("Lower price is greater than upper price");
-        return data.values()
+        return products.values()
                 .stream()
                 .filter(p -> p.price().compareTo(lowerPrice) >= 0 && p.price().compareTo(upperPrice) <= 0)
                 .toList();
@@ -71,26 +71,26 @@ public class MemoryProductDao implements ProductDao {
 
     @Override
     public List<Product> findAll() {
-        return List.copyOf(data.values());
+        return List.copyOf(products.values());
     }
 
     @Override
     public void update(Product p) {
-        if (p.id() == null || !data.containsKey(p.id()))
+        if (p.id() == null || !products.containsKey(p.id()))
             throw new NoSuchElementException("Product: " + p + " not found");
-        data.put(p.id(), p);
+        products.put(p.id(), p);
     }
 
     @Override
     public void deactivate(Long id) {
-        if (id == null || !data.containsKey(id)) return;
-        data.computeIfPresent(id, (key, product) -> product.withActive(false));
+        if (id == null || !products.containsKey(id)) return;
+        products.computeIfPresent(id, (key, product) -> product.withActive(false));
     }
 
     @Override
     public void reactivate(Long id) {
-        if (id == null || !data.containsKey(id))
+        if (id == null || !products.containsKey(id))
             throw new NoSuchElementException("Product with id: " + id + " not found");
-        data.computeIfPresent(id, (key, product) -> product.withActive(true));
+        products.computeIfPresent(id, (key, product) -> product.withActive(true));
     }
 }
