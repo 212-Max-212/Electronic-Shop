@@ -10,7 +10,7 @@ import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class InMemoryUserDaoTest {
+class MemoryUserDaoTest {
 
     private MemoryUserDao dao;
 
