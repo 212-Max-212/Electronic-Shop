@@ -2,6 +2,10 @@ INSERT INTO roles (role_name)
 VALUES ('USER'), ('ADMIN')
 ON CONFLICT (role_name) DO NOTHING;
 
+INSERT INTO status (status)
+VALUES ('NEW'),('PAID'),('SHIPPED'),('DONE'),('CANCELLED')
+ON CONFLICT (status) DO NOTHING;
+
 INSERT INTO category(name, parent_id) VALUES ('Phone', NULL), ('Laptop', NULL), ('Smartphone', 1);
 INSERT INTO brand(name) VALUES ('Samsung'), ('Apple'), ('Lenovo');
 INSERT INTO product(name, model, description, price, stock, specs, brand_id, category_id) VALUES
