@@ -218,11 +218,11 @@ REFERENCES "address" ("id");
 
 ALTER TABLE "order_item"
 ADD FOREIGN KEY ("order_id")
-REFERENCES "orders" ("id")
+REFERENCES "orders" ("id");
 
 ALTER TABLE "orders"
 ADD FOREIGN KEY ("status_id")
-REFERENCES "status" ("id")
+REFERENCES "status" ("id");
 
 ALTER TABLE "order_item"
 ADD FOREIGN KEY ("product_id")
