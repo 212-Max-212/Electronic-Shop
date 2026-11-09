@@ -12,7 +12,7 @@ public interface OrderDao {
 
     List<Order> findByStatus(Order.OrderStatus status);
 
-    List<Orders> findAll();
+    List<Order> findAll();
 
     void update(Order order);
 

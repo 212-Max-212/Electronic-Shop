@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.List;
 import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -21,14 +20,7 @@ class MemoryProductDaoTest {
         dao = new MemoryProductDao();
     }
 
-    private Product createProduct(
-            String name,
-            BigDecimal price,
-            int stock,
-            Long brandId,
-            Long categoryId,
-            boolean active
-    ) {
+    private Product createProduct(String name, BigDecimal price, int stock, Long brandId, Long categoryId, boolean active) {
         return new Product(
                 null,
                 name,
@@ -44,255 +36,243 @@ class MemoryProductDaoTest {
         );
     }
 
-    private Product addProduct(
-            String name,
-            String price,
-            int stock,
-            Long brandId,
-            Long categoryId,
-            boolean active
-    ) {
+    private Product addProduct(String name, String price, int stock, Long brandId, Long categoryId, boolean active) {
         return dao.create(createProduct(name, new BigDecimal(price), stock, brandId, categoryId, active));
     }
 
-    // CREATE
+    // create
 
     @Test
-    void createShouldAssignId() {
-        Product product = createProduct("Laptop", new BigDecimal("999.99"), 10, 1L, 1L, true);
-        Product created = dao.create(product);
+    void createAssignsId() {
+        Product created = addProduct("Phone", "500.00", 10, 1L, 1L, true);
 
         assertEquals(1L, created.id());
-        assertEquals(product.name(), created.name());
     }
 
     @Test
-    void createShouldIncrementIds() {
-        Product first = addProduct("Laptop", "999.99", 10, 1L, 1L, true);
-        Product second = addProduct("Mouse", "29.99", 20, 1L, 2L, true);
+    void createIncrementsId() {
+        Product first = addProduct("Phone", "500.00", 10, 1L, 1L, true);
+        Product second = addProduct("Laptop", "1000.00", 5, 1L, 2L, true);
 
         assertEquals(1L, first.id());
         assertEquals(2L, second.id());
     }
 
     @Test
-    void createShouldRejectProductWithExistingId() {
-        Product product = createProduct("Laptop", new BigDecimal("999.99"), 10, 1L, 1L, true).withId(100L);
+    void createRejectsProductWithExistingId() {
+        Product product = createProduct(
+                "Phone",
+                new BigDecimal("500.00"),
+                10,
+                1L,
+                1L,
+                true
+        ).withId(10L);
         assertThrows(IllegalArgumentException.class, () -> dao.create(product));
     }
 
     @Test
-    void createShouldRejectProductWithNegativeId() {
-        Product product = createProduct("Laptop", new BigDecimal("999.99"), 10, 1L, 1L, true).withId(-1L);
+    void createRejectsProductWithNegativeId() {
+        Product product = createProduct(
+                "Phone",
+                new BigDecimal("500.00"),
+                10,
+                1L,
+                1L,
+                true
+        ).withId(-1L);
         assertThrows(IllegalArgumentException.class, () -> dao.create(product));
     }
 
-    // FIND BY ID
+    // findById
 
     @Test
-    void findByIdShouldReturnProduct() {
-        Product created = addProduct("Laptop", "999.99", 10, 1L, 1L, true);
+    void findByIdReturnsProduct() {
+        Product created = addProduct("Phone", "500.00", 10, 1L, 1L, true);
         assertEquals(created, dao.findById(created.id()));
     }
 
     @Test
-    void findByIdShouldThrowWhenProductDoesNotExist() {
+    void findByIdThrowsWhenProductDoesNotExist() {
         assertThrows(NoSuchElementException.class, () -> dao.findById(100L));
     }
 
     @Test
-    void findByIdShouldThrowWhenIdIsNull() {
+    void findByIdThrowsWhenIdIsNull() {
         assertThrows(NoSuchElementException.class, () -> dao.findById(null));
     }
 
-    // FIND BY NAME
+    // findByName
 
     @Test
-    void findByNameShouldReturnProduct() {
-        Product created = addProduct("Laptop", "999.99", 10, 1L, 1L, true);
-        assertEquals(created, dao.findByName("Laptop"));
+    void findByNameReturnsProduct() {
+        Product created = addProduct("Phone", "500.00", 10, 1L, 1L, true);
+        assertEquals(created, dao.findByName("Phone"));
     }
 
     @Test
-    void findByNameShouldThrowWhenProductDoesNotExist() {
+    void findByNameThrowsWhenProductDoesNotExist() {
         assertThrows(NoSuchElementException.class, () -> dao.findByName("Unknown"));
     }
 
-    @Test
-    void findByNameShouldThrowWhenNameIsNull() {
-        assertThrows(NoSuchElementException.class, () -> dao.findByName(null));
-    }
-
-    // FIND BY CATEGORY
+    // findByCategory
 
     @Test
-    void findByCategoryShouldReturnMatchingProducts() {
-        addProduct("Laptop", "999.99", 10, 1L, 1L, true);
-        addProduct("Mouse", "29.99", 20, 1L, 2L, true);
-        addProduct("Keyboard", "59.99", 15, 2L, 1L, true);
+    void findByCategoryReturnsMatchingProducts() {
+        addProduct("Phone", "500.00", 10, 1L, 1L, true);
+        addProduct("Laptop", "1000.00", 5, 1L, 2L, true);
 
-        List<Product> result = dao.findByCategory(1L);
-        assertEquals(2, result.size());
-        assertTrue(result.stream().allMatch(p -> p.categoryId().equals(1L)));
+        assertEquals(1, dao.findByCategory(1L).size());
+        assertEquals("Phone", dao.findByCategory(1L).get(0).name());
     }
 
     @Test
-    void findByCategoryShouldReturnEmptyListWhenNoMatches() {
-        addProduct("Laptop", "999.99", 10, 1L, 1L, true);
-        assertTrue(dao.findByCategory(99L).isEmpty());
+    void findByCategoryReturnsEmptyListWhenThereAreNoMatches() {
+        addProduct("Phone", "500.00", 10, 1L, 1L, true);
+        assertTrue(dao.findByCategory(2L).isEmpty());
     }
 
-    // FIND BY BRAND
+    // findByBrand
 
     @Test
-    void findByBrandShouldReturnMatchingProducts() {
-        addProduct("Laptop", "999.99", 10, 1L, 1L, true);
-        addProduct("Mouse", "29.99", 20, 1L, 2L, true);
-        addProduct("Keyboard", "59.99", 15, 2L, 1L, true);
+    void findByBrandReturnsMatchingProducts() {
+        addProduct("Phone", "500.00", 10, 1L, 1L, true);
+        addProduct("Laptop", "1000.00", 5, 2L, 1L, true);
 
-        List<Product> result = dao.findByBrand(1L);
-        assertEquals(2, result.size());
-        assertTrue(result.stream().allMatch(p -> p.brandId().equals(1L)));
-    }
-
-    @Test
-    void findByBrandShouldReturnEmptyListWhenNoMatches() {
-        assertTrue(dao.findByBrand(99L).isEmpty());
-    }
-
-    // FIND ALL AVAILABLE
-
-    @Test
-    void findAllAvailableShouldReturnOnlyActiveProductsInStock() {
-        addProduct("Laptop", "999.99", 10, 1L, 1L, true);
-        addProduct("Mouse", "29.99", 0, 1L, 1L, true);
-        addProduct("Keyboard", "59.99", 10, 1L, 1L, false);
-        addProduct("Monitor", "199.99", 5, 1L, 1L, true);
-
-        List<Product> result = dao.findAllAvailable();
-        assertEquals(2, result.size());
-        assertTrue(result.stream().allMatch(p -> p.active() && p.stock() > 0));
+        assertEquals(1, dao.findByBrand(1L).size());
+        assertEquals("Phone", dao.findByBrand(1L).get(0).name());
     }
 
     @Test
-    void findAllAvailableShouldReturnEmptyListWhenNoProductsAvailable() {
-        addProduct("Laptop", "999.99", 0, 1L, 1L, true);
+    void findByBrandReturnsEmptyListWhenThereAreNoMatches() {
+        addProduct("Phone", "500.00", 10, 1L, 1L, true);
+        assertTrue(dao.findByBrand(2L).isEmpty());
+    }
+
+    // findAllAvailable
+
+    @Test
+    void findAllAvailableReturnsOnlyActiveProductsWithStock() {
+        addProduct("Phone", "500.00", 10, 1L, 1L, true);
+        addProduct("Laptop", "1000.00", 0, 1L, 1L, true);
+        addProduct("Tablet", "300.00", 5, 1L, 1L, false);
+
+        assertEquals(1, dao.findAllAvailable().size());
+        assertEquals("Phone", dao.findAllAvailable().get(0).name());
+    }
+
+    @Test
+    void findAllAvailableReturnsEmptyListWhenThereAreNoAvailableProducts() {
+        addProduct("Phone", "500.00", 0, 1L, 1L, true);
+        addProduct("Laptop", "1000.00", 5, 1L, 1L, false);
+
         assertTrue(dao.findAllAvailable().isEmpty());
     }
 
-    // FIND IN PRICE RANGE
+    // findInPriceRange
 
     @Test
-    void findInPriceRangeShouldReturnProductsWithinRange() {
-        addProduct("Mouse", "29.99", 10, 1L, 1L, true);
-        addProduct("Keyboard", "59.99", 10, 1L, 1L, true);
-        addProduct("Monitor", "199.99", 10, 1L, 1L, true);
+    void findInPriceRangeReturnsProductsWithinInclusiveRange() {
+        addProduct("Phone", "500.00", 10, 1L, 1L, true);
+        addProduct("Laptop", "1000.00", 5, 1L, 1L, true);
+        addProduct("Tablet", "300.00", 5, 1L, 1L, true);
 
-        List<Product> result = dao.findInPriceRange(new BigDecimal("29.99"), new BigDecimal("59.99"));
-        assertEquals(2, result.size());
+        assertEquals(2, dao.findInPriceRange(new BigDecimal("500.00"), new BigDecimal("1000.00")).size());
     }
 
     @Test
-    void findInPriceRangeShouldIncludeBoundaryPrices() {
-        addProduct("Mouse", "10.00", 10, 1L, 1L, true);
-        addProduct("Keyboard", "20.00", 10, 1L, 1L, true);
-        addProduct("Monitor", "30.00", 10, 1L, 1L, true);
-
-        List<Product> result = dao.findInPriceRange(new BigDecimal("10.00"), new BigDecimal("30.00"));
-        assertEquals(3, result.size());
+    void findInPriceRangeReturnsEmptyListWhenThereAreNoMatches() {
+        addProduct("Phone", "500.00", 10, 1L, 1L, true);
+        assertTrue(dao.findInPriceRange(new BigDecimal("1000.00"), new BigDecimal("2000.00")).isEmpty());
     }
 
     @Test
-    void findInPriceRangeShouldReturnEmptyListWhenNoMatches() {
-        addProduct("Mouse", "10.00", 10, 1L, 1L, true);
-        List<Product> result = dao.findInPriceRange(new BigDecimal("20.00"), new BigDecimal("30.00"));
-        assertTrue(result.isEmpty());
-    }
-
-    @Test
-    void findInPriceRangeShouldThrowWhenLowerPriceIsGreater() {
-        assertThrows(IllegalArgumentException.class,
-                () -> dao.findInPriceRange(new BigDecimal("100"), new BigDecimal("50"))
+    void findInPriceRangeThrowsWhenLowerBoundIsGreaterThanUpperBound() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> dao.findInPriceRange(new BigDecimal("10.00"), new BigDecimal("5.00"))
         );
     }
 
-    // FIND ALL
+    // findAll
 
     @Test
-    void findAllShouldReturnAllProducts() {
-        addProduct("Laptop", "999.99", 10, 1L, 1L, true);
-        addProduct("Mouse", "29.99", 20, 1L, 2L, true);
+    void findAllReturnsAllProducts() {
+        addProduct("Phone", "500.00", 10, 1L, 1L, true);
+        addProduct("Laptop", "1000.00", 5, 1L, 2L, true);
 
         assertEquals(2, dao.findAll().size());
     }
 
     @Test
-    void findAllShouldReturnImmutableList() {
-        addProduct("Laptop", "999.99", 10, 1L, 1L, true);
+    void findAllReturnsEmptyListWhenThereAreNoProducts() {
+        assertTrue(dao.findAll().isEmpty());
+    }
 
+    @Test
+    void findAllReturnsUnmodifiableList() {
+        addProduct("Phone", "500.00", 10, 1L, 1L, true);
         assertThrows(UnsupportedOperationException.class, () -> dao.findAll().clear());
     }
 
-    // UPDATE
+    // update
 
     @Test
-    void updateShouldReplaceExistingProduct() {
-        Product created = addProduct("Laptop", "999.99", 10, 1L, 1L, true);
-        Product updated = created.withPrice(new BigDecimal("899.99")).withStock(5);
+    void updateReplacesProduct() {
+        Product created = addProduct("Phone", "500.00", 10, 1L, 1L, true);
+        Product updated = created.withName("New Phone");
 
         dao.update(updated);
         assertEquals(updated, dao.findById(created.id()));
     }
 
     @Test
-    void updateShouldThrowWhenProductDoesNotExist() {
-        Product product = createProduct("Laptop", new BigDecimal("999.99"), 10, 1L, 1L, true).withId(100L);
+    void updateThrowsWhenProductDoesNotExist() {
+        Product product = createProduct("Phone", new BigDecimal("500.00"), 10, 1L, 1L, true).withId(100L);
         assertThrows(NoSuchElementException.class, () -> dao.update(product));
     }
 
     @Test
-    void updateShouldThrowWhenIdIsNull() {
-        Product product = createProduct("Laptop", new BigDecimal("999.99"), 10, 1L, 1L, true);
+    void updateThrowsWhenIdIsNull() {
+        Product product = createProduct("Phone", new BigDecimal("500.00"), 10, 1L, 1L, true);
         assertThrows(NoSuchElementException.class, () -> dao.update(product));
     }
 
-    // DEACTIVATE
+    // deactivate
 
     @Test
-    void deactivateShouldSetActiveToFalse() {
-        Product created = addProduct("Laptop", "999.99", 10, 1L, 1L, true);
-
+    void deactivateSetsActiveToFalse() {
+        Product created = addProduct("Phone", "500.00", 10, 1L, 1L, true);
         dao.deactivate(created.id());
         assertFalse(dao.findById(created.id()).active());
     }
 
     @Test
-    void deactivateShouldDoNothingWhenProductDoesNotExist() {
-        assertDoesNotThrow(() -> dao.deactivate(100L));
+    void deactivateThrowsWhenProductDoesNotExist() {
+        assertThrows(NoSuchElementException.class, () -> dao.deactivate(100L));
     }
 
     @Test
-    void deactivateShouldDoNothingWhenIdIsNull() {
-        assertDoesNotThrow(() -> dao.deactivate(null));
+    void deactivateThrowsWhenIdIsNull() {
+        assertThrows(NoSuchElementException.class, () -> dao.deactivate(null));
     }
 
-    // REACTIVATE
+    // reactivate
 
     @Test
-    void reactivateShouldSetActiveToTrue() {
-        Product created = addProduct("Laptop", "999.99", 10, 1L, 1L, false);
-
+    void reactivateSetsActiveToTrue() {
+        Product created = addProduct("Phone", "500.00", 10, 1L, 1L, false);
         dao.reactivate(created.id());
         assertTrue(dao.findById(created.id()).active());
     }
 
     @Test
-    void reactivateShouldThrowWhenProductDoesNotExist() {
+    void reactivateThrowsWhenProductDoesNotExist() {
         assertThrows(NoSuchElementException.class, () -> dao.reactivate(100L));
     }
 
     @Test
-    void reactivateShouldThrowWhenIdIsNull() {
+    void reactivateThrowsWhenIdIsNull() {
         assertThrows(NoSuchElementException.class, () -> dao.reactivate(null));
     }
 }

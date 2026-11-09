@@ -10,17 +10,20 @@ public class MemoryProductDao implements ProductDao {
 
     @Override
     public Product create(Product p) {
-        if (p.id() != null && p.id() != 0) throw new IllegalArgumentException("Product already exists");
+        if (p.id() != null && p.id() != 0L)
+            throw new IllegalArgumentException("Product already exists");
 
         Product created = p.withId(++sequence);
         products.put(created.id(), created);
+
         return created;
     }
 
     @Override
     public Product findById(Long id) {
         Product product = products.get(id);
-        if (product == null) throw new NoSuchElementException("Product with id: " + id + " not found");
+        if (product == null)
+            throw new NoSuchElementException("Product with id: " + id + " not found");
 
         return product;
     }
@@ -63,6 +66,7 @@ public class MemoryProductDao implements ProductDao {
     public List<Product> findInPriceRange(BigDecimal lowerPrice, BigDecimal upperPrice) {
         if (lowerPrice.compareTo(upperPrice) > 0)
             throw new IllegalArgumentException("Lower price is greater than upper price");
+
         return products.values()
                 .stream()
                 .filter(p -> p.price().compareTo(lowerPrice) >= 0 && p.price().compareTo(upperPrice) <= 0)
@@ -77,19 +81,20 @@ public class MemoryProductDao implements ProductDao {
     @Override
     public void update(Product p) {
         if (p.id() == null || !products.containsKey(p.id()))
-            throw new NoSuchElementException("Product: " + p + " not found");
+            throw new NoSuchElementException("Product with id: " + p.id() + " not found");
         products.put(p.id(), p);
     }
 
     @Override
     public void deactivate(Long id) {
-        if (id == null || !products.containsKey(id)) return;
+        if (!products.containsKey(id))
+            throw new NoSuchElementException("Product with id: " + id + " not found");
         products.computeIfPresent(id, (key, product) -> product.withActive(false));
     }
 
     @Override
     public void reactivate(Long id) {
-        if (id == null || !products.containsKey(id))
+        if (!products.containsKey(id))
             throw new NoSuchElementException("Product with id: " + id + " not found");
         products.computeIfPresent(id, (key, product) -> product.withActive(true));
     }

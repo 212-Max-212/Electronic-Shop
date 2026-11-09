@@ -1,4 +1,4 @@
-package org.example.Brand;
+package org.example.brand;
 
 import java.util.List;
 
@@ -15,5 +15,4 @@ public interface BrandDao {
     void update(Brand Brand);
 
     void delete(Long id);
-
 }

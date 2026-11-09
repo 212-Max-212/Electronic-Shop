@@ -9,18 +9,18 @@ public class MemoryBrandDao implements BrandDao {
 
     @Override
     public Brand create(Brand brand) {
-        if (brand.id() != null && brand.id() != 0)
+        if (brand.id() != null && brand.id() != 0L)
             throw new IllegalArgumentException("Brand already exists");
 
         Brand created = brand.withId(++sequence);
         brands.put(created.id(), created);
+
         return created;
     }
 
     @Override
     public Brand findById(Long id) {
         Brand brand = brands.get(id);
-
         if (brand == null)
             throw new NoSuchElementException("Brand with id: " + id + " not found");
 
@@ -33,8 +33,7 @@ public class MemoryBrandDao implements BrandDao {
                 .stream()
                 .filter(b -> b.name().equals(name))
                 .findFirst()
-                .orElseThrow(() ->
-                        new NoSuchElementException("Brand " + name + " not found"));
+                .orElseThrow(() -> new NoSuchElementException("Brand " + name + " not found"));
     }
 
     @Override
@@ -45,16 +44,14 @@ public class MemoryBrandDao implements BrandDao {
     @Override
     public void update(Brand brand) {
         if (brand.id() == null || !brands.containsKey(brand.id()))
-            throw new NoSuchElementException("Brand not found");
+            throw new NoSuchElementException("Brand with id: " + brand.id() + " not found");
 
         brands.put(brand.id(), brand);
     }
 
     @Override
     public void delete(Long id) {
-        if (id == null || !brands.containsKey(id))
+        if (brands.remove(id) == null)
             throw new NoSuchElementException("Brand with id: " + id + " not found");
-
-        brands.remove(id);
     }
 }

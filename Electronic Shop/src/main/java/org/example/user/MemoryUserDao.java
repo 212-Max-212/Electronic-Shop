@@ -9,55 +9,48 @@ public class MemoryUserDao implements UserDao {
 
     @Override
     public User create(User u) {
-        if (u.id() != null && u.id() != 0) throw new IllegalArgumentException("User already exists");
+        if (u.id() != null && u.id() != 0L)
+            throw new IllegalArgumentException("User already exists");
 
         User created = u.withId(++sequence);
         users.put(created.id(), created);
+
         return created;
     }
 
     @Override
     public User findById(Long id) {
         User user = users.get(id);
-        if (user == null) throw new NoSuchElementException("Product with id: " + id + " not found");
+        if (user == null) throw new NoSuchElementException("User with id: " + id + " not found");
 
         return user;
     }
 
     @Override
     public User findByFirstName(String name) {
-        User user = users.values()
+        return users.values()
                 .stream()
                 .filter(u -> u.firstName().equals(name))
                 .findFirst()
-                .orElse(null);
-
-        if (user == null) throw new NoSuchElementException("User with first name: " + name + " not found");
-        return user;
+                .orElseThrow(() -> new NoSuchElementException("User with first name: " + name + " not found"));
     }
 
     @Override
     public User findByLastName(String name) {
-        User user = users.values()
+        return users.values()
                 .stream()
                 .filter(u -> u.lastName().equals(name))
                 .findFirst()
-                .orElse(null);
-
-        if (user == null) throw new NoSuchElementException("User with last name: " + name + " not found");
-        return user;
+                .orElseThrow(() -> new NoSuchElementException("User with last name: " + name + " not found"));
     }
 
     @Override
     public User findByEmail(String email) {
-        User user = users.values()
+        return users.values()
                 .stream()
                 .filter(u -> u.email().equals(email))
                 .findFirst()
-                .orElse(null);
-
-        if (user == null) throw new NoSuchElementException("User with email: " + email + " not found");
-        return user;
+                .orElseThrow(() -> new NoSuchElementException("User with email: " + email + " not found"));
     }
 
     @Override
@@ -67,19 +60,22 @@ public class MemoryUserDao implements UserDao {
 
     @Override
     public void update(User u) {
-        if (u.id() == null || !users.containsKey(u.id())) throw new NoSuchElementException("User does not exists");
+        if (u.id() == null || !users.containsKey(u.id()))
+            throw new NoSuchElementException("User with id: " + u.id() + " not found");
         users.put(u.id(), u);
     }
 
     @Override
     public void deactivate(Long id) {
-        if (id == null || !users.containsKey(id)) return;
+        if (!users.containsKey(id))
+            throw new NoSuchElementException("User with id: " + id + " not found");
         users.computeIfPresent(id, (key, user) -> user.withActive(false));
     }
 
     @Override
     public void reactivate(Long id) {
-        if (id == null || !users.containsKey(id)) throw new IllegalArgumentException("User does not exists");
+        if (!users.containsKey(id))
+            throw new NoSuchElementException("User with id: " + id + " not found");
         users.computeIfPresent(id, (key, user) -> user.withActive(true));
     }
 }

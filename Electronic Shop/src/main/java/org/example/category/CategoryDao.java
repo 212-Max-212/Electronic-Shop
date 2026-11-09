@@ -10,6 +10,8 @@ public interface CategoryDao {
 
     Category findByName(String name);
 
+    Category findParentCategory(Category category);
+
     List<Category> findAll();
 
     List<Category> findByParentId(Long parentId);
@@ -19,5 +21,4 @@ public interface CategoryDao {
     void update(Category category);
 
     void delete(Long id);
-
 }

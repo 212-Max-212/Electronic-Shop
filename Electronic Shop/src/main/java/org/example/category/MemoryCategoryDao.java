@@ -8,35 +8,45 @@ public class MemoryCategoryDao implements CategoryDao {
     private long sequence = 0;
 
     @Override
-    public Category create(Category c) {
-        if (c.id() != null && c.id() != 0L) throw new IllegalArgumentException("Category already exists");
+    public Category create(Category category) {
+        if (category.id() != null && category.id() != 0L)
+            throw new IllegalArgumentException("Category already exists");
 
-        Category created = c.withId(++sequence);
-        categores.put(created.id(), created);
+        Category created = category.withId(++sequence);
+        categories.put(created.id(), created);
+
         return created;
     }
 
     @Override
     public Category findById(Long id) {
-        Category category = categores.get(id);
-        if (category == null) throw new NoSuchElementException("Category with id: " + id + " not found");
+        Category category = categories.get(id);
+        if (category == null)
+            throw new NoSuchElementException("Category with id: " + id + " not found");
 
         return category;
     }
 
     @Override
     public Category findByName(String name) {
-        return categores.values()
+        return categories.values()
                 .stream()
                 .filter(c -> c.name().equals(name))
                 .findFirst()
                 .orElseThrow(() -> new NoSuchElementException("Category " + name + " not found"));
     }
 
+    @Override
+    public Category findParentCategory(Category category) {
+        if (category.parentId() == null)
+            throw new NoSuchElementException("Category has no parent category");
+
+        return findById(category.parentId());
+    }
 
     @Override
     public List<Category> findAll() {
-        return List.copyOf(categores.values());
+        return List.copyOf(categories.values());
     }
 
     @Override
@@ -58,23 +68,20 @@ public class MemoryCategoryDao implements CategoryDao {
     @Override
     public void update(Category category) {
         if (category.id() == null || !categories.containsKey(category.id()))
-            throw new NoSuchElementException("Category not found");
+            throw new NoSuchElementException("Category with id: " + category.id() + " not found");
 
         categories.put(category.id(), category);
     }
 
     @Override
     public void delete(Long id) {
-        if (id == null || !categories.containsKey(id))
-            throw new NoSuchElementException("Category with id: " + id + " not found");
-
-        boolean hasChildren = categories.values()
+        // check if category has subcategories
+        if (categories.values()
                 .stream()
-                .anyMatch(c -> Objects.equals(c.parentId(), id));
+                .anyMatch(c -> Objects.equals(c.parentId(), id))
+        ) throw new IllegalStateException("Cannot delete category with subcategories");
 
-        if (hasChildren)
-            throw new IllegalStateException("Cannot delete category with subcategories");
-
-        categories.remove(id);
+        if (categories.remove(id) == null)
+            throw new NoSuchElementException("Category with id: " + id + " not found");
     }
 }

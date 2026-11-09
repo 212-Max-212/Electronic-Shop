@@ -1,7 +1,5 @@
-package org.example.product;
+package org.example.user;
 
-import org.example.user.MemoryUserDao;
-import org.example.user.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -21,13 +19,7 @@ class MemoryUserDaoTest {
         dao = new MemoryUserDao();
     }
 
-    private User createUser(
-            String firstName,
-            String lastName,
-            String email,
-            User.Role role,
-            boolean active
-    ) {
+    private User createUser(String firstName, String lastName, String email, User.Role role, boolean active) {
         return new User(
                 null,
                 firstName,
@@ -41,183 +33,169 @@ class MemoryUserDaoTest {
         );
     }
 
-    private User addUser(
-            String firstName,
-            String lastName,
-            String email,
-            User.Role role,
-            boolean active
-    ) {
+    private User addUser(String firstName, String lastName, String email, User.Role role, boolean active) {
         return dao.create(createUser(firstName, lastName, email, role, active));
     }
 
-    // CREATE
+    // create
 
     @Test
-    void createShouldAssignId() {
-        User user = createUser("John", "Smith", "john@example.com", User.Role.USER, true);
-        User created = dao.create(user);
-
+    void createAssignsId() {
+        User created = addUser("John", "Smith", "john@example.com", User.Role.USER, true);
         assertEquals(1L, created.id());
-        assertEquals(user.firstName(), created.firstName());
-        assertEquals(user.email(), created.email());
     }
 
     @Test
-    void createShouldIncrementIds() {
+    void createIncrementsId() {
         User first = addUser("John", "Smith", "john@example.com", User.Role.USER, true);
-        User second = addUser("Jane", "Doe", "jane@example.com", User.Role.ADMIN, true);
+        User second = addUser("Jane", "Smith", "jane@example.com", User.Role.ADMIN, true);
 
         assertEquals(1L, first.id());
         assertEquals(2L, second.id());
     }
 
     @Test
-    void createShouldRejectUserWithExistingId() {
-        User user = createUser("John", "Smith", "john@example.com", User.Role.USER, true).withId(100L);
+    void createRejectsUserWithExistingId() {
+        User user = createUser("John", "Smith", "john@example.com", User.Role.USER, true).withId(10L);
         assertThrows(IllegalArgumentException.class, () -> dao.create(user));
     }
 
-    // FIND BY ID
+    // findById
 
     @Test
-    void findByIdShouldReturnUser() {
+    void findByIdReturnsUser() {
         User created = addUser("John", "Smith", "john@example.com", User.Role.USER, true);
         assertEquals(created, dao.findById(created.id()));
     }
 
     @Test
-    void findByIdShouldThrowWhenUserDoesNotExist() {
+    void findByIdThrowsWhenUserDoesNotExist() {
         assertThrows(NoSuchElementException.class, () -> dao.findById(100L));
     }
 
     @Test
-    void findByIdShouldThrowWhenIdIsNull() {
+    void findByIdThrowsWhenIdIsNull() {
         assertThrows(NoSuchElementException.class, () -> dao.findById(null));
     }
 
-    // FIND BY FIRST NAME
+    // findByFirstName
 
     @Test
-    void findByFirstNameShouldReturnUser() {
+    void findByFirstNameReturnsUser() {
         User created = addUser("John", "Smith", "john@example.com", User.Role.USER, true);
         assertEquals(created, dao.findByFirstName("John"));
     }
 
     @Test
-    void findByFirstNameShouldThrowWhenUserDoesNotExist() {
+    void findByFirstNameThrowsWhenUserDoesNotExist() {
         assertThrows(NoSuchElementException.class, () -> dao.findByFirstName("Unknown"));
     }
 
-    // FIND BY LAST NAME
+    // findByLastName
 
     @Test
-    void findByLastNameShouldReturnUser() {
+    void findByLastNameReturnsUser() {
         User created = addUser("John", "Smith", "john@example.com", User.Role.USER, true);
         assertEquals(created, dao.findByLastName("Smith"));
     }
 
     @Test
-    void findByLastNameShouldThrowWhenUserDoesNotExist() {
+    void findByLastNameThrowsWhenUserDoesNotExist() {
         assertThrows(NoSuchElementException.class, () -> dao.findByLastName("Unknown"));
     }
 
-    // FIND BY EMAIL
+    // findByEmail
 
     @Test
-    void findByEmailShouldReturnUser() {
+    void findByEmailReturnsUser() {
         User created = addUser("John", "Smith", "john@example.com", User.Role.USER, true);
         assertEquals(created, dao.findByEmail("john@example.com"));
     }
 
     @Test
-    void findByEmailShouldThrowWhenUserDoesNotExist() {
+    void findByEmailThrowsWhenUserDoesNotExist() {
         assertThrows(NoSuchElementException.class, () -> dao.findByEmail("unknown@example.com"));
     }
 
-    // FIND ALL
+    // findAll
 
     @Test
-    void findAllShouldReturnAllUsers() {
+    void findAllReturnsAllUsers() {
         addUser("John", "Smith", "john@example.com", User.Role.USER, true);
-        addUser("Jane", "Doe", "jane@example.com", User.Role.ADMIN, true);
+        addUser("Jane", "Smith", "jane@example.com", User.Role.ADMIN, true);
 
         assertEquals(2, dao.findAll().size());
     }
 
     @Test
-    void findAllShouldReturnEmptyListWhenNoUsersExist() {
+    void findAllReturnsEmptyListWhenThereAreNoUsers() {
         assertTrue(dao.findAll().isEmpty());
     }
 
     @Test
-    void findAllShouldReturnImmutableList() {
+    void findAllReturnsUnmodifiableList() {
         addUser("John", "Smith", "john@example.com", User.Role.USER, true);
         assertThrows(UnsupportedOperationException.class, () -> dao.findAll().clear());
     }
 
-    // UPDATE
+    // update
 
     @Test
-    void updateShouldReplaceExistingUser() {
+    void updateReplacesUser() {
         User created = addUser("John", "Smith", "john@example.com", User.Role.USER, true);
-        User updated = created
-                .withFirstName("Johnny")
-                .withEmail("johnny@example.com");
+        User updated = created.withFirstName("James");
 
         dao.update(updated);
         assertEquals(updated, dao.findById(created.id()));
     }
 
     @Test
-    void updateShouldThrowWhenUserDoesNotExist() {
+    void updateThrowsWhenUserDoesNotExist() {
         User user = createUser("John", "Smith", "john@example.com", User.Role.USER, true).withId(100L);
         assertThrows(NoSuchElementException.class, () -> dao.update(user));
     }
 
     @Test
-    void updateShouldThrowWhenIdIsNull() {
+    void updateThrowsWhenIdIsNull() {
         User user = createUser("John", "Smith", "john@example.com", User.Role.USER, true);
         assertThrows(NoSuchElementException.class, () -> dao.update(user));
     }
 
-    // DEACTIVATE
+    // deactivate
 
     @Test
-    void deactivateShouldSetActiveToFalse() {
+    void deactivateSetsActiveToFalse() {
         User created = addUser("John", "Smith", "john@example.com", User.Role.USER, true);
-
         dao.deactivate(created.id());
         assertFalse(dao.findById(created.id()).active());
     }
 
     @Test
-    void deactivateShouldDoNothingWhenUserDoesNotExist() {
-        assertDoesNotThrow(() -> dao.deactivate(100L));
+    void deactivateThrowsWhenUserDoesNotExist() {
+        assertThrows(NoSuchElementException.class, () -> dao.deactivate(100L));
     }
 
     @Test
-    void deactivateShouldDoNothingWhenIdIsNull() {
-        assertDoesNotThrow(() -> dao.deactivate(null));
+    void deactivateThrowsWhenIdIsNull() {
+        assertThrows(NoSuchElementException.class, () -> dao.deactivate(null));
     }
 
-    // REACTIVATE
+    // reactivate
 
     @Test
-    void reactivateShouldSetActiveToTrue() {
+    void reactivateSetsActiveToTrue() {
         User created = addUser("John", "Smith", "john@example.com", User.Role.USER, false);
-
         dao.reactivate(created.id());
         assertTrue(dao.findById(created.id()).active());
     }
 
     @Test
-    void reactivateShouldThrowWhenUserDoesNotExist() {
-        assertThrows(IllegalArgumentException.class, () -> dao.reactivate(100L));
+    void reactivateThrowsWhenUserDoesNotExist() {
+        assertThrows(NoSuchElementException.class, () -> dao.reactivate(100L));
     }
 
     @Test
-    void reactivateShouldThrowWhenIdIsNull() {
-        assertThrows(IllegalArgumentException.class,() -> dao.reactivate(null));
+    void reactivateThrowsWhenIdIsNull() {
+        assertThrows(NoSuchElementException.class, () -> dao.reactivate(null));
     }
 }

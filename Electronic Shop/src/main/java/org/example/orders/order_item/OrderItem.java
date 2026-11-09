@@ -1,9 +1,8 @@
-package org.example.order.order_item;
+package org.example.orders.order_item;
 
 import lombok.With;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 
 @With
 public record OrderItem(
@@ -13,4 +12,5 @@ public record OrderItem(
         String productName,
         BigDecimal price,
         int quantity
-) {}
+) {
+}
