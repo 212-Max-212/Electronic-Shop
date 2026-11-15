@@ -1,0 +1,2 @@
+Samsung Galaxy S25|SM-S931B|Smartphone with AMOLED display|899.99|15|RAM: 12GB;Storage: 256GB|1|1|true|2026-01-01T10:00:00Z
+Logitech G Pro X|981-000818|Gaming headset|119.90|8|Connection: USB;Type: Wired|2|2|true|2026-01-01T10:00:00Z
