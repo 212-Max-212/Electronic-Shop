@@ -41,7 +41,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>org.example.ui.IDELauncher</mainClass>
+                    <mainClass>org.example.ui.search.IDELauncher</mainClass>
                 </configuration>
             </plugin>
         </plugins>
