@@ -3,7 +3,7 @@ VALUES ('USER'), ('ADMIN')
 ON CONFLICT (role_name) DO NOTHING;
 
 INSERT INTO status (status)
-VALUES ('NEW'),('PAID'),('SHIPPED'),('DONE'),('CANCELLED')
+VALUES ('CART'),('NEW'),('PAID'),('SHIPPED'),('DONE'),('CANCELLED')
 ON CONFLICT (status) DO NOTHING;
 
 INSERT INTO category(name, parent_id) VALUES ('Phone', NULL), ('Laptop', NULL), ('Smartphone', 1);

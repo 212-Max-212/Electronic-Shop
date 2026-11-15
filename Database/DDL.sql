@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS "category" (
     "id" BIGSERIAL PRIMARY KEY,
     "name" VARCHAR(50) NOT NULL UNIQUE,
     "parent_id" BIGINT
+        CHECK ("parent_id" IS NULL OR "parent_id" <> "id")
 );
 
 CREATE INDEX "idx_category_parent"
@@ -41,9 +42,12 @@ ON "users" ("company_id");
 CREATE TABLE IF NOT EXISTS "company" (
     "id" BIGSERIAL PRIMARY KEY,
     "name" VARCHAR(50) NOT NULL UNIQUE,
-    "ico" VARCHAR(8) UNIQUE NOT NULL,
-    "dic" VARCHAR(20),
-    "ic_dph" VARCHAR(20)
+    "ico" VARCHAR(8) NOT NULL UNIQUE
+        CHECK ("ico" ~ '^[0-9]{8}$'),
+    "dic" VARCHAR(10)
+        CHECK ("dic" ~ '^[0-9]{10}$'),
+    "ic_dph" VARCHAR(12)
+        CHECK ("ic_dph" ~ '^SK[0-9]{10}$')
 );
 
 
@@ -57,12 +61,14 @@ CREATE TABLE IF NOT EXISTS "roles" (
 -- PRODUCT
 CREATE TABLE IF NOT EXISTS "product" (
     "id" BIGSERIAL PRIMARY KEY,
-    "name" VARCHAR(100) NOT NULL,
+    "name" VARCHAR(100) NOT NULL
+        CHECK (length(trim("name")) > 0),
     "model" VARCHAR(255),
     "description" TEXT,
     "price" NUMERIC(7,2) NOT NULL CHECK ("price" >= 0),
     "stock" INTEGER NOT NULL DEFAULT 0 CHECK ("stock" >= 0),
-    "specs" JSONB NOT NULL DEFAULT '{}',
+    "specs" JSONB NOT NULL DEFAULT '{}'
+        CHECK (jsonb_typeof("specs") = 'object'),
     "brand_id" BIGINT NOT NULL,
     "category_id" BIGINT NOT NULL,
     "active" BOOLEAN NOT NULL DEFAULT true,
@@ -80,7 +86,8 @@ ON "product" ("brand_id");
 CREATE TABLE IF NOT EXISTS "product_image" (
     "product_id" BIGINT NOT NULL,
     "path" VARCHAR(255) NOT NULL,
-    "sort_order" SMALLINT NOT NULL DEFAULT 0,
+    "sort_order" SMALLINT NOT NULL DEFAULT 0
+        CHECK ("sort_order" >= 0),
     PRIMARY KEY ("product_id", "sort_order")
 );
 
@@ -91,8 +98,10 @@ CREATE TABLE IF NOT EXISTS "review" (
     "product_id" BIGINT NOT NULL,
     "user_id" BIGINT NOT NULL,
     "parent_id" BIGINT,
-    "text" TEXT NOT NULL,
-    "rating" SMALLINT CHECK ("rating" BETWEEN 1 AND 5),
+   "text" TEXT NOT NULL
+        CHECK (length(trim("text")) > 0),
+    "rating" SMALLINT
+        CHECK ("rating" BETWEEN 1 AND 5),
     "published_at" TIMESTAMP NOT NULL DEFAULT now()
 );
 
