@@ -15,7 +15,6 @@ public record User(
         String phoneNumber,
         boolean active,
         LocalDate birthDate
-
 ) {
     public enum Role {
         USER,
