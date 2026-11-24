@@ -53,7 +53,9 @@ public class ProductCardController {
 
         productName.setText(product.name());
         productModel.setText(product.model());
-        productDescription.setText(product.description());
+        productDescription.setText(product.description().substring(0,
+                Math.min(product.description().length(),25)
+        ) + "...");
         productPrice.setText(product.price() + " €");
 
         productStock.setText(product.stock() > 0 ? "In stock: " + product.stock() : "Out of stock");

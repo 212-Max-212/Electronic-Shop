@@ -2,14 +2,8 @@ package org.example.ui.main_page;
 
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.TilePane;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 import org.example.product.MemoryProductDao;
 import org.example.product.Product;
 import org.example.product.ProductDao;
@@ -17,6 +11,8 @@ import org.example.ui.product_card.ProductCardController;
 import org.example.ui.product_card.ProductFileLoader;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainPageController {
     @FXML
@@ -61,40 +57,36 @@ public class MainPageController {
     @FXML
     private HBox toolbar;
 
+    @FXML private ScrollPane productScroll;
+
+    @FXML private TilePane productTiles;
+
     private final ProductDao productDao = new MemoryProductDao();
 
     @FXML
     private void initialize() {
-        System.out.println("MainPageController initialized");
-
+        ResponsiveTile.install(productScroll, productTiles);
         try {
             new ProductFileLoader().load("/products.txt", productDao);
-
-            System.out.println("Products loaded: " + productDao.findAll().size());
-
-            loadProducts();
-
-            System.out.println("Cards added: " + productContainerTilePane.getChildren().size());
-
+            productTiles.getChildren().setAll(createCards());
         } catch (Exception e) {
             e.printStackTrace();
         }
+
     }
 
-    private void loadProducts() throws IOException {
+    private List<VBox> createCards() throws IOException {
+        List<VBox> cards = new ArrayList<>();
         for (Product product : productDao.findAllAvailable()) {
             FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource(
-                            "/org/example/ui/product_card/ProductCard.fxml"
-                    )
-            );
-
+                    getClass().getResource("/org/example/ui/product_card/ProductCard.fxml"));
             VBox card = loader.load();
 
             ProductCardController controller = loader.getController();
             controller.setProduct(product);
 
-            productContainerTilePane.getChildren().add(card);
+            cards.add(card);
         }
+        return cards;
     }
 }

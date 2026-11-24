@@ -5,76 +5,45 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox fx:id="productCard"
-      alignment="TOP_CENTER"
-      spacing="10.0"
-      prefWidth="220.0"
-      minWidth="180.0"
-      maxWidth="260.0"
-      style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #dddddd; -fx-border-radius: 10; -fx-border-width: 1;"
-      xmlns="http://javafx.com/javafx/21.0.5"
-      xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="org.example.ui.product_card.ProductCardController">
+<VBox fx:id="productCard" alignment="TOP_CENTER" maxHeight="500.0" maxWidth="300.0" minWidth="200.0" prefHeight="350.0" prefWidth="260.0" spacing="10.0" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #dddddd; -fx-border-radius: 10; -fx-border-width: 1;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.ui.product_card.ProductCardController">
 
     <padding>
-        <Insets top="12.0" right="12.0" bottom="12.0" left="12.0"/>
+        <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
     </padding>
 
     <children>
-        <ImageView fx:id="productImage"
-                   fitWidth="190.0"
-                   fitHeight="145.0"
-                   preserveRatio="true"
-                   smooth="true"/>
+        <ImageView fx:id="productImage" fitHeight="145.0" fitWidth="190.0" preserveRatio="true" smooth="true" />
 
-        <VBox spacing="4.0" alignment="CENTER_LEFT">
+        <VBox alignment="CENTER_LEFT" spacing="4.0">
             <children>
-                <Label fx:id="productName"
-                       text="Product name"
-                       wrapText="true"
-                       maxWidth="Infinity">
+                <Label fx:id="productName" maxWidth="Infinity" text="Product name" wrapText="true">
                     <font>
-                        <Font name="System Bold" size="15.0"/>
+                        <Font name="System Bold" size="15.0" />
                     </font>
                 </Label>
 
-                <Label fx:id="productModel"
-                       text="Model"
-                       textFill="#777777"
-                       wrapText="true"/>
+                <Label fx:id="productModel" text="Model" textFill="#777777" wrapText="true" />
 
-                <Label fx:id="productDescription"
-                       text="Product description"
-                       textFill="#666666"
-                       wrapText="true"
-                       maxHeight="48.0"/>
+                <Label fx:id="productDescription" maxHeight="48.0" text="Product description" textFill="#666666" wrapText="true" />
             </children>
         </VBox>
-
-        <Region VBox.vgrow="ALWAYS" minHeight="4.0"/>
 
         <HBox alignment="CENTER_LEFT" spacing="6.0">
             <children>
                 <Label fx:id="productPrice" text="0.00 €">
                     <font>
-                        <Font name="System Bold" size="18.0"/>
+                        <Font name="System Bold" size="18.0" />
                     </font>
                 </Label>
-                <Region HBox.hgrow="ALWAYS"/>
-                <Label fx:id="productStock" text="In stock"
-                       textFill="#27834a"/>
+                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="productStock" text="In stock" textFill="#27834a" />
             </children>
         </HBox>
 
-        <Button fx:id="addToCartButton"
-                text="Add to cart"
-                maxWidth="Infinity"
-                prefHeight="36.0"
-                mnemonicParsing="false"/>
+        <Button fx:id="addToCartButton" maxWidth="Infinity" mnemonicParsing="false" prefHeight="36.0" text="Add to cart" />
     </children>
 </VBox>

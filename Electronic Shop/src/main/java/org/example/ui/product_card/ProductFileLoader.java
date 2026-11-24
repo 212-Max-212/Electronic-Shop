@@ -36,17 +36,17 @@ public class ProductFileLoader {
                 }
 
                 Product product = new Product(
-                        null,
-                        fields[0],
-                        fields[1],
-                        fields[2],
-                        new BigDecimal(fields[3]),
-                        Integer.parseInt(fields[4]),
-                        fields[5],
-                        Long.parseLong(fields[6]),
-                        Long.parseLong(fields[7]),
-                        Boolean.parseBoolean(fields[8]),
-                        Instant.parse(fields[9])
+                        null,                            // id
+                        fields[0],                          // name
+                        fields[1],                          // model
+                        fields[2],                          // description
+                        new BigDecimal(fields[3]),          // price
+                        Integer.parseInt(fields[4]),        // stock
+                        fields[5],                          // specs
+                        Long.parseLong(fields[6]),          // brandId
+                        Long.parseLong(fields[7]),          // category
+                        Boolean.parseBoolean(fields[8]),    // active
+                        Instant.parse(fields[9])            // createdAt
                 );
 
                 dao.create(product);

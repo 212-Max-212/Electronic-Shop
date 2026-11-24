@@ -13,6 +13,8 @@ public class MainPageApp extends Application {
         Parent rootPane = loader.load();
 
         var scene = new Scene(rootPane);
+        stage.setMinWidth(700);
+        stage.setMinHeight(600);
         stage.setTitle("Main Page");
         stage.setScene(scene);
         stage.setMaximized(true);
