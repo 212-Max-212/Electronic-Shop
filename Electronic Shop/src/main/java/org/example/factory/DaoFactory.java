@@ -1,4 +1,4 @@
-package org.example.ui;
+package org.example.factory;
 
 import org.example.product.MemoryProductDao;
 import org.example.product.ProductDao;

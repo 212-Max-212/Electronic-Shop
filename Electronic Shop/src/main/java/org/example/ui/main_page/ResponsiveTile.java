@@ -5,7 +5,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.TilePane;
 
 public class ResponsiveTile {
-    private static final int MAX_CARD_WIDTH = 250;
+    private static final int MAX_CARD_WIDTH = 270;
     private static final double GAP = 15;
 
     private ResponsiveTile() {}
@@ -25,7 +25,7 @@ public class ResponsiveTile {
 
     private static void update(TilePane tilePane, double viewportWidth) {
         Insets p = tilePane.getPadding();
-        double available = viewportWidth - p.getLeft() - p.getRight() - GAP;
+        double available = viewportWidth - p.getLeft() - p.getRight();
         if (available <= 0) return;
 
         int cards = (int) Math.ceil((available + GAP) / (MAX_CARD_WIDTH + GAP));
