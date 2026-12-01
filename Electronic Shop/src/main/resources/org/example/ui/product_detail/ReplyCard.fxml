@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21.0.5"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="org.example.ui.review.ReplyCardController"
+      spacing="5"
+      style="-fx-background-color: #f7f7f7; -fx-background-radius: 6;">
+
+    <padding>
+        <Insets top="10" right="10" bottom="10" left="10"/>
+    </padding>
+    <Label fx:id="username" text="Username" style="-fx-font-weight: bold;"/>
+    <Label fx:id="publishedAt" text="01.12.2026" style="-fx-text-fill: #888888; -fx-font-size: 11px;"/>
+    <Label fx:id="replyText" text="Reply text" wrapText="true"/>
+</VBox>

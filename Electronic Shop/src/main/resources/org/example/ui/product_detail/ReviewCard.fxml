@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21.0.5"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="org.example.ui.review.ReviewCardController"
+      spacing="10"
+      style="-fx-background-color: white; -fx-border-color: #e5e5e5; -fx-border-radius: 8; -fx-background-radius: 8;">
+
+    <padding>
+        <Insets top="14" right="14" bottom="14" left="14"/>
+    </padding>
+
+    <VBox spacing="5">
+        <Label fx:id="username" text="Username" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+        <Label fx:id="publishedAt" text="01.12.2026" style="-fx-text-fill: #888888; -fx-font-size: 11px;"/>
+        <Label fx:id="rating" text="★★★★★" style="-fx-text-fill: #f5a800; -fx-font-size: 18px;"/>
+        <Label fx:id="reviewText" text="Review text" wrapText="true"/>
+    </VBox>
+
+    <HBox alignment="CENTER_LEFT" spacing="10">
+
+        <Button fx:id="replyButton"
+                text="↳ Reply"
+                style="-fx-background-color: transparent; -fx-text-fill: #777777; -fx-cursor: hand;"/>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <Button fx:id="showRepliesButton"
+                text="Look at answers"
+                visible="false"
+                managed="false"
+                style="-fx-background-color: transparent; -fx-text-fill: #39769c; -fx-font-weight: bold; -fx-cursor: hand;"/>
+    </HBox>
+
+    <Separator/>
+
+    <VBox fx:id="repliesContainer" spacing="10" visible="false" managed="false">
+        <padding>
+            <Insets left="25"/>
+        </padding>
+    </VBox>
+</VBox>

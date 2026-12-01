@@ -9,41 +9,59 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox fx:id="productCard" alignment="TOP_CENTER" maxHeight="500.0" maxWidth="300.0" minWidth="200.0" prefHeight="350.0" prefWidth="260.0" spacing="10.0" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #dddddd; -fx-border-radius: 10; -fx-border-width: 1;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.ui.product_card.ProductCardController">
+<?import javafx.scene.layout.StackPane?>
+<VBox fx:id="productCard"
+      alignment="TOP_CENTER"
+      maxHeight="500.0"
+      maxWidth="300.0"
+      minWidth="200.0"
+      prefHeight="350.0"
+      prefWidth="260.0"
+      spacing="10.0"
+      style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #dddddd; -fx-border-radius: 10; -fx-border-width: 1;"
+      xmlns="http://javafx.com/javafx/21.0.5"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="org.example.ui.product_card.ProductCardController">
 
     <padding>
-        <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
+        <Insets bottom="12.0" left="12.0" right="12.0" top="12.0"/>
     </padding>
 
-    <children>
-        <ImageView fx:id="productImage" fitHeight="145.0" fitWidth="190.0" preserveRatio="true" smooth="true" />
+    <StackPane fx:id="productImageContainer"
+               prefHeight="145.0"
+               prefWidth="190.0"
+               style="-fx-background-color: #f3f3f3; -fx-cursor: hand;">
 
-        <VBox alignment="CENTER_LEFT" spacing="4.0">
-            <children>
-                <Label fx:id="productName" maxWidth="Infinity" text="Product name" wrapText="true">
-                    <font>
-                        <Font name="System Bold" size="15.0" />
-                    </font>
-                </Label>
+        <ImageView fx:id="productImage" fitHeight="145.0" fitWidth="190.0" preserveRatio="true"/>
 
-                <Label fx:id="productModel" text="Model" textFill="#777777" wrapText="true" />
+        <Label text="Product image" textFill="#777777"/>
+    </StackPane>
 
-                <Label fx:id="productDescription" maxHeight="48.0" text="Product description" textFill="#666666" wrapText="true" />
-            </children>
-        </VBox>
+    <VBox alignment="CENTER_LEFT" spacing="4.0">
+        <Label fx:id="productName" maxWidth="Infinity" text="Product name" wrapText="true">
+            <font>
+                <Font name="System Bold" size="15.0"/>
+            </font>
+        </Label>
 
-        <HBox alignment="CENTER_LEFT" spacing="6.0">
-            <children>
-                <Label fx:id="productPrice" text="0.00 €">
-                    <font>
-                        <Font name="System Bold" size="18.0" />
-                    </font>
-                </Label>
-                <Region HBox.hgrow="ALWAYS" />
-                <Label fx:id="productStock" text="In stock" textFill="#27834a" />
-            </children>
-        </HBox>
+        <Label fx:id="productModel" text="Model" textFill="#777777" wrapText="true"/>
 
-        <Button fx:id="addToCartButton" maxWidth="Infinity" mnemonicParsing="false" prefHeight="36.0" text="Add to cart" />
-    </children>
+        <Label fx:id="productDescription"
+               maxHeight="48.0"
+               text="Product description"
+               textFill="#666666"
+               wrapText="true"/>
+    </VBox>
+
+    <HBox alignment="CENTER_LEFT" spacing="6.0">
+        <Label fx:id="productPrice" text="0.00 €">
+            <font>
+                <Font name="System Bold" size="18.0"/>
+            </font>
+        </Label>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="productStock" text="In stock" textFill="#27834a"/>
+    </HBox>
+
+    <Button fx:id="addToCartButton" maxWidth="Infinity" mnemonicParsing="false" prefHeight="36.0" text="Add to cart"/>
 </VBox>
