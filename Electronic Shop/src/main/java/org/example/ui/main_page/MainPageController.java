@@ -5,6 +5,9 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.geometry.Insets;
+
+import org.example.category.CategoryDao;
 import org.example.factory.Factory;
 import org.example.product.Product;
 import org.example.product.ProductDao;
@@ -15,6 +18,7 @@ import org.example.ui.product_card.ProductFileLoader;
 import org.example.ui.product_detail.ProductDetailController;
 import org.example.user.User;
 import org.example.user.UserDao;
+import org.example.category.Category;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -59,11 +63,16 @@ public class MainPageController {
     private final ProductDao productDao = Factory.INSTANCE.getProductDao();
     private final ReviewDao reviewDao = Factory.INSTANCE.getReviewDao();
     private final UserDao userDao = Factory.INSTANCE.getUserDao();
+    private final CategoryDao categoryDao = Factory.INSTANCE.getCategoryDao();
+    private Long selectedRootCategoryId;
+    private Long selectedSubcategoryId;
+    private String searchQuery = "";
 
     // Configure the product grid, connect the shared header and load demo data.
     @FXML
     private void initialize() {
         ResponsiveTile.install(productScroll, productTiles);
+        loadCategories();
         headerController.setOnSearch(this::searchProducts);
         try {
             loadDemoUsers();
@@ -77,7 +86,7 @@ public class MainPageController {
                     loadDemoReviews(reviewDao, product.id());
             }
 
-            productTiles.getChildren().setAll(createCards(productDao.findAllAvailable()));
+            refreshProducts();
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -97,20 +106,8 @@ public class MainPageController {
 
     // Filter the currently available products by their name, model or description.
     private void searchProducts(String query) {
-        String search = query.toLowerCase();
-
-        List<Product> filtered = productDao.findAllAvailable()
-                .stream()
-                .filter(product ->
-                        product.name().toLowerCase().contains(search)
-                                || product.model().toLowerCase().contains(search)
-                                || product.description().toLowerCase().contains(search)
-                ).toList();
-        try {
-            productTiles.getChildren().setAll(createCards(filtered));
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        searchQuery = query == null ? "" : query.trim().toLowerCase();
+        refreshProducts();
     }
 
     // Load the detail page and retain the current root so the Back button can restore it.
@@ -205,4 +202,159 @@ public class MainPageController {
                 LocalDate.now().minusDays(1)
         ));
     }
+
+    private void refreshProducts() {
+        List<Product> filtered = productDao.findAllAvailable();
+
+        // Filter by root category and its subcategories.
+        if (selectedRootCategoryId != null) {
+            List<Long> categoryIds = new ArrayList<>();
+
+            categoryIds.add(selectedRootCategoryId);
+
+            for (Category subcategory : categoryDao.findByParentId(selectedRootCategoryId)) {
+                categoryIds.add(subcategory.id());
+            }
+
+            filtered = filtered.stream()
+                    .filter(product -> categoryIds.contains(product.categoryId()))
+                    .toList();
+        }
+
+        // Filter by exact subcategory.
+        else if (selectedSubcategoryId != null) {
+            filtered = filtered.stream()
+                    .filter(product -> java.util.Objects.equals(
+                            product.categoryId(), selectedSubcategoryId))
+                    .toList();
+        }
+
+        // Filter by search query.
+        if (!searchQuery.isEmpty()) {
+            filtered = filtered.stream()
+                    .filter(product ->
+                            product.name().toLowerCase().contains(searchQuery)
+                                    || product.model().toLowerCase().contains(searchQuery)
+                                    || product.description().toLowerCase().contains(searchQuery)
+                    ).toList();
+        }
+
+        try {
+            productTiles.getChildren().setAll(createCards(filtered));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+
+    private void loadCategories() {
+        categoryList.getChildren().clear();
+
+        addAllProductsLabel();
+
+        List<Category> rootCategories = categoryDao.findRootCategories();
+
+        for (Category root : rootCategories) {
+            Label rootLabel = new Label(root.name());
+
+            rootLabel.setStyle(
+                    "-fx-font-weight: bold;" +
+                            "-fx-font-size: 14px;" +
+                            "-fx-cursor: hand;"
+            );
+
+            rootLabel.setOnMouseClicked(event ->
+                    selectRootCategory(root)
+            );
+
+            categoryList.getChildren().add(rootLabel);
+        }
+    }
+
+    private void showSubcategories(Category selectedRoot) {
+        categoryList.getChildren().clear();
+
+        addAllProductsLabel();
+
+        List<Category> rootCategories = categoryDao.findRootCategories();
+
+        for (Category root : rootCategories) {
+            Label rootLabel = new Label(root.name());
+
+            rootLabel.setStyle(
+                    "-fx-font-weight: bold;" +
+                            "-fx-font-size: 14px;" +
+                            "-fx-cursor: hand;"
+            );
+
+            rootLabel.setOnMouseClicked(event ->
+                    selectRootCategory(root)
+            );
+
+            categoryList.getChildren().add(rootLabel);
+
+            if (java.util.Objects.equals(root.id(), selectedRoot.id())) {
+                List<Category> subcategories =
+                        categoryDao.findByParentId(root.id());
+
+                for (Category subcategory : subcategories) {
+                    Label subcategoryLabel = new Label(subcategory.name());
+
+                    subcategoryLabel.setPadding(new Insets(0, 0, 0, 15));
+
+                    subcategoryLabel.setStyle(
+                            "-fx-font-size: 13px;" +
+                                    "-fx-cursor: hand;"
+                    );
+
+                    categoryList.getChildren().add(subcategoryLabel);
+
+                    subcategoryLabel.setOnMouseClicked(event ->
+                            selectSubcategory(subcategory)
+                    );
+                }
+            }
+        }
+    }
+
+    private void selectRootCategory(Category root) {
+        selectedRootCategoryId = root.id();
+        selectedSubcategoryId = null;
+
+        showSubcategories(root);
+        refreshProducts();
+    }
+
+    private void selectSubcategory(Category subcategory) {
+        selectedRootCategoryId = null;
+        selectedSubcategoryId = subcategory.id();
+
+        refreshProducts();
+    }
+
+
+    private void showAllProducts() {
+        selectedRootCategoryId = null;
+        selectedSubcategoryId = null;
+
+        loadCategories();
+        refreshProducts();
+    }
+
+    private void addAllProductsLabel() {
+        Label allProductsLabel = new Label("All products");
+
+        allProductsLabel.setStyle(
+                "-fx-font-weight: bold;" +
+                        "-fx-font-size: 14px;" +
+                        "-fx-cursor: hand;"
+        );
+
+        allProductsLabel.setOnMouseClicked(event ->
+                showAllProducts()
+        );
+
+        categoryList.getChildren().add(allProductsLabel);
+    }
+
 }

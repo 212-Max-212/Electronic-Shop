@@ -4,6 +4,8 @@ import java.util.List;
 
 public interface CategoryDao {
 
+    void load(Category category);
+
     Category create(Category category);
 
     Category findById(Long id);

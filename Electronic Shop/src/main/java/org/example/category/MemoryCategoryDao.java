@@ -7,6 +7,13 @@ public class MemoryCategoryDao implements CategoryDao {
     private final Map<Long, Category> categories = new HashMap<>();
     private long sequence = 0;
 
+
+    public void load(Category category) {
+        if (category.id() == null)  throw new IllegalArgumentException("Category must have an ID");
+        categories.put(category.id(), category);
+        sequence = Math.max(sequence, category.id());
+    }
+
     @Override
     public Category create(Category category) {
         if (category.id() != null && category.id() != 0L)
