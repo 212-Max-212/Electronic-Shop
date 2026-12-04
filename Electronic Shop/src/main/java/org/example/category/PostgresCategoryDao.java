@@ -1,41 +1,38 @@
-
 package org.example.category;
 
-import org.example.database.DatabaseConnection;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.*;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
+@Repository
 public class PostgresCategoryDao implements CategoryDao {
 
-    private Category mapCategory(ResultSet rs) throws SQLException {
-        Long id = rs.getLong("id");
-        String name = rs.getString("name");
-        Long parentId = rs.getObject("parent_id", Long.class);
+    private final JdbcTemplate jdbcTemplate;
 
-        return new Category(id, name, parentId);
+    public PostgresCategoryDao(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
-    @Override
-    public void load(Category category) {
-        throw new UnsupportedOperationException(
-                "Loading is supported only by MemoryCategoryDao"
-        );
-    }
+    private final RowMapper<Category> categoryMapper = (rs, rowNum) ->
+            new Category(
+                    rs.getLong("id"),
+                    rs.getString("name"),
+                    rs.getObject("parent_id", Long.class)
+            );
 
     @Override
     public Category create(Category category) {
-        if (category == null) {
+        if (category == null)
             throw new IllegalArgumentException("Category cannot be null");
-        }
 
-        if (category.id() != null && !category.id().equals(0L)) {
-            throw new IllegalArgumentException(
-                    "Created category cannot have id"
-            );
-        }
+
+        if (category.id() != null && !category.id().equals(0L))
+            throw new IllegalArgumentException("Created category cannot have id");
+
 
         String query = """
                 INSERT INTO category (name, parent_id)
@@ -43,30 +40,17 @@ public class PostgresCategoryDao implements CategoryDao {
                 RETURNING id
                 """;
 
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(query)) {
-
-            ps.setString(1, category.name());
-
-            if (category.parentId() == null) {
-                ps.setNull(2, Types.BIGINT);
-            } else {
-                ps.setLong(2, category.parentId());
-            }
-
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    Long newId = rs.getLong("id");
-                    return findById(newId);
-                }
-            }
-
-            throw new IllegalStateException("Category was not created");
-
-        } catch (SQLException e) {
-            throw new IllegalStateException(
-                    "Error creating category", e
+        try {
+            Long newId = jdbcTemplate.queryForObject(
+                    query,
+                    Long.class,
+                    category.name(),
+                    category.parentId()
             );
+
+            return findById(newId);
+        } catch (Exception e) {
+            throw new IllegalStateException("Error creating category", e);
         }
     }
 
@@ -78,26 +62,12 @@ public class PostgresCategoryDao implements CategoryDao {
                 WHERE id = ?
                 """;
 
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(query)) {
+        List<Category> result = jdbcTemplate.query(query, categoryMapper, id);
 
-            ps.setLong(1, id);
+        if (result.isEmpty())
+            throw new NoSuchElementException("Category with id: " + id + " not found");
 
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return mapCategory(rs);
-                }
-            }
-
-            throw new NoSuchElementException(
-                    "Category with id: " + id + " not found"
-            );
-
-        } catch (SQLException e) {
-            throw new IllegalStateException(
-                    "Error finding category by id", e
-            );
-        }
+        return result.getFirst();
     }
 
     @Override
@@ -108,35 +78,18 @@ public class PostgresCategoryDao implements CategoryDao {
                 WHERE name = ?
                 """;
 
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(query)) {
+        List<Category> result = jdbcTemplate.query(query, categoryMapper, name);
 
-            ps.setString(1, name);
+        if (result.isEmpty())
+            throw new NoSuchElementException("Category " + name + " not found");
 
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return mapCategory(rs);
-                }
-            }
-
-            throw new NoSuchElementException(
-                    "Category " + name + " not found"
-            );
-
-        } catch (SQLException e) {
-            throw new IllegalStateException(
-                    "Error finding category by name", e
-            );
-        }
+        return result.getFirst();
     }
 
     @Override
     public Category findParentCategory(Category category) {
-        if (category.parentId() == null) {
-            throw new NoSuchElementException(
-                    "Category has no parent category"
-            );
-        }
+        if (category.parentId() == null)
+            throw new NoSuchElementException("Category has no parent category");
 
         return findById(category.parentId());
     }
@@ -149,30 +102,12 @@ public class PostgresCategoryDao implements CategoryDao {
                 ORDER BY id
                 """;
 
-        List<Category> categories = new ArrayList<>();
-
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(query);
-             ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                categories.add(mapCategory(rs));
-            }
-
-            return List.copyOf(categories);
-
-        } catch (SQLException e) {
-            throw new IllegalStateException(
-                    "Error finding all categories", e
-            );
-        }
+        return jdbcTemplate.query(query, categoryMapper);
     }
 
     @Override
     public List<Category> findByParentId(Long parentId) {
-        if (parentId == null) {
-            return findRootCategories();
-        }
+        if (parentId == null) return findRootCategories();
 
         String query = """
                 SELECT id, name, parent_id
@@ -181,26 +116,7 @@ public class PostgresCategoryDao implements CategoryDao {
                 ORDER BY id
                 """;
 
-        List<Category> categories = new ArrayList<>();
-
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(query)) {
-
-            ps.setLong(1, parentId);
-
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    categories.add(mapCategory(rs));
-                }
-            }
-
-            return List.copyOf(categories);
-
-        } catch (SQLException e) {
-            throw new IllegalStateException(
-                    "Error finding subcategories", e
-            );
-        }
+        return jdbcTemplate.query(query, categoryMapper, parentId);
     }
 
     @Override
@@ -212,44 +128,20 @@ public class PostgresCategoryDao implements CategoryDao {
                 ORDER BY id
                 """;
 
-        List<Category> categories = new ArrayList<>();
-
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(query);
-             ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                categories.add(mapCategory(rs));
-            }
-
-            return List.copyOf(categories);
-
-        } catch (SQLException e) {
-            throw new IllegalStateException(
-                    "Error finding root categories", e
-            );
-        }
+        return jdbcTemplate.query(query, categoryMapper);
     }
 
     @Override
     public void update(Category category) {
-        if (category == null) {
-            throw new IllegalArgumentException(
-                    "Updated category cannot be null"
-            );
-        }
+        if (category == null)
+            throw new IllegalArgumentException("Updated category cannot be null");
 
-        if (category.id() == null || category.id().equals(0L)) {
-            throw new IllegalArgumentException(
-                    "Updated category must have an id"
-            );
-        }
+        if (category.id() == null || category.id().equals(0L))
+            throw new IllegalArgumentException("Updated category must have an id");
 
-        if (category.id().equals(category.parentId())) {
-            throw new IllegalArgumentException(
-                    "Category cannot be its own parent"
-            );
-        }
+        if (category.id().equals(category.parentId()))
+            throw new IllegalArgumentException("Category cannot be its own parent");
+
 
         String query = """
                 UPDATE category
@@ -257,35 +149,19 @@ public class PostgresCategoryDao implements CategoryDao {
                 WHERE id = ?
                 """;
 
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(query)) {
+        int rowsAffected = jdbcTemplate.update(
+                query,
+                category.name(),
+                category.parentId(),
+                category.id()
+        );
 
-            ps.setString(1, category.name());
-
-            if (category.parentId() == null) {
-                ps.setNull(2, Types.BIGINT);
-            } else {
-                ps.setLong(2, category.parentId());
-            }
-
-            ps.setLong(3, category.id());
-
-            int rowsAffected = ps.executeUpdate();
-
-            if (rowsAffected == 0) {
-                throw new NoSuchElementException(
-                        "Category with id: " + category.id() + " not found"
-                );
-            }
-
-        } catch (SQLException e) {
-            throw new IllegalStateException(
-                    "Error updating category", e
-            );
-        }
+        if (rowsAffected == 0)
+            throw new NoSuchElementException("Category with id: " + category.id() + " not found");
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
         String childrenQuery = """
                 SELECT COUNT(*)
@@ -293,45 +169,19 @@ public class PostgresCategoryDao implements CategoryDao {
                 WHERE parent_id = ?
                 """;
 
+        Integer childrenCount = jdbcTemplate.queryForObject(childrenQuery, Integer.class, id);
+
+        if (childrenCount != null && childrenCount > 0)
+            throw new IllegalStateException("Cannot delete category with subcategories");
+
         String deleteQuery = """
                 DELETE FROM category
                 WHERE id = ?
                 """;
 
-        try (Connection connection = DatabaseConnection.getConnection()) {
+        int rowsAffected = jdbcTemplate.update(deleteQuery, id);
 
-            try (PreparedStatement ps =
-                         connection.prepareStatement(childrenQuery)) {
-
-                ps.setLong(1, id);
-
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next() && rs.getInt(1) > 0) {
-                        throw new IllegalStateException(
-                                "Cannot delete category with subcategories"
-                        );
-                    }
-                }
-            }
-
-            try (PreparedStatement ps =
-                         connection.prepareStatement(deleteQuery)) {
-
-                ps.setLong(1, id);
-
-                int rowsAffected = ps.executeUpdate();
-
-                if (rowsAffected == 0) {
-                    throw new NoSuchElementException(
-                            "Category with id: " + id + " not found"
-                    );
-                }
-            }
-
-        } catch (SQLException e) {
-            throw new IllegalStateException(
-                    "Error deleting category", e
-            );
-        }
+        if (rowsAffected == 0)
+            throw new NoSuchElementException("Category with id: " + id + " not found");
     }
 }

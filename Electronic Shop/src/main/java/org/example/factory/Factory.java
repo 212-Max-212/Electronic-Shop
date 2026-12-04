@@ -3,7 +3,7 @@ package org.example.factory;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.layout.VBox;
 
-import org.example.category.Category;
+import lombok.Setter;
 import org.example.product.MemoryProductDao;
 import org.example.product.Product;
 import org.example.product.ProductDao;
@@ -17,8 +17,6 @@ import java.io.IOException;
 import java.util.function.Consumer;
 
 import org.example.category.CategoryDao;
-import org.example.category.PostgresCategoryDao;
-import org.example.category.MemoryCategoryDao;
 
 public enum Factory {
     INSTANCE;
@@ -27,6 +25,8 @@ public enum Factory {
     private ProductDao productDao;
     private ReviewDao reviewDao;
     private UserDao userDao;
+
+    @Setter
     private CategoryDao categoryDao;
 
     public ProductDao getProductDao() {
@@ -59,16 +59,7 @@ public enum Factory {
 
     // Categories
     public CategoryDao getCategoryDao() {
-        if (categoryDao == null) {
-            PostgresCategoryDao postgresDao = new PostgresCategoryDao();
-            MemoryCategoryDao memoryDao = new MemoryCategoryDao();
-
-            for (Category category : postgresDao.findAll()) {
-                memoryDao.load(category);
-            }
-
-            categoryDao = memoryDao;
-        }
+        if (categoryDao == null) throw new IllegalStateException("CategoryDao has not been initialized");
 
         return categoryDao;
     }
