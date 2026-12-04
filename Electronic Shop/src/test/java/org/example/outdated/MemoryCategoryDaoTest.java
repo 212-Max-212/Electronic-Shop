@@ -1,6 +1,6 @@
-package org.example.category;
+package org.example.outdated;
 
-import org.example.outdated.MemoryCategoryDao;
+import org.example.category.Category;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
