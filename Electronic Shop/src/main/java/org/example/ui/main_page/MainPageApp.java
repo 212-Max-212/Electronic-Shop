@@ -6,7 +6,23 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+import org.example.category.PostgresCategoryDao;
+import org.example.SpringConfig;
+import org.example.factory.Factory;
+import org.springframework.boot.WebApplicationType;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.context.ConfigurableApplicationContext;
+
 public class MainPageApp extends Application {
+
+    private ConfigurableApplicationContext springContext;
+
+    @Override
+    public void init() {
+        springContext = new SpringApplicationBuilder(SpringConfig.class).web(WebApplicationType.NONE).run();
+        Factory.INSTANCE.setCategoryDao(springContext.getBean(PostgresCategoryDao.class));
+    }
+
     @Override
     public void start(Stage stage) throws Exception {
         var loader = new FXMLLoader(getClass().getResource("MainPage.fxml"));
@@ -19,6 +35,11 @@ public class MainPageApp extends Application {
         stage.setScene(scene);
         stage.setMaximized(true);
         stage.show();
+    }
+
+    @Override
+    public void stop() {
+        if (springContext != null) springContext.close();
     }
 
     public static void main(String[] args) {
