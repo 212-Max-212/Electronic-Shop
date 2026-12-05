@@ -1,4 +1,7 @@
-package org.example.product;
+package org.example.outdated;
+
+import org.example.product.Product;
+import org.example.product.ProductDao;
 
 import java.math.BigDecimal;
 import java.util.*;

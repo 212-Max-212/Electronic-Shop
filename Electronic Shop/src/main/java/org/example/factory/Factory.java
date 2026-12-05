@@ -4,7 +4,6 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.layout.VBox;
 
 import lombok.Setter;
-import org.example.product.MemoryProductDao;
 import org.example.product.Product;
 import org.example.product.ProductDao;
 import org.example.review.MemoryReviewDao;
@@ -22,7 +21,9 @@ public enum Factory {
     INSTANCE;
 
     // DAOs
+    @Setter
     private ProductDao productDao;
+
     private ReviewDao reviewDao;
     private UserDao userDao;
 
@@ -30,7 +31,7 @@ public enum Factory {
     private CategoryDao categoryDao;
 
     public ProductDao getProductDao() {
-        if (productDao == null) productDao = new MemoryProductDao();
+        if (productDao == null) throw new IllegalStateException("ProductDao has not been initialized");
         return productDao;
     }
 

@@ -9,6 +9,7 @@ import javafx.stage.Stage;
 import org.example.category.PostgresCategoryDao;
 import org.example.SpringConfig;
 import org.example.factory.Factory;
+import org.example.product.PostgresProductDao;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -19,8 +20,11 @@ public class MainPageApp extends Application {
 
     @Override
     public void init() {
-        springContext = new SpringApplicationBuilder(SpringConfig.class).web(WebApplicationType.NONE).run();
+        springContext = new SpringApplicationBuilder(SpringConfig.class)
+                .web(WebApplicationType.NONE)
+                .run();
         Factory.INSTANCE.setCategoryDao(springContext.getBean(PostgresCategoryDao.class));
+        Factory.INSTANCE.setProductDao(springContext.getBean(PostgresProductDao.class));
     }
 
     @Override
