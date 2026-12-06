@@ -32,7 +32,22 @@
                     <Font name="System Bold" size="15.0"/>
                 </font>
             </Label>
-            <VBox fx:id="categoryList" spacing="6.0" VBox.vgrow="ALWAYS"/>
+            <VBox fx:id="categoryList" spacing="6.0" VBox.vgrow="ALWAYS">
+                <Label fx:id="rootCategoryTemplate" visible="false" managed="false">
+                    <font>
+                        <Font name="System Bold" size="14.0"/>
+                    </font>
+                </Label>
+
+                <Label fx:id="subcategoryTemplate" visible="false" managed="false">
+                    <font>
+                        <Font size="13.0"/>
+                    </font>
+                    <padding>
+                        <Insets left="15.0"/>
+                    </padding>
+                </Label>
+            </VBox>
         </VBox>
     </left>
 

@@ -1,4 +1,4 @@
-package org.example.ui.product_card;
+package org.example.outdated;
 
 import org.example.product.Product;
 import org.example.product.ProductDao;

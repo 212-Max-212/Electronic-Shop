@@ -2,8 +2,6 @@ package org.example.ui.product_detail;
 
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
@@ -14,6 +12,7 @@ import org.example.product.Product;
 import org.example.product.ProductDao;
 import org.example.review.Review;
 import org.example.review.ReviewDao;
+import org.example.ui.app.AppLayoutController;
 import org.example.ui.header.HeaderController;
 import org.example.ui.review.ReviewCardController;
 import org.example.user.UserDao;
@@ -57,7 +56,8 @@ public class ProductDetailController {
     private ProductDao productDao;
     private ReviewDao reviewDao;
     private UserDao userDao;
-    private Parent previousPage;
+
+    private AppLayoutController appLayoutController;
 
     @FXML
     private ImageView productImage;
@@ -66,13 +66,15 @@ public class ProductDetailController {
     private VBox reviewsContainer;
 
     // Receive the selected product, shared DAOs and the page to return to.
-    public void setData(Product product, ProductDao productDao, ReviewDao reviewDao, UserDao userDao, Parent previousPage) {
+    public void setData(Product product, ProductDao productDao, ReviewDao reviewDao, UserDao userDao, AppLayoutController appLayoutController) {
         this.productDao = Objects.requireNonNull(productDao);
-        this.previousPage = Objects.requireNonNull(previousPage);
         this.reviewDao = Objects.requireNonNull(reviewDao);
         this.userDao = Objects.requireNonNull(userDao);
 
+        this.appLayoutController = Objects.requireNonNull(appLayoutController);
+
         headerController.setOnBack(this::goBack);
+        headerController.setOnCartOpen(appLayoutController::openCart);
 
         showProduct(product);
     }
@@ -112,11 +114,7 @@ public class ProductDetailController {
 
         for (Product relatedProduct : relatedProducts) {
             try {
-                VBox card = Factory.INSTANCE.createProductCard(
-                        relatedProduct,
-                        this::showProduct,
-                        null
-                );
+                VBox card = Factory.INSTANCE.createProductCard(relatedProduct, this::showProduct, null);
 
                 relatedProductsContainer.getChildren().add(card);
             } catch (IOException e) {
@@ -130,7 +128,6 @@ public class ProductDetailController {
         reviewsContainer.getChildren().clear();
 
         List<Review> reviews = reviewDao.findByProductId(product.id());
-
         List<Review> mainReviews = reviews.stream()
                 .filter(review -> review.parentId() == null)
                 .toList();
@@ -139,13 +136,11 @@ public class ProductDetailController {
             List<Review> replies = reviews.stream()
                     .filter(r -> Objects.equals(r.parentId(), review.id()))
                     .toList();
-
             try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/ui/product_detail/ReviewCard.fxml"));
+                var loader = new FXMLLoader(getClass().getResource("/org/example/ui/product_detail/ReviewCard.fxml"));
                 VBox card = loader.load();
 
                 ReviewCardController controller = loader.getController();
-
                 controller.setData(review, userDao, replies);
 
                 reviewsContainer.getChildren().add(card);
@@ -156,8 +151,6 @@ public class ProductDetailController {
     }
 
     private void goBack() {
-        Scene scene = productImage.getScene();
-
-        if (scene != null && previousPage != null) scene.setRoot(previousPage);
+        appLayoutController.goBack();
     }
 }

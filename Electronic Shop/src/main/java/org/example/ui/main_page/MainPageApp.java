@@ -10,6 +10,7 @@ import org.example.category.PostgresCategoryDao;
 import org.example.SpringConfig;
 import org.example.factory.Factory;
 import org.example.product.PostgresProductDao;
+import org.example.ui.app.AppLayoutController;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -29,13 +30,27 @@ public class MainPageApp extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-        var loader = new FXMLLoader(getClass().getResource("MainPage.fxml"));
-        Parent rootPane = loader.load();
+        var layoutLoader = new FXMLLoader(getClass().getResource("/org/example/ui/app/AppLayout.fxml"));
+        Parent root = layoutLoader.load();
 
-        var scene = new Scene(rootPane);
+        AppLayoutController layoutController = layoutLoader.getController();
+        var pageLoader = new FXMLLoader(getClass().getResource("/org/example/ui/main_page/MainPage.fxml"));
+
+        Parent mainPage = pageLoader.load();
+        MainPageController mainController = pageLoader.getController();
+
+        // Connect header to global cart overlay.
+        mainController.setAppLayoutController(layoutController);
+        mainController.setOnCartOpen(layoutController::openCart);
+
+        layoutController.setInitialPage(mainPage);
+
+        Scene scene = new Scene(root);
+        layoutController.setupEscapeKey(scene);
+
         stage.setMinWidth(700);
         stage.setMinHeight(600);
-        stage.setTitle("Main Page");
+        stage.setTitle("E-Shop");
         stage.setScene(scene);
         stage.setMaximized(true);
         stage.show();
