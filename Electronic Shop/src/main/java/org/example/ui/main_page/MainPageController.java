@@ -20,6 +20,8 @@ import org.example.user.User;
 import org.example.user.UserDao;
 import org.example.category.Category;
 
+import java.math.BigDecimal;
+import java.util.Comparator;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -46,7 +48,7 @@ public class MainPageController {
     private HeaderController headerController;
 
     @FXML
-    private ComboBox<?> sortComboBox;
+    private ComboBox<String> sortComboBox;
 
     @FXML
     private Region spacer;
@@ -66,6 +68,8 @@ public class MainPageController {
     @FXML
     private TilePane productTiles;
 
+    private final TextField minPriceField = new TextField();
+    private final TextField maxPriceField = new TextField();
     private final ProductDao productDao = Factory.INSTANCE.getProductDao();
     private final ReviewDao reviewDao = Factory.INSTANCE.getReviewDao();
     private final UserDao userDao = Factory.INSTANCE.getUserDao();
@@ -84,8 +88,9 @@ public class MainPageController {
     private void initialize() {
         ResponsiveTile.install(productScroll, productTiles);
         loadCategories();
+        setupSortComboBox();
+        setupPriceFilter();
         headerController.setOnSearch(this::searchProducts);
-
         try {
             loadDemoUsers();
 
@@ -175,6 +180,39 @@ public class MainPageController {
                                     || product.description().toLowerCase().contains(searchQuery)
                     ).toList();
         }
+
+        String selectedSort = sortComboBox.getValue();
+
+        BigDecimal minPrice = parsePrice(minPriceField.getText());
+        BigDecimal maxPrice = parsePrice(maxPriceField.getText());
+
+        if (minPrice != null) {
+            filtered = filtered.stream()
+                    .filter(product -> product.price() != null && product.price().compareTo(minPrice) >= 0)
+                    .toList();
+        }
+
+        if (maxPrice != null) {
+            filtered = filtered.stream()
+                    .filter(product -> product.price() != null && product.price().compareTo(maxPrice) <= 0)
+                    .toList();
+        }
+
+        if (selectedSort != null) {
+            Comparator<Product> comparator = switch (selectedSort) {
+                case "Price: Low to High" -> Comparator.comparing(Product::price);
+                case "Price: High to Low" -> Comparator.comparing(Product::price).reversed();
+                case "Date: Newest first" -> Comparator.comparing(Product::createdAt).reversed();
+                case "Date: Oldest first" -> Comparator.comparing(Product::createdAt);
+                default -> null;
+            };
+
+            if (comparator != null) {
+                filtered = filtered.stream()
+                        .sorted(comparator)
+                        .toList();
+            }
+        }
         try {
             productTiles.getChildren().setAll(createCards(filtered));
         } catch (IOException e) {
@@ -218,6 +256,46 @@ public class MainPageController {
                 }
             }
         }
+    }
+
+    private void setupPriceFilter() {
+        minPriceField.setPromptText("Min price");
+        maxPriceField.setPromptText("Max price");
+        minPriceField.setPrefWidth(90);
+        maxPriceField.setPrefWidth(90);
+
+        // Замінюємо filterComboBox у toolbar на два поля для ціни
+        int index = toolbar.getChildren().indexOf(filterComboBox);
+        if (index != -1) {
+            toolbar.getChildren().set(index, minPriceField);
+            toolbar.getChildren().add(index + 1, maxPriceField);
+        } else {
+            toolbar.getChildren().addAll(minPriceField, maxPriceField);
+        }
+
+        minPriceField.textProperty().addListener((obs, oldVal, newVal) -> refreshProducts());
+        maxPriceField.textProperty().addListener((obs, oldVal, newVal) -> refreshProducts());
+    }
+
+    private BigDecimal parsePrice(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return new BigDecimal(text.trim().replace(",", "."));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private void setupSortComboBox() {
+        sortComboBox.getItems().addAll(
+                "Price: Low to High",
+                "Price: High to Low",
+                "Date: Newest first",
+                "Date: Oldest first"
+        );
+        sortComboBox.setOnAction(event -> refreshProducts());
     }
 
     private void selectRootCategory(Category root) {
