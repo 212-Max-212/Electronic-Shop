@@ -77,7 +77,11 @@
 
                             <Region VBox.vgrow="ALWAYS"/>
 
-                            <Button fx:id="addToCartButton" text="Add to cart" prefWidth="200.0" prefHeight="42.0"/>
+                            <Button fx:id="addToCartButton"
+                                    onAction="#handleAddToCart"
+                                    text="Add to cart"
+                                    prefWidth="200.0"
+                                    prefHeight="42.0"/>
                         </VBox>
                     </HBox>
 

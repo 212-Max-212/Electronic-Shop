@@ -57,6 +57,8 @@ public class ProductDetailController {
     private ReviewDao reviewDao;
     private UserDao userDao;
 
+    private Product currentProduct;
+
     private AppLayoutController appLayoutController;
 
     @FXML
@@ -82,6 +84,9 @@ public class ProductDetailController {
     // Refresh all product details and dependent sections when a product is selected.
     private void showProduct(Product product) {
         Objects.requireNonNull(product);
+
+        this.currentProduct = product;
+
 
         productName.setText(product.name());
         productModel.setText(product.model());
@@ -114,7 +119,7 @@ public class ProductDetailController {
 
         for (Product relatedProduct : relatedProducts) {
             try {
-                VBox card = Factory.INSTANCE.createProductCard(relatedProduct, this::showProduct, null);
+                VBox card = Factory.INSTANCE.createProductCard(relatedProduct, this::showProduct, this::addToCart);
 
                 relatedProductsContainer.getChildren().add(card);
             } catch (IOException e) {
@@ -148,6 +153,17 @@ public class ProductDetailController {
                 e.printStackTrace();
             }
         }
+    }
+
+    @FXML
+    private void handleAddToCart() {
+        if (currentProduct != null && appLayoutController != null) {
+            addToCart(currentProduct);
+        }
+    }
+
+    private void addToCart(Product product) {
+        appLayoutController.addToCart(product);
     }
 
     private void goBack() {

@@ -105,7 +105,7 @@ public class MainPageController {
         List<VBox> cards = new ArrayList<>();
 
         for (Product product : products) {
-            VBox card = Factory.INSTANCE.createProductCard(product, this::openProductPage, null);
+            VBox card = Factory.INSTANCE.createProductCard(product, this::openProductPage, this::addToCart);
             cards.add(card);
         }
 
@@ -268,6 +268,10 @@ public class MainPageController {
         allProductsLabel.setOnMouseClicked(event -> showAllProducts());
 
         categoryList.getChildren().add(allProductsLabel);
+    }
+
+    private void addToCart(Product product) {
+        appLayoutController.addToCart(product);
     }
 
     public void setOnCartOpen(Runnable action) {
