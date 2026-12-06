@@ -1,7 +1,7 @@
-package org.example.ui.main_page;
+package org.example.ui.app;
 
 public class IDELauncher {
     public static void main(String[] args) {
-        MainPageApp.main(args);
+        MainApplicationClass.main(args);
     }
 }

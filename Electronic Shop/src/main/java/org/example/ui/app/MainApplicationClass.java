@@ -1,4 +1,4 @@
-package org.example.ui.main_page;
+package org.example.ui.app;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -10,12 +10,12 @@ import org.example.category.PostgresCategoryDao;
 import org.example.SpringConfig;
 import org.example.factory.Factory;
 import org.example.product.PostgresProductDao;
-import org.example.ui.app.AppLayoutController;
+import org.example.ui.main_page.MainPageController;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
-public class MainPageApp extends Application {
+public class MainApplicationClass extends Application {
 
     private ConfigurableApplicationContext springContext;
 
