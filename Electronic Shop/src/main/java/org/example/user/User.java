@@ -17,7 +17,8 @@ public record User(
         LocalDate birthDate
 ) {
     public enum Role {
-        USER,
+        CUSTOMER,
+        SELLER,
         ADMIN
     }
 }

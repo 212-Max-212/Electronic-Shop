@@ -3,6 +3,7 @@ package org.example.factory;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.layout.VBox;
 
+import lombok.Getter;
 import lombok.Setter;
 import org.example.brand.BrandDao;
 import org.example.product.Product;
@@ -17,6 +18,7 @@ import java.io.IOException;
 import java.util.function.Consumer;
 
 import org.example.category.CategoryDao;
+import org.example.user.UserSession;
 
 public enum Factory {
     INSTANCE;
@@ -33,6 +35,9 @@ public enum Factory {
 
     @Setter
     private CategoryDao categoryDao;
+
+    @Getter
+    private final UserSession userSession = new UserSession();
 
     public ProductDao getProductDao() {
         if (productDao == null) throw new IllegalStateException("ProductDao has not been initialized");
@@ -61,7 +66,6 @@ public enum Factory {
 
         return card;
     }
-
 
 
     public BrandDao getBrandDao() {

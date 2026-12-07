@@ -41,13 +41,13 @@ class MemoryUserDaoTest {
 
     @Test
     void createAssignsId() {
-        User created = addUser("John", "Smith", "john@example.com", User.Role.USER, true);
+        User created = addUser("John", "Smith", "john@example.com", User.Role.CUSTOMER, true);
         assertEquals(1L, created.id());
     }
 
     @Test
     void createIncrementsId() {
-        User first = addUser("John", "Smith", "john@example.com", User.Role.USER, true);
+        User first = addUser("John", "Smith", "john@example.com", User.Role.CUSTOMER, true);
         User second = addUser("Jane", "Smith", "jane@example.com", User.Role.ADMIN, true);
 
         assertEquals(1L, first.id());
@@ -56,7 +56,7 @@ class MemoryUserDaoTest {
 
     @Test
     void createRejectsUserWithExistingId() {
-        User user = createUser("John", "Smith", "john@example.com", User.Role.USER, true).withId(10L);
+        User user = createUser("John", "Smith", "john@example.com", User.Role.CUSTOMER, true).withId(10L);
         assertThrows(IllegalArgumentException.class, () -> dao.create(user));
     }
 
@@ -64,7 +64,7 @@ class MemoryUserDaoTest {
 
     @Test
     void findByIdReturnsUser() {
-        User created = addUser("John", "Smith", "john@example.com", User.Role.USER, true);
+        User created = addUser("John", "Smith", "john@example.com", User.Role.CUSTOMER, true);
         assertEquals(created, dao.findById(created.id()));
     }
 
@@ -82,7 +82,7 @@ class MemoryUserDaoTest {
 
     @Test
     void findByFirstNameReturnsUser() {
-        User created = addUser("John", "Smith", "john@example.com", User.Role.USER, true);
+        User created = addUser("John", "Smith", "john@example.com", User.Role.CUSTOMER, true);
         assertEquals(created, dao.findByFirstName("John"));
     }
 
@@ -95,7 +95,7 @@ class MemoryUserDaoTest {
 
     @Test
     void findByLastNameReturnsUser() {
-        User created = addUser("John", "Smith", "john@example.com", User.Role.USER, true);
+        User created = addUser("John", "Smith", "john@example.com", User.Role.CUSTOMER, true);
         assertEquals(created, dao.findByLastName("Smith"));
     }
 
@@ -108,7 +108,7 @@ class MemoryUserDaoTest {
 
     @Test
     void findByEmailReturnsUser() {
-        User created = addUser("John", "Smith", "john@example.com", User.Role.USER, true);
+        User created = addUser("John", "Smith", "john@example.com", User.Role.CUSTOMER, true);
         assertEquals(created, dao.findByEmail("john@example.com"));
     }
 
@@ -121,7 +121,7 @@ class MemoryUserDaoTest {
 
     @Test
     void findAllReturnsAllUsers() {
-        addUser("John", "Smith", "john@example.com", User.Role.USER, true);
+        addUser("John", "Smith", "john@example.com", User.Role.CUSTOMER, true);
         addUser("Jane", "Smith", "jane@example.com", User.Role.ADMIN, true);
 
         assertEquals(2, dao.findAll().size());
@@ -134,7 +134,7 @@ class MemoryUserDaoTest {
 
     @Test
     void findAllReturnsUnmodifiableList() {
-        addUser("John", "Smith", "john@example.com", User.Role.USER, true);
+        addUser("John", "Smith", "john@example.com", User.Role.CUSTOMER, true);
         assertThrows(UnsupportedOperationException.class, () -> dao.findAll().clear());
     }
 
@@ -142,7 +142,7 @@ class MemoryUserDaoTest {
 
     @Test
     void updateReplacesUser() {
-        User created = addUser("John", "Smith", "john@example.com", User.Role.USER, true);
+        User created = addUser("John", "Smith", "john@example.com", User.Role.CUSTOMER, true);
         User updated = created.withFirstName("James");
 
         dao.update(updated);
@@ -151,13 +151,13 @@ class MemoryUserDaoTest {
 
     @Test
     void updateThrowsWhenUserDoesNotExist() {
-        User user = createUser("John", "Smith", "john@example.com", User.Role.USER, true).withId(100L);
+        User user = createUser("John", "Smith", "john@example.com", User.Role.CUSTOMER, true).withId(100L);
         assertThrows(NoSuchElementException.class, () -> dao.update(user));
     }
 
     @Test
     void updateThrowsWhenIdIsNull() {
-        User user = createUser("John", "Smith", "john@example.com", User.Role.USER, true);
+        User user = createUser("John", "Smith", "john@example.com", User.Role.CUSTOMER, true);
         assertThrows(NoSuchElementException.class, () -> dao.update(user));
     }
 
@@ -165,7 +165,7 @@ class MemoryUserDaoTest {
 
     @Test
     void deactivateSetsActiveToFalse() {
-        User created = addUser("John", "Smith", "john@example.com", User.Role.USER, true);
+        User created = addUser("John", "Smith", "john@example.com", User.Role.CUSTOMER, true);
         dao.deactivate(created.id());
         assertFalse(dao.findById(created.id()).active());
     }
@@ -184,7 +184,7 @@ class MemoryUserDaoTest {
 
     @Test
     void reactivateSetsActiveToTrue() {
-        User created = addUser("John", "Smith", "john@example.com", User.Role.USER, false);
+        User created = addUser("John", "Smith", "john@example.com", User.Role.CUSTOMER, false);
         dao.reactivate(created.id());
         assertTrue(dao.findById(created.id()).active());
     }
