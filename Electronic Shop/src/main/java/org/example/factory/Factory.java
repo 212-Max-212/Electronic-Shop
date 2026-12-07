@@ -27,9 +27,6 @@ public enum Factory {
     @Setter
     private ProductDao productDao;
 
-    private ReviewDao reviewDao;
-    private UserDao userDao;
-
     @Setter
     private BrandDao brandDao;
 
@@ -39,8 +36,14 @@ public enum Factory {
     @Getter
     private final UserSession userSession = new UserSession();
 
+    private UserDao userDao;
+
+    private ReviewDao reviewDao;
+
+
     public ProductDao getProductDao() {
-        if (productDao == null) throw new IllegalStateException("ProductDao has not been initialized");
+        if (productDao == null)
+            throw new IllegalStateException("ProductDao has not been initialized");
         return productDao;
     }
 
@@ -54,9 +57,23 @@ public enum Factory {
         return userDao;
     }
 
+    public BrandDao getBrandDao() {
+        if (brandDao == null)
+            throw new IllegalStateException("BrandDao has not been initialized");
+        return brandDao;
+    }
+
+    // Categories
+    public CategoryDao getCategoryDao() {
+        if (categoryDao == null)
+            throw new IllegalStateException("CategoryDao has not been initialized");
+
+        return categoryDao;
+    }
+
     // Products
     public VBox createProductCard(Product product, Consumer<Product> onOpenProduct, Consumer<Product> onAddToCart) throws IOException {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/ui/product_card/ProductCard.fxml"));
+        var loader = new FXMLLoader(getClass().getResource("/org/example/ui/product_card/ProductCard.fxml"));
         VBox card = loader.load();
         ProductCardController controller = loader.getController();
 
@@ -65,18 +82,5 @@ public enum Factory {
         controller.setOnAddToCart(onAddToCart);
 
         return card;
-    }
-
-
-    public BrandDao getBrandDao() {
-        if (brandDao == null) throw new IllegalStateException("BrandDao has not been initialized");
-        return brandDao;
-    }
-
-    // Categories
-    public CategoryDao getCategoryDao() {
-        if (categoryDao == null) throw new IllegalStateException("CategoryDao has not been initialized");
-
-        return categoryDao;
     }
 }

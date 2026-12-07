@@ -21,8 +21,6 @@ public class ReplyCardController {
     public void setData(String username, String text, LocalDate publishedAt) {
         this.username.setText(username);
         this.replyText.setText(text);
-        this.publishedAt.setText(
-                publishedAt.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
-        );
+        this.publishedAt.setText(publishedAt.format(DateTimeFormatter.ofPattern("dd.MM.yyyy")));
     }
 }

@@ -14,10 +14,6 @@ public class PostgresProductDao implements ProductDao {
 
     private final JdbcTemplate jdbcTemplate;
 
-    public PostgresProductDao(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
-    }
-
     private final RowMapper<Product> productRowMapper = (rs, rowNum) ->
             new Product(
                     rs.getLong("id"),
@@ -33,8 +29,16 @@ public class PostgresProductDao implements ProductDao {
                     rs.getTimestamp("created_at").toInstant()
             );
 
+    public PostgresProductDao(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
     @Override
     public Product create(Product product) {
+        if (product == null)
+            throw new IllegalArgumentException("Product cannot be null");
+
+        // PostgreSQL casts the supplied JSON text to JSONB and generates id/created_at.
         String sql = """
                 INSERT INTO product
                     (name, model, description, price, stock, specs,
@@ -61,21 +65,21 @@ public class PostgresProductDao implements ProductDao {
     @Override
     public Product findById(Long id) {
         String sql = "SELECT * FROM product WHERE id = ?";
-
-        List<Product> products = jdbcTemplate.query(sql, productRowMapper, id);
-        if (products.isEmpty()) throw new NoSuchElementException("Product not found: " + id);
-
-        return products.getFirst();
+        return findOne(sql, id);
     }
 
     @Override
     public Product findByName(String name) {
         String sql = "SELECT * FROM product WHERE name = ?";
+        return findOne(sql, name);
+    }
 
-        List<Product> products = jdbcTemplate.query(sql, productRowMapper, name);
-        if (products.isEmpty()) throw new NoSuchElementException("Product not found: " + name);
+    private Product findOne(String sql, Object parameter) {
+        List<Product> result = jdbcTemplate.query(sql, productRowMapper, parameter);
+        if (result.isEmpty())
+            throw new NoSuchElementException("Product not found: " + parameter);
 
-        return products.getFirst();
+        return result.getFirst();
     }
 
     @Override
@@ -85,7 +89,6 @@ public class PostgresProductDao implements ProductDao {
                 WHERE category_id = ?
                 ORDER BY name
                 """;
-
         return jdbcTemplate.query(sql, productRowMapper, categoryId);
     }
 
@@ -96,7 +99,6 @@ public class PostgresProductDao implements ProductDao {
                 WHERE brand_id = ?
                 ORDER BY name
                 """;
-
         return jdbcTemplate.query(sql, productRowMapper, brandId);
     }
 
@@ -107,31 +109,36 @@ public class PostgresProductDao implements ProductDao {
                 WHERE active = TRUE AND stock > 0
                 ORDER BY name
                 """;
-
         return jdbcTemplate.query(sql, productRowMapper);
     }
 
     @Override
     public List<Product> findInPriceRange(BigDecimal lowerPrice, BigDecimal upperPrice) {
+        if (lowerPrice == null || upperPrice == null)
+            throw new IllegalArgumentException("Price range bounds cannot be null");
+        if (lowerPrice.compareTo(upperPrice) > 0)
+            throw new IllegalArgumentException("Lower price is greater than upper price");
+
         String sql = """
                 SELECT * FROM product
                 WHERE price BETWEEN ? AND ?
                 ORDER BY price
                 """;
-
         return jdbcTemplate.query(sql, productRowMapper, lowerPrice, upperPrice);
     }
 
     @Override
     public List<Product> findAll() {
         String sql = "SELECT * FROM product ORDER BY id";
-
         return jdbcTemplate.query(sql, productRowMapper);
     }
 
     @Override
     @Transactional
     public void update(Product product) {
+        if (product == null || product.id() == null)
+            throw new IllegalArgumentException("Updated product must have an id");
+
         String sql = """
                 UPDATE product
                 SET name = ?,
@@ -145,7 +152,6 @@ public class PostgresProductDao implements ProductDao {
                     active = ?
                 WHERE id = ?
                 """;
-
         int updated = jdbcTemplate.update(
                 sql,
                 product.name(),
@@ -160,7 +166,8 @@ public class PostgresProductDao implements ProductDao {
                 product.id()
         );
 
-        if (updated == 0) throw new NoSuchElementException("Product not found: " + product.id());
+        if (updated == 0)
+            throw new NoSuchElementException("Product not found: " + product.id());
     }
 
     @Override
@@ -179,9 +186,9 @@ public class PostgresProductDao implements ProductDao {
                 SET active = ?
                 WHERE id = ?
                 """;
-
         int updated = jdbcTemplate.update(sql, active, id);
 
-        if (updated == 0) throw new NoSuchElementException("Product not found: " + id);
+        if (updated == 0)
+            throw new NoSuchElementException("Product not found: " + id);
     }
 }

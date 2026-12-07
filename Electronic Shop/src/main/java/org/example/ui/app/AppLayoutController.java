@@ -43,10 +43,10 @@ public class AppLayoutController {
     @FXML
     private HBox cartFooter;
 
-    private Parent mainPage;
-
     @Setter
     private Consumer<String> mainPageSearchHandler;
+
+    private Parent mainPage;
 
     private final Map<Long, CartItem> cartItems = new LinkedHashMap<>();
 
@@ -70,10 +70,10 @@ public class AppLayoutController {
 
     // Open a new page and remember the current one.
     public void navigateTo(Parent page) {
-        if (page == null || page == pageContainer) throw new IllegalArgumentException("Invalid page");
+        if (page == null || page == pageContainer)
+            throw new IllegalArgumentException("Invalid page");
 
         Parent currentPage = (Parent) pageContainer.getChildren().getFirst();
-
         if (currentPage == page) return;
 
         pageHistory.push(currentPage);
@@ -86,7 +86,6 @@ public class AppLayoutController {
         if (pageHistory.isEmpty()) return;
 
         Parent previousPage = pageHistory.pop();
-
         if (previousPage == pageContainer)
             throw new IllegalStateException("pageContainer cannot be stored in page history");
 
@@ -106,7 +105,6 @@ public class AppLayoutController {
 
     private void changeQuantity(Long productId, int change) {
         CartItem item = cartItems.get(productId);
-
         if (item == null) return;
 
         int newQuantity = item.quantity + change;
@@ -176,9 +174,8 @@ public class AppLayoutController {
         pageHistory.clear();
         pageContainer.getChildren().setAll(mainPage);
 
-        if (mainPageSearchHandler != null) {
+        if (mainPageSearchHandler != null)
             mainPageSearchHandler.accept(query);
-        }
     }
 
     public void openProfile() {
@@ -196,6 +193,7 @@ public class AppLayoutController {
     // Show the cart overlay.
     public void openCart() {
         renderCart();
+
         cartOverlay.setManaged(true);
         cartOverlay.setVisible(true);
     }

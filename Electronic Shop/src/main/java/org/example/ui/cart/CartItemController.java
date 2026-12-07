@@ -39,22 +39,16 @@ public class CartItemController {
 
     @FXML
     private void decreaseQuantity() {
-        if (onDecrease != null) {
-            onDecrease.run();
-        }
+        if (onDecrease != null) onDecrease.run();
     }
 
     @FXML
     private void increaseQuantity() {
-        if (onIncrease != null) {
-            onIncrease.run();
-        }
+        if (onIncrease != null) onIncrease.run();
     }
 
     @FXML
     private void removeItem() {
-        if (onRemove != null) {
-            onRemove.run();
-        }
+        if (onRemove != null) onRemove.run();
     }
 }

@@ -6,7 +6,6 @@ import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
-import lombok.Setter;
 import org.example.brand.Brand;
 import org.example.brand.BrandDao;
 import org.example.category.CategoryDao;
@@ -18,7 +17,6 @@ import org.example.review.ReviewDao;
 import org.example.ui.app.AppLayoutController;
 import org.example.ui.header.HeaderController;
 import org.example.ui.product_detail.ProductDetailController;
-import org.example.ui.profile.AuthPageNavigator;
 import org.example.user.PasswordUtil;
 import org.example.user.User;
 import org.example.user.UserDao;
@@ -75,15 +73,18 @@ public class MainPageController {
     private TilePane productTiles;
 
     private final BrandDao brandDao = Factory.INSTANCE.getBrandDao();
-    private final MenuButton filterMenuButton = new MenuButton("Filter by");
-    private final CheckMenuItem inStockCheckItem = new CheckMenuItem("In stock");
-    private final Set<Long> selectedBrandIds = new HashSet<>();
-    private final TextField minPriceField = new TextField();
-    private final TextField maxPriceField = new TextField();
     private final ProductDao productDao = Factory.INSTANCE.getProductDao();
     private final ReviewDao reviewDao = Factory.INSTANCE.getReviewDao();
     private final UserDao userDao = Factory.INSTANCE.getUserDao();
     private final CategoryDao categoryDao = Factory.INSTANCE.getCategoryDao();
+
+    private final MenuButton filterMenuButton = new MenuButton("Filter by");
+    private final CheckMenuItem inStockCheckItem = new CheckMenuItem("In stock");
+
+    private final Set<Long> selectedBrandIds = new HashSet<>();
+
+    private final TextField minPriceField = new TextField();
+    private final TextField maxPriceField = new TextField();
 
     private Long selectedRootCategoryId;
     private Long selectedSubcategoryId;
@@ -99,7 +100,6 @@ public class MainPageController {
         loadCategories();
         setupSortComboBox();
         setupFilterMenu();
-
 
         try {
             loadDemoUsers();
@@ -155,7 +155,9 @@ public class MainPageController {
     }
 
     private void refreshProducts() {
-        List<Product> filtered = productDao.findAll().stream()
+        List<Product> filtered = productDao
+                .findAll()
+                .stream()
                 .filter(Product::active)
                 .toList();
 
@@ -199,27 +201,31 @@ public class MainPageController {
         BigDecimal maxPrice = parsePrice(maxPriceField.getText());
 
         if (minPrice != null) {
-            filtered = filtered.stream()
+            filtered = filtered
+                    .stream()
                     .filter(product -> product.price() != null && product.price().compareTo(minPrice) >= 0)
                     .toList();
         }
 
         if (maxPrice != null) {
-            filtered = filtered.stream()
+            filtered = filtered
+                    .stream()
                     .filter(product -> product.price() != null && product.price().compareTo(maxPrice) <= 0)
                     .toList();
         }
 
 
         if (inStockCheckItem.isSelected()) {
-            filtered = filtered.stream()
+            filtered = filtered
+                    .stream()
                     .filter(product -> product.stock() > 0)
                     .toList();
         }
 
 
         if (!selectedBrandIds.isEmpty()) {
-            filtered = filtered.stream()
+            filtered = filtered
+                    .stream()
                     .filter(product -> product.brandId() != null && selectedBrandIds.contains(product.brandId()))
                     .toList();
         }
@@ -234,7 +240,8 @@ public class MainPageController {
             };
 
             if (comparator != null) {
-                filtered = filtered.stream()
+                filtered = filtered
+                        .stream()
                         .sorted(comparator)
                         .toList();
             }
@@ -285,9 +292,8 @@ public class MainPageController {
     }
 
     private BigDecimal parsePrice(String text) {
-        if (text == null || text.trim().isEmpty()) {
-            return null;
-        }
+        if (text == null || text.trim().isEmpty()) return null;
+
         try {
             return new BigDecimal(text.trim().replace(",", "."));
         } catch (NumberFormatException e) {
@@ -296,12 +302,13 @@ public class MainPageController {
     }
 
     private void setupSortComboBox() {
-        sortComboBox.getItems().addAll(
-                "Price: Low to High",
-                "Price: High to Low",
-                "Date: Newest first",
-                "Date: Oldest first"
-        );
+        sortComboBox.getItems()
+                .addAll(
+                        "Price: Low to High",
+                        "Price: High to Low",
+                        "Date: Newest first",
+                        "Date: Oldest first"
+                );
         sortComboBox.setOnAction(event -> refreshProducts());
     }
 
@@ -458,11 +465,8 @@ public class MainPageController {
         for (Brand brand : brandDao.findAll()) {
             CheckMenuItem brandItem = new CheckMenuItem(brand.name());
             brandItem.setOnAction(e -> {
-                if (brandItem.isSelected()) {
-                    selectedBrandIds.add(brand.id());
-                } else {
-                    selectedBrandIds.remove(brand.id());
-                }
+                if (brandItem.isSelected()) selectedBrandIds.add(brand.id());
+                else selectedBrandIds.remove(brand.id());
                 refreshProducts();
             });
             brandMenu.getItems().add(brandItem);
@@ -482,18 +486,17 @@ public class MainPageController {
 
 
         int index = toolbar.getChildren().indexOf(filterComboBox);
-        if (index != -1) {
-            toolbar.getChildren().set(index, filterMenuButton);
-        } else {
-            toolbar.getChildren().add(filterMenuButton);
-        }
+
+        if (index != -1) toolbar.getChildren().set(index, filterMenuButton);
+        else toolbar.getChildren().add(filterMenuButton);
     }
 
     public void setAppLayoutController(AppLayoutController appLayoutController) {
         this.appLayoutController = appLayoutController;
 
-        headerController.setData(appLayoutController);
+        headerController.configure(appLayoutController);
         headerController.setOnBack(null);
+
         appLayoutController.setMainPageSearchHandler(this::searchProducts);
     }
 }

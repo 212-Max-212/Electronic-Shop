@@ -4,8 +4,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
-import lombok.Setter;
-
 import org.example.factory.Factory;
 import org.example.ui.header.HeaderController;
 import org.example.user.User;
@@ -83,7 +81,7 @@ public class ProfileController {
     public void setData(AppLayoutController appLayoutController) {
         this.appLayoutController = appLayoutController;
 
-        headerController.setData(appLayoutController);
+        headerController.configure(appLayoutController);
         refresh();
     }
 

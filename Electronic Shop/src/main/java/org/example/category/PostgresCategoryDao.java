@@ -13,10 +13,6 @@ public class PostgresCategoryDao implements CategoryDao {
 
     private final JdbcTemplate jdbcTemplate;
 
-    public PostgresCategoryDao(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
-    }
-
     private final RowMapper<Category> categoryMapper = (rs, rowNum) ->
             new Category(
                     rs.getLong("id"),
@@ -24,34 +20,25 @@ public class PostgresCategoryDao implements CategoryDao {
                     rs.getObject("parent_id", Long.class)
             );
 
+    public PostgresCategoryDao(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
     @Override
     public Category create(Category category) {
         if (category == null)
             throw new IllegalArgumentException("Category cannot be null");
+        if (category.id() != null && category.id() != 0L)
+            throw new IllegalArgumentException("New category cannot already have an id");
 
-
-        if (category.id() != null && !category.id().equals(0L))
-            throw new IllegalArgumentException("Created category cannot have id");
-
-
-        String query = """
+        // Keep the insert and generated-id lookup together in one database operation.
+        String sql = """
                 INSERT INTO category (name, parent_id)
                 VALUES (?, ?)
                 RETURNING id
                 """;
-
-        try {
-            Long newId = jdbcTemplate.queryForObject(
-                    query,
-                    Long.class,
-                    category.name(),
-                    category.parentId()
-            );
-
-            return findById(newId);
-        } catch (Exception e) {
-            throw new IllegalStateException("Error creating category", e);
-        }
+        Long newId = jdbcTemplate.queryForObject(sql, Long.class, category.name(), category.parentId());
+        return findById(newId);
     }
 
     @Override
@@ -61,7 +48,6 @@ public class PostgresCategoryDao implements CategoryDao {
                 FROM category
                 WHERE id = ?
                 """;
-
         List<Category> result = jdbcTemplate.query(query, categoryMapper, id);
 
         if (result.isEmpty())
@@ -77,7 +63,6 @@ public class PostgresCategoryDao implements CategoryDao {
                 FROM category
                 WHERE name = ?
                 """;
-
         List<Category> result = jdbcTemplate.query(query, categoryMapper, name);
 
         if (result.isEmpty())
@@ -107,7 +92,8 @@ public class PostgresCategoryDao implements CategoryDao {
 
     @Override
     public List<Category> findByParentId(Long parentId) {
-        if (parentId == null) return findRootCategories();
+        if (parentId == null)
+            return findRootCategories();
 
         String query = """
                 SELECT id, name, parent_id
@@ -121,67 +107,48 @@ public class PostgresCategoryDao implements CategoryDao {
 
     @Override
     public List<Category> findRootCategories() {
-        String query = """
+        String sql = """
                 SELECT id, name, parent_id
                 FROM category
                 WHERE parent_id IS NULL
                 ORDER BY id
                 """;
-
-        return jdbcTemplate.query(query, categoryMapper);
+        return jdbcTemplate.query(sql, categoryMapper);
     }
 
     @Override
     public void update(Category category) {
-        if (category == null)
-            throw new IllegalArgumentException("Updated category cannot be null");
-
-        if (category.id() == null || category.id().equals(0L))
+        if (category == null || category.id() == null || category.id() == 0L)
             throw new IllegalArgumentException("Updated category must have an id");
-
         if (category.id().equals(category.parentId()))
             throw new IllegalArgumentException("Category cannot be its own parent");
 
-
-        String query = """
+        String sql = """
                 UPDATE category
                 SET name = ?, parent_id = ?
                 WHERE id = ?
                 """;
 
-        int rowsAffected = jdbcTemplate.update(
-                query,
-                category.name(),
-                category.parentId(),
-                category.id()
-        );
-
-        if (rowsAffected == 0)
+        int updated = jdbcTemplate.update(sql, category.name(), category.parentId(), category.id());
+        if (updated == 0)
             throw new NoSuchElementException("Category with id: " + category.id() + " not found");
     }
 
     @Override
     @Transactional
     public void delete(Long id) {
-        String childrenQuery = """
-                SELECT COUNT(*)
-                FROM category
-                WHERE parent_id = ?
-                """;
-
-        Integer childrenCount = jdbcTemplate.queryForObject(childrenQuery, Integer.class, id);
+        // A parent must remain while it has children; check before issuing DELETE.
+        Integer childrenCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM category WHERE parent_id = ?",
+                Integer.class,
+                id
+        );
 
         if (childrenCount != null && childrenCount > 0)
             throw new IllegalStateException("Cannot delete category with subcategories");
 
-        String deleteQuery = """
-                DELETE FROM category
-                WHERE id = ?
-                """;
-
-        int rowsAffected = jdbcTemplate.update(deleteQuery, id);
-
-        if (rowsAffected == 0)
+        int deleted = jdbcTemplate.update("DELETE FROM category WHERE id = ?", id);
+        if (deleted == 0)
             throw new NoSuchElementException("Category with id: " + id + " not found");
     }
 }

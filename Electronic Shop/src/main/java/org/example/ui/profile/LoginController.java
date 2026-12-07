@@ -74,7 +74,7 @@ public class LoginController {
 
     public void setData(AppLayoutController appLayoutController) {
         this.appLayoutController = appLayoutController;
-        headerController.setData(appLayoutController);
+        headerController.configure(appLayoutController);
     }
 
     @FXML

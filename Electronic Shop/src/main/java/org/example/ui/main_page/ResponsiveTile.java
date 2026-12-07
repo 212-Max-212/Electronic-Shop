@@ -8,9 +8,10 @@ public class ResponsiveTile {
     private static final int MAX_CARD_WIDTH = 270;
     private static final double GAP = 15;
 
-    private ResponsiveTile() {}
+    private ResponsiveTile() {
+    }
 
-    public static void install(ScrollPane scrollPane, TilePane tilePane){
+    public static void install(ScrollPane scrollPane, TilePane tilePane) {
         scrollPane.setFitToWidth(true);
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.ALWAYS);

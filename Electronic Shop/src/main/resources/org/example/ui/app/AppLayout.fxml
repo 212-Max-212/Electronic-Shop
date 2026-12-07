@@ -17,12 +17,10 @@
     <StackPane fx:id="cartOverlay"
                visible="false"
                managed="false"
-               alignment="CENTER"
                onMouseClicked="#closeCart"
                style="-fx-background-color: rgba(0,0,0,0.55);">
 
-        <VBox alignment="TOP_LEFT"
-              spacing="20"
+        <VBox spacing="20"
               prefWidth="1000"
               prefHeight="800"
               maxWidth="1000"
@@ -37,52 +35,30 @@
                 <Insets top="25" right="25" bottom="25" left="25"/>
             </padding>
 
-            <Label text="Shopping cart"
-                   style="-fx-font-size: 26px; -fx-font-weight: bold;"/>
+            <Label text="Shopping cart" style="-fx-font-size: 26px; -fx-font-weight: bold;"/>
 
             <StackPane VBox.vgrow="ALWAYS">
-
-                <ScrollPane fitToWidth="true"
-                            hbarPolicy="NEVER"
-                            vbarPolicy="AS_NEEDED">
-
-                    <VBox fx:id="cartItemsContainer"
-                          spacing="12">
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+                    <VBox fx:id="cartItemsContainer" spacing="12">
                         <padding>
                             <Insets top="5" bottom="5"/>
                         </padding>
                     </VBox>
-
                 </ScrollPane>
 
                 <Label fx:id="emptyCartLabel"
                        text="Your cart is empty"
                        visible="false"
                        managed="false"
-                       style="-fx-font-size: 28px;
-                              -fx-font-weight: bold;
-                              -fx-text-fill: #888888;"/>
-
+                       style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #888888;"/>
             </StackPane>
 
-            <HBox alignment="CENTER_RIGHT"
-                  spacing="20"
-                  fx:id="cartFooter"
-                  visible="false"
-                  managed="false">
-
-                <Label fx:id="cartTotalLabel"
-                       text="Total: 0.00 €"
-                       style="-fx-font-size: 22px;
-                              -fx-font-weight: bold;"/>
-
+            <HBox alignment="CENTER_RIGHT" spacing="20" fx:id="cartFooter" visible="false" managed="false">
+                <Label fx:id="cartTotalLabel" text="Total: 0.00 €" style="-fx-font-size: 22px; -fx-font-weight: bold;"/>
                 <Button text="Proceed to checkout"
                         onAction="#checkout"
-                        style="-fx-font-size: 16px;
-                               -fx-padding: 12 20 12 20;"/>
-
+                        style="-fx-font-size: 16px; -fx-padding: 12 20 12 20;"/>
             </HBox>
-
         </VBox>
     </StackPane>
 </StackPane>

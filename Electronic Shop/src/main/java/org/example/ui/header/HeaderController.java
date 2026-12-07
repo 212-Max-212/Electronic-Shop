@@ -1,12 +1,14 @@
 package org.example.ui.header;
 
 import javafx.fxml.FXML;
-import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
+
 import lombok.Setter;
+
 import org.example.ui.app.AppLayoutController;
-import org.example.ui.profile.AuthPageNavigator;
 
 import java.util.function.Consumer;
 
@@ -14,6 +16,12 @@ public class HeaderController {
 
     @FXML
     private Button backButton;
+
+    @FXML
+    private Label shopName;
+
+    @FXML
+    private HBox searchContainer;
 
     @FXML
     private TextField searchField;
@@ -27,11 +35,12 @@ public class HeaderController {
     @FXML
     private Button profileButton;
 
+    // Actions provided by the parent controller.
     @Setter
     private Runnable onCartOpen;
 
     @Setter
-    private Runnable onProfile;
+    private Runnable onProfileOpen;
 
     @Setter
     private Consumer<String> onSearch;
@@ -40,27 +49,29 @@ public class HeaderController {
 
     @FXML
     private void initialize() {
+        // Navigation actions.
         backButton.setOnAction(event -> {
-            if (onBack != null)
-                onBack.run();
+            if (onBack != null) onBack.run();
         });
 
-        searchButton.setOnAction(event -> handleSearch());
-        searchField.setOnAction(event -> handleSearch());
-
         cartButton.setOnAction(event -> {
-            if (onCartOpen != null)
-                onCartOpen.run();
+            if (onCartOpen != null) onCartOpen.run();
         });
 
         profileButton.setOnAction(event -> {
-            if (onProfile != null)
-                onProfile.run();
+            if (onProfileOpen != null) onProfileOpen.run();
         });
+
+        // Search can be triggered by clicking the button or pressing Enter.
+        searchButton.setOnAction(event -> handleSearch());
+        searchField.setOnAction(event -> handleSearch());
     }
 
     private void handleSearch() {
-        if (onSearch != null) onSearch.accept(searchField.getText().trim());
+        if (onSearch == null) return;
+
+        String query = searchField.getText().trim();
+        onSearch.accept(query);
     }
 
     public void setOnBack(Runnable action) {
@@ -68,15 +79,15 @@ public class HeaderController {
 
         boolean enabled = action != null;
 
+        // Hide the button and remove its layout space when navigation is unavailable.
         backButton.setVisible(enabled);
         backButton.setManaged(enabled);
     }
 
-    public void setData(AppLayoutController appLayoutController) {
-        setOnBack(appLayoutController::goBack);
-        setOnCartOpen(appLayoutController::openCart);
-        setOnProfile(appLayoutController::openProfile);
-        setOnSearch(appLayoutController::searchFromAnywhere);
+    public void configure(AppLayoutController controller) {
+        setOnBack(controller::goBack);
+        setOnCartOpen(controller::openCart);
+        setOnProfileOpen(controller::openProfile);
+        setOnSearch(controller::searchFromAnywhere);
     }
 }
-

@@ -48,10 +48,16 @@ public class ProductDetailController {
     private Label productSpecs;
 
     @FXML
-    private Label imagePlaceholder;
+    private VBox reviewsContainer;
 
     @FXML
     private HBox relatedProductsContainer;
+
+    @FXML
+    private Label imagePlaceholder;
+
+    @FXML
+    private ImageView productImage;
 
     private ProductDao productDao;
     private ReviewDao reviewDao;
@@ -61,12 +67,6 @@ public class ProductDetailController {
 
     private AppLayoutController appLayoutController;
 
-    @FXML
-    private ImageView productImage;
-
-    @FXML
-    private VBox reviewsContainer;
-
     // Receive the selected product, shared DAOs and the page to return to.
     public void setData(Product product, ProductDao productDao, ReviewDao reviewDao, UserDao userDao, AppLayoutController appLayoutController) {
         this.productDao = Objects.requireNonNull(productDao);
@@ -75,7 +75,7 @@ public class ProductDetailController {
 
         this.appLayoutController = Objects.requireNonNull(appLayoutController);
 
-        headerController.setData(appLayoutController);
+        headerController.configure(appLayoutController);
 
         showProduct(product);
     }
@@ -85,7 +85,6 @@ public class ProductDetailController {
         Objects.requireNonNull(product);
 
         this.currentProduct = product;
-
 
         productName.setText(product.name());
         productModel.setText(product.model());
@@ -156,9 +155,8 @@ public class ProductDetailController {
 
     @FXML
     private void handleAddToCart() {
-        if (currentProduct != null && appLayoutController != null) {
+        if (currentProduct != null && appLayoutController != null)
             addToCart(currentProduct);
-        }
     }
 
     private void addToCart(Product product) {

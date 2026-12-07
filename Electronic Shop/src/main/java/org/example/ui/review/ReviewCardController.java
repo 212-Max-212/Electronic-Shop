@@ -47,13 +47,13 @@ public class ReviewCardController {
 
         // Load replies
         for (Review reply : replies) {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/ui/product_detail/ReplyCard.fxml"));
+            var loader = new FXMLLoader(getClass().getResource("/org/example/ui/product_detail/ReplyCard.fxml"));
 
             VBox replyCard = loader.load();
             ReplyCardController controller = loader.getController();
             User replyUser = userDao.findById(reply.userId());
 
-            controller.setData(replyUser.firstName() + " " + replyUser.lastName(), reply.text(),reply.publishedAt());
+            controller.setData(replyUser.firstName() + " " + replyUser.lastName(), reply.text(), reply.publishedAt());
             publishedAt.setText(review.publishedAt().format(DateTimeFormatter.ofPattern("dd.MM.yyyy")));
             repliesContainer.getChildren().add(replyCard);
         }

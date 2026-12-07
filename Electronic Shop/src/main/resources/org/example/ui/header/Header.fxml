@@ -26,7 +26,6 @@
     </Label>
 
     <HBox fx:id="searchContainer" alignment="CENTER" spacing="8.0" HBox.hgrow="ALWAYS">
-
         <HBox.margin>
             <Insets left="35.0"/>
         </HBox.margin>
@@ -35,8 +34,6 @@
 
         <Button fx:id="searchButton" prefHeight="36.0" text="Search"/>
     </HBox>
-
     <Button fx:id="cartButton" prefHeight="36.0" text="Cart"/>
-
     <Button fx:id="profileButton" prefHeight="36.0" text="Profile"/>
 </HBox>
