@@ -75,8 +75,7 @@ public class ProductDetailController {
 
         this.appLayoutController = Objects.requireNonNull(appLayoutController);
 
-        headerController.setOnBack(this::goBack);
-        headerController.setOnCartOpen(appLayoutController::openCart);
+        headerController.setData(appLayoutController);
 
         showProduct(product);
     }
@@ -164,9 +163,5 @@ public class ProductDetailController {
 
     private void addToCart(Product product) {
         appLayoutController.addToCart(product);
-    }
-
-    private void goBack() {
-        appLayoutController.goBack();
     }
 }

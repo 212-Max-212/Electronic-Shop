@@ -10,8 +10,10 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import lombok.Setter;
 import org.example.product.Product;
 import org.example.ui.cart.CartItemController;
+import org.example.ui.profile.AuthPageNavigator;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -19,6 +21,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 public class AppLayoutController {
 
@@ -40,6 +43,11 @@ public class AppLayoutController {
     @FXML
     private HBox cartFooter;
 
+    private Parent mainPage;
+
+    @Setter
+    private Consumer<String> mainPageSearchHandler;
+
     private final Map<Long, CartItem> cartItems = new LinkedHashMap<>();
 
     private final Deque<Parent> pageHistory = new ArrayDeque<>();
@@ -56,7 +64,7 @@ public class AppLayoutController {
 
     // Set the first page when the application starts.
     public void setInitialPage(Parent page) {
-        pageHistory.clear();
+        this.mainPage = page;
         pageContainer.getChildren().setAll(page);
     }
 
@@ -160,6 +168,21 @@ public class AppLayoutController {
             }
         }
         cartTotalLabel.setText("Total: " + String.format("%.2f", total) + " €");
+    }
+
+    public void searchFromAnywhere(String query) {
+        if (mainPage == null) return;
+
+        pageHistory.clear();
+        pageContainer.getChildren().setAll(mainPage);
+
+        if (mainPageSearchHandler != null) {
+            mainPageSearchHandler.accept(query);
+        }
+    }
+
+    public void openProfile() {
+        AuthPageNavigator.openProfile(this);
     }
 
     // TODO

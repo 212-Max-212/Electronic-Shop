@@ -1,9 +1,12 @@
 package org.example.ui.header;
 
 import javafx.fxml.FXML;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import lombok.Setter;
+import org.example.ui.app.AppLayoutController;
+import org.example.ui.profile.AuthPageNavigator;
 
 import java.util.function.Consumer;
 
@@ -67,6 +70,13 @@ public class HeaderController {
 
         backButton.setVisible(enabled);
         backButton.setManaged(enabled);
+    }
+
+    public void setData(AppLayoutController appLayoutController) {
+        setOnBack(appLayoutController::goBack);
+        setOnCartOpen(appLayoutController::openCart);
+        setOnProfile(appLayoutController::openProfile);
+        setOnSearch(appLayoutController::searchFromAnywhere);
     }
 }
 

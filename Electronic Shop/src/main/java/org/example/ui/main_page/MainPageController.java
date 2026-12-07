@@ -18,6 +18,8 @@ import org.example.review.ReviewDao;
 import org.example.ui.app.AppLayoutController;
 import org.example.ui.header.HeaderController;
 import org.example.ui.product_detail.ProductDetailController;
+import org.example.ui.profile.AuthPageNavigator;
+import org.example.user.PasswordUtil;
 import org.example.user.User;
 import org.example.user.UserDao;
 import org.example.category.Category;
@@ -88,7 +90,6 @@ public class MainPageController {
 
     private String searchQuery = "";
 
-    @Setter
     private AppLayoutController appLayoutController;
 
     // Configure the product grid, connect the shared header and load demo data.
@@ -98,7 +99,8 @@ public class MainPageController {
         loadCategories();
         setupSortComboBox();
         setupFilterMenu();
-        headerController.setOnSearch(this::searchProducts);
+
+
         try {
             loadDemoUsers();
 
@@ -365,27 +367,29 @@ public class MainPageController {
     private void loadDemoUsers() {
         if (!userDao.findAll().isEmpty()) return;
 
+        String passwordHash = PasswordUtil.hash("password");
+
         userDao.create(new User(
                 null, "Alex", "Smith", "alex@example.com",
-                "password", User.Role.USER, null, true,
+                passwordHash, User.Role.CUSTOMER, null, true,
                 LocalDate.of(2000, 1, 1)
         ));
 
         userDao.create(new User(
                 null, "Daniel", "Brown", "daniel@example.com",
-                "password", User.Role.USER, null, true,
+                passwordHash, User.Role.CUSTOMER, null, true,
                 LocalDate.of(2001, 2, 2)
         ));
 
         userDao.create(new User(
                 null, "Martin", "Wilson", "martin@example.com",
-                "password", User.Role.USER, null, true,
+                passwordHash, User.Role.CUSTOMER, null, true,
                 LocalDate.of(2002, 3, 3)
         ));
 
         userDao.create(new User(
                 null, "Peter", "Taylor", "peter@example.com",
-                "password", User.Role.USER, null, true,
+                passwordHash, User.Role.CUSTOMER, null, true,
                 LocalDate.of(2003, 4, 4)
         ));
     }
@@ -483,5 +487,13 @@ public class MainPageController {
         } else {
             toolbar.getChildren().add(filterMenuButton);
         }
+    }
+
+    public void setAppLayoutController(AppLayoutController appLayoutController) {
+        this.appLayoutController = appLayoutController;
+
+        headerController.setData(appLayoutController);
+        headerController.setOnBack(null);
+        appLayoutController.setMainPageSearchHandler(this::searchProducts);
     }
 }
