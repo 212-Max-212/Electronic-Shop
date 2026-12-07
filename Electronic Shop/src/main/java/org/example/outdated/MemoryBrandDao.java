@@ -1,4 +1,7 @@
-package org.example.brand;
+package org.example.outdated;
+
+import org.example.brand.Brand;
+import org.example.brand.BrandDao;
 
 import java.util.*;
 

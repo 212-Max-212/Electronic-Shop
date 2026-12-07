@@ -1,5 +1,6 @@
-package org.example.brand;
+package org.example.outdated;
 
+import org.example.brand.Brand;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
