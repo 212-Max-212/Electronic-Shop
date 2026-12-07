@@ -4,6 +4,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.layout.VBox;
 
 import lombok.Setter;
+import org.example.brand.BrandDao;
 import org.example.product.Product;
 import org.example.product.ProductDao;
 import org.example.review.MemoryReviewDao;
@@ -26,6 +27,9 @@ public enum Factory {
 
     private ReviewDao reviewDao;
     private UserDao userDao;
+
+    @Setter
+    private BrandDao brandDao;
 
     @Setter
     private CategoryDao categoryDao;
@@ -56,6 +60,13 @@ public enum Factory {
         controller.setOnAddToCart(onAddToCart);
 
         return card;
+    }
+
+
+
+    public BrandDao getBrandDao() {
+        if (brandDao == null) throw new IllegalStateException("BrandDao has not been initialized");
+        return brandDao;
     }
 
     // Categories

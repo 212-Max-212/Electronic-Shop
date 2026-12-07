@@ -7,6 +7,8 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
 import lombok.Setter;
+import org.example.brand.Brand;
+import org.example.brand.BrandDao;
 import org.example.category.CategoryDao;
 import org.example.factory.Factory;
 import org.example.product.Product;
@@ -20,6 +22,8 @@ import org.example.user.User;
 import org.example.user.UserDao;
 import org.example.category.Category;
 
+import java.util.Set;
+import java.util.HashSet;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.io.IOException;
@@ -68,6 +72,10 @@ public class MainPageController {
     @FXML
     private TilePane productTiles;
 
+    private final BrandDao brandDao = Factory.INSTANCE.getBrandDao();
+    private final MenuButton filterMenuButton = new MenuButton("Filter by");
+    private final CheckMenuItem inStockCheckItem = new CheckMenuItem("In stock");
+    private final Set<Long> selectedBrandIds = new HashSet<>();
     private final TextField minPriceField = new TextField();
     private final TextField maxPriceField = new TextField();
     private final ProductDao productDao = Factory.INSTANCE.getProductDao();
@@ -89,7 +97,7 @@ public class MainPageController {
         ResponsiveTile.install(productScroll, productTiles);
         loadCategories();
         setupSortComboBox();
-        setupPriceFilter();
+        setupFilterMenu();
         headerController.setOnSearch(this::searchProducts);
         try {
             loadDemoUsers();
@@ -145,7 +153,9 @@ public class MainPageController {
     }
 
     private void refreshProducts() {
-        List<Product> filtered = productDao.findAllAvailable();
+        List<Product> filtered = productDao.findAll().stream()
+                .filter(Product::active)
+                .toList();
 
         // Filter by root category and its subcategories.
         if (selectedRootCategoryId != null) {
@@ -195,6 +205,20 @@ public class MainPageController {
         if (maxPrice != null) {
             filtered = filtered.stream()
                     .filter(product -> product.price() != null && product.price().compareTo(maxPrice) <= 0)
+                    .toList();
+        }
+
+
+        if (inStockCheckItem.isSelected()) {
+            filtered = filtered.stream()
+                    .filter(product -> product.stock() > 0)
+                    .toList();
+        }
+
+
+        if (!selectedBrandIds.isEmpty()) {
+            filtered = filtered.stream()
+                    .filter(product -> product.brandId() != null && selectedBrandIds.contains(product.brandId()))
                     .toList();
         }
 
@@ -256,25 +280,6 @@ public class MainPageController {
                 }
             }
         }
-    }
-
-    private void setupPriceFilter() {
-        minPriceField.setPromptText("Min price");
-        maxPriceField.setPromptText("Max price");
-        minPriceField.setPrefWidth(90);
-        maxPriceField.setPrefWidth(90);
-
-        // Замінюємо filterComboBox у toolbar на два поля для ціни
-        int index = toolbar.getChildren().indexOf(filterComboBox);
-        if (index != -1) {
-            toolbar.getChildren().set(index, minPriceField);
-            toolbar.getChildren().add(index + 1, maxPriceField);
-        } else {
-            toolbar.getChildren().addAll(minPriceField, maxPriceField);
-        }
-
-        minPriceField.textProperty().addListener((obs, oldVal, newVal) -> refreshProducts());
-        maxPriceField.textProperty().addListener((obs, oldVal, newVal) -> refreshProducts());
     }
 
     private BigDecimal parsePrice(String text) {
@@ -426,5 +431,57 @@ public class MainPageController {
                 4,
                 LocalDate.now().minusDays(1)
         ));
+    }
+
+    private void setupFilterMenu() {
+        minPriceField.setPromptText("Min price");
+        maxPriceField.setPromptText("Max price");
+        minPriceField.setPrefWidth(120);
+        maxPriceField.setPrefWidth(120);
+
+
+        CustomMenuItem minPriceItem = new CustomMenuItem(minPriceField);
+        minPriceItem.setHideOnClick(false);
+
+        CustomMenuItem maxPriceItem = new CustomMenuItem(maxPriceField);
+        maxPriceItem.setHideOnClick(false);
+
+
+        inStockCheckItem.setOnAction(e -> refreshProducts());
+
+
+        Menu brandMenu = new Menu("Brand");
+        for (Brand brand : brandDao.findAll()) {
+            CheckMenuItem brandItem = new CheckMenuItem(brand.name());
+            brandItem.setOnAction(e -> {
+                if (brandItem.isSelected()) {
+                    selectedBrandIds.add(brand.id());
+                } else {
+                    selectedBrandIds.remove(brand.id());
+                }
+                refreshProducts();
+            });
+            brandMenu.getItems().add(brandItem);
+        }
+
+        filterMenuButton.getItems().addAll(
+                minPriceItem,
+                maxPriceItem,
+                new SeparatorMenuItem(),
+                inStockCheckItem,
+                brandMenu
+        );
+
+
+        minPriceField.textProperty().addListener((obs, oldVal, newVal) -> refreshProducts());
+        maxPriceField.textProperty().addListener((obs, oldVal, newVal) -> refreshProducts());
+
+
+        int index = toolbar.getChildren().indexOf(filterComboBox);
+        if (index != -1) {
+            toolbar.getChildren().set(index, filterMenuButton);
+        } else {
+            toolbar.getChildren().add(filterMenuButton);
+        }
     }
 }

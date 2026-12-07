@@ -6,6 +6,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+import org.example.brand.PostgresBrandDao;
 import org.example.category.PostgresCategoryDao;
 import org.example.SpringConfig;
 import org.example.factory.Factory;
@@ -26,6 +27,7 @@ public class MainApplicationClass extends Application {
                 .run();
         Factory.INSTANCE.setCategoryDao(springContext.getBean(PostgresCategoryDao.class));
         Factory.INSTANCE.setProductDao(springContext.getBean(PostgresProductDao.class));
+        Factory.INSTANCE.setBrandDao(springContext.getBean(PostgresBrandDao.class));
     }
 
     @Override
