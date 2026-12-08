@@ -148,4 +148,44 @@ public class OrderService {
             throw new IllegalStateException("Failed to create order", exception);
         }
     }
+
+    public void cancelOrder(Long userId, Long orderId) {
+        if (userId == null || orderId == null)
+            throw new IllegalArgumentException("User ID and order ID are required");
+
+        Order order = orderDao.findById(orderId);
+
+        if (!Objects.equals(order.userId(), userId))
+            throw new IllegalArgumentException("You cannot cancel another user's order");
+        if (order.status() != Order.OrderStatus.PENDING)
+            throw new IllegalStateException("Only pending orders can be cancelled");
+
+        List<OrderItem> items = orderItemDao.findByOrderId(orderId);
+        List<Product> restoredProducts = new ArrayList<>();
+
+        try {
+            for (OrderItem item : items) {
+                Product product = productDao.findById(item.productId());
+
+                Product restored = product.withStock(product.stock() + item.quantity());
+
+                productDao.update(restored);
+                restoredProducts.add(product);
+            }
+
+            orderDao.update(order.withStatus(Order.OrderStatus.CANCELLED));
+        } catch (RuntimeException exception) {
+            // Restore the original stock if cancellation fails.
+            for (Product product : restoredProducts) {
+                try {
+                    productDao.update(product);
+                } catch (RuntimeException rollbackException) {
+                    exception.addSuppressed(rollbackException);
+                }
+            }
+
+            throw new IllegalStateException("Failed to cancel order", exception);
+        }
+    }
+
 }
