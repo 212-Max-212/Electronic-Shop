@@ -11,8 +11,12 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import lombok.Setter;
+import org.example.factory.Factory;
+import org.example.orders.OrderService;
+import org.example.orders.order.Order;
 import org.example.product.Product;
 import org.example.ui.cart.CartItemController;
+import org.example.ui.checkout.CheckoutController;
 import org.example.ui.profile.AuthPageNavigator;
 
 import java.io.IOException;
@@ -182,12 +186,62 @@ public class AppLayoutController {
         AuthPageNavigator.openProfile(this);
     }
 
-    // TODO
+
+    private void openCheckout() {
+        try {
+            var loader = new FXMLLoader(getClass().getResource("/org/example/ui/checkout/Checkout.fxml"));
+            Parent page = loader.load();
+
+            OrderService orderService = new OrderService(
+                    Factory.INSTANCE.getProductDao(),
+                    Factory.INSTANCE.getAddressDao(),
+                    Factory.INSTANCE.getOrderDao(),
+                    Factory.INSTANCE.getOrderItemDao(),
+                    Factory.INSTANCE.getUserSession()
+            );
+
+            CheckoutController controller = loader.getController();
+
+            controller.setData(
+                    this,
+                    Factory.INSTANCE.getAddressDao(),
+                    orderService,
+                    Factory.INSTANCE.getUserSession()
+            );
+
+            closeCart();
+            navigateTo(page);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to open checkout page", e);
+        }
+    }
+
     @FXML
     private void checkout() {
-        if (cartItems.isEmpty()) {
+        if (cartItems.isEmpty()) return;
+
+        if (!Factory.INSTANCE.getUserSession().isLoggedIn()) {
+            closeCart();
+            openProfile();
             return;
         }
+
+        openCheckout();
+    }
+
+
+    public Order completeCheckout(Long addressId, OrderService orderService) {
+        Map<Long, Integer> quantities = new LinkedHashMap<>();
+
+        cartItems.forEach((productId, item) -> quantities.put(productId, item.quantity));
+        Order order = orderService.placeOrder(addressId, quantities);
+
+        // Clear cart only after successful order creation.
+        cartItems.clear();
+        renderCart();
+        closeCart();
+
+        return order;
     }
 
     // Show the cart overlay.

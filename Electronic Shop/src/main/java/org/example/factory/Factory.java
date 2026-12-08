@@ -8,6 +8,10 @@ import lombok.Setter;
 import org.example.brand.BrandDao;
 import org.example.orders.address.AddressDao;
 import org.example.orders.address.MemoryAddressDao;
+import org.example.orders.order.MemoryOrderDao;
+import org.example.orders.order.OrderDao;
+import org.example.orders.order_item.MemoryOrderItemDao;
+import org.example.orders.order_item.OrderItemDao;
 import org.example.product.Product;
 import org.example.product.ProductDao;
 import org.example.review.MemoryReviewDao;
@@ -44,6 +48,10 @@ public enum Factory {
 
     private ReviewDao reviewDao;
 
+    private OrderDao orderDao;
+
+    private OrderItemDao orderItemDao;
+
 
     public ProductDao getProductDao() {
         if (productDao == null)
@@ -76,10 +84,21 @@ public enum Factory {
     }
 
     public AddressDao getAddressDao() {
-        if (addressDao == null)
-            addressDao = new MemoryAddressDao();
+        if (addressDao == null) addressDao = new MemoryAddressDao();
 
         return addressDao;
+    }
+
+    public OrderDao getOrderDao() {
+        if (orderDao == null) orderDao = new MemoryOrderDao();
+
+        return orderDao;
+    }
+
+    public OrderItemDao getOrderItemDao() {
+        if (orderItemDao == null) orderItemDao = new MemoryOrderItemDao();
+
+        return orderItemDao;
     }
 
     // Products

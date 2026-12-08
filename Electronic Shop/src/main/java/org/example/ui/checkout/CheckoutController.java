@@ -1,0 +1,183 @@
+package org.example.ui.checkout;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+import javafx.util.StringConverter;
+import org.example.orders.OrderService;
+import org.example.orders.address.Address;
+import org.example.orders.address.AddressDao;
+import org.example.orders.order.Order;
+import org.example.user.User;
+import org.example.user.UserSession;
+import org.example.ui.app.AppLayoutController;
+
+import java.util.List;
+import java.util.Locale;
+
+public class CheckoutController {
+
+    @FXML
+    private ComboBox<Address> addressComboBox;
+
+    @FXML
+    private TextField streetField;
+
+    @FXML
+    private TextField houseNumberField;
+
+    @FXML
+    private TextField cityField;
+
+    @FXML
+    private TextField postalCodeField;
+
+    @FXML
+    private TextField countryCodeField;
+
+    @FXML
+    private Label messageLabel;
+
+    private AppLayoutController appLayoutController;
+    private AddressDao addressDao;
+    private OrderService orderService;
+    private UserSession userSession;
+
+    public void setData(
+            AppLayoutController appLayoutController,
+            AddressDao addressDao,
+            OrderService orderService,
+            UserSession userSession
+    ) {
+        this.appLayoutController = appLayoutController;
+        this.addressDao = addressDao;
+        this.orderService = orderService;
+        this.userSession = userSession;
+
+        configureAddressComboBox();
+        loadAddresses();
+    }
+
+    private void configureAddressComboBox() {
+        addressComboBox.setConverter(new StringConverter<>() {
+
+            @Override
+            public String toString(Address address) {
+                if (address == null) return "";
+
+                return address.street() + " "
+                        + address.houseNumber() + ", "
+                        + address.city() + ", "
+                        + address.postalCode() + ", "
+                        + address.countryCode();
+            }
+
+            @Override
+            public Address fromString(String string) {
+                return null;
+            }
+        });
+    }
+
+    private void loadAddresses() {
+        User user = userSession.getCurrentUser();
+
+        if (user == null) {
+            messageLabel.setText("Please log in before placing an order.");
+            return;
+        }
+
+        List<Address> addresses = addressDao.findActiveByUserId(user.id());
+        addressComboBox.getItems().setAll(addresses);
+
+        if (!addresses.isEmpty())
+            addressComboBox.getSelectionModel().selectFirst();
+    }
+
+    @FXML
+    private void handleAddAddress() {
+        User user = userSession.getCurrentUser();
+
+        if (user == null) {
+            messageLabel.setText("Please log in first.");
+            return;
+        }
+
+        String street = streetField.getText().trim();
+        String houseNumber = houseNumberField.getText().trim();
+        String city = cityField.getText().trim();
+        String postalCode = postalCodeField.getText().trim();
+        String countryCode = countryCodeField.getText().trim().toUpperCase(Locale.ROOT);
+
+        if (street.isEmpty()
+                || houseNumber.isEmpty()
+                || city.isEmpty()
+                || postalCode.isEmpty()
+                || countryCode.isEmpty()) {
+            messageLabel.setText("Please fill in all address fields.");
+            return;
+        }
+
+        if (!countryCode.matches("[A-Z]{2}")) {
+            messageLabel.setText("Country code must contain two letters.");
+            return;
+        }
+
+        try {
+            Address address = addressDao.create(new Address(
+                    null,
+                    user.id(),
+                    street,
+                    houseNumber,
+                    city,
+                    postalCode,
+                    countryCode,
+                    true
+            ));
+
+            addressComboBox.getItems().add(address);
+            addressComboBox.getSelectionModel().select(address);
+
+            clearAddressFields();
+            messageLabel.setText("Address saved successfully.");
+        } catch (RuntimeException e) {
+            messageLabel.setText("Could not save address: " + e.getMessage());
+        }
+    }
+
+    private void clearAddressFields() {
+        streetField.clear();
+        houseNumberField.clear();
+        cityField.clear();
+        postalCodeField.clear();
+        countryCodeField.clear();
+    }
+
+    @FXML
+    private void handleCheckout() {
+        Address selectedAddress = addressComboBox.getSelectionModel().getSelectedItem();
+
+        if (selectedAddress == null) {
+            messageLabel.setText("Please select a delivery address.");
+            return;
+        }
+
+        try {
+            Order order = appLayoutController.completeCheckout(selectedAddress.id(), orderService);
+
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Order completed");
+            alert.setHeaderText("Your order has been placed!");
+            alert.setContentText("Order number: " + order.id() + "\nTotal: " + order.totalPrice() + " €");
+            alert.showAndWait();
+
+            appLayoutController.goBack();
+        } catch (RuntimeException e) {
+            messageLabel.setText("Could not place order: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void handleBack() {
+        appLayoutController.goBack();
+    }
+}
