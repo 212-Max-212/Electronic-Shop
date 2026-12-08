@@ -6,7 +6,7 @@ public interface OrderItemDao {
 
     OrderItem create(OrderItem item);
 
-    OrderItem findById(Long id);
+    OrderItem findByOrderIdAndProductId(Long orderId, Long productId);
 
     List<OrderItem> findByOrderId(Long orderId);
 
@@ -14,7 +14,7 @@ public interface OrderItemDao {
 
     void update(OrderItem item);
 
-    void delete(Long id);
+    void delete(Long orderId, Long productId);
 
     void deleteByOrderId(Long orderId);
 }

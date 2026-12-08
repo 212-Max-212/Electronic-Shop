@@ -4,25 +4,35 @@ import java.util.*;
 
 public class MemoryOrderItemDao implements OrderItemDao {
 
-    private final Map<Long, OrderItem> orderItems = new HashMap<>();
-    private long sequence = 0;
+    private record OrderItemKey(Long orderId, Long productId) {}
+
+    private final Map<OrderItemKey, OrderItem> orderItems = new HashMap<>();
 
     @Override
     public OrderItem create(OrderItem orderItem) {
-        if (orderItem.id() != null && orderItem.id() != 0L)
+        OrderItemKey key = new OrderItemKey(
+                orderItem.orderId(),
+                orderItem.productId()
+        );
+
+        if (orderItems.containsKey(key))
             throw new IllegalArgumentException("Order item already exists");
 
-        OrderItem created = orderItem.withId(++sequence);
-        orderItems.put(created.id(), created);
+        orderItems.put(key, orderItem);
 
-        return created;
+        return orderItem;
     }
 
     @Override
-    public OrderItem findById(Long id) {
-        OrderItem orderItem = orderItems.get(id);
+    public OrderItem findByOrderIdAndProductId(Long orderId, Long productId) {
+        OrderItemKey key = new OrderItemKey(orderId, productId);
+        OrderItem orderItem = orderItems.get(key);
+
         if (orderItem == null)
-            throw new NoSuchElementException("Order item with id: " + id + " not found");
+            throw new NoSuchElementException(
+                    "Order item not found for order: " + orderId +
+                            ", product: " + productId
+            );
 
         return orderItem;
     }
@@ -45,20 +55,29 @@ public class MemoryOrderItemDao implements OrderItemDao {
 
     @Override
     public void update(OrderItem orderItem) {
-        if (orderItem.id() == null || !orderItems.containsKey(orderItem.id()))
-            throw new NoSuchElementException("Order item with id: " + orderItem.id() + " not found");
+        OrderItemKey key = new OrderItemKey(
+                orderItem.orderId(),
+                orderItem.productId()
+        );
 
-        orderItems.put(orderItem.id(), orderItem);
+        if (!orderItems.containsKey(key))
+            throw new NoSuchElementException("Order item not found");
+
+        orderItems.put(key, orderItem);
     }
 
     @Override
-    public void delete(Long id) {
-        if (orderItems.remove(id) == null)
-            throw new NoSuchElementException("Order item with id: " + id + " not found");
+    public void delete(Long orderId, Long productId) {
+        OrderItemKey key = new OrderItemKey(orderId, productId);
+
+        if (orderItems.remove(key) == null)
+            throw new NoSuchElementException("Order item not found");
     }
 
     @Override
     public void deleteByOrderId(Long orderId) {
-        orderItems.values().removeIf(item -> item.orderId().equals(orderId));
+        orderItems.values().removeIf(
+                item -> item.orderId().equals(orderId)
+        );
     }
 }

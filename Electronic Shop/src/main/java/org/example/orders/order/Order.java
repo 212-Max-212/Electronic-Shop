@@ -9,6 +9,7 @@ import java.time.Instant;
 public record Order(
         Long id,
         Long userId,
+        Long addressId,
         OrderStatus status,
         BigDecimal totalPrice,
         Instant createdAt
