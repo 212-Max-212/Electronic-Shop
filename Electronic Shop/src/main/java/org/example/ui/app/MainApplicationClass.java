@@ -50,7 +50,7 @@ public class MainApplicationClass extends Application {
         Scene scene = new Scene(root);
         layoutController.setupEscapeKey(scene);
 
-        stage.setMinWidth(700);
+        stage.setMinWidth(800);
         stage.setMinHeight(600);
         stage.setTitle("E-Shop");
         stage.setScene(scene);

@@ -72,8 +72,7 @@ public class ProfileController {
         roleLabel.setText("Role: " + user.role());
 
         switch (user.role()) {
-            case CUSTOMER -> roleDescription.setText("You can shop, manage your cart and view your orders.");
-            case SELLER -> roleDescription.setText("You can manage your products and orders.");
+            case USER -> roleDescription.setText("You can shop, manage your cart and view your orders.");
             case ADMIN -> roleDescription.setText("You have access to administration features.");
         }
     }

@@ -58,6 +58,10 @@ public class MainPageController {
     private Region spacer;
 
     @FXML
+    private VBox emptyProductsMessage;
+
+
+    @FXML
     private HBox toolbar;
 
     @FXML
@@ -247,7 +251,14 @@ public class MainPageController {
             }
         }
         try {
-            productTiles.getChildren().setAll(createCards(filtered));
+            List<VBox> cards = createCards(filtered);
+
+            productTiles.getChildren().setAll(cards);
+
+            boolean isEmpty = cards.isEmpty();
+
+            emptyProductsMessage.setVisible(isEmpty);
+            emptyProductsMessage.setManaged(isEmpty);
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -378,25 +389,25 @@ public class MainPageController {
 
         userDao.create(new User(
                 null, "Alex", "Smith", "alex@example.com",
-                passwordHash, User.Role.CUSTOMER, null, true,
+                passwordHash, User.Role.USER, null, true,
                 LocalDate.of(2000, 1, 1)
         ));
 
         userDao.create(new User(
                 null, "Daniel", "Brown", "daniel@example.com",
-                passwordHash, User.Role.CUSTOMER, null, true,
+                passwordHash, User.Role.USER, null, true,
                 LocalDate.of(2001, 2, 2)
         ));
 
         userDao.create(new User(
                 null, "Martin", "Wilson", "martin@example.com",
-                passwordHash, User.Role.CUSTOMER, null, true,
+                passwordHash, User.Role.USER, null, true,
                 LocalDate.of(2002, 3, 3)
         ));
 
         userDao.create(new User(
                 null, "Peter", "Taylor", "peter@example.com",
-                passwordHash, User.Role.CUSTOMER, null, true,
+                passwordHash, User.Role.USER, null, true,
                 LocalDate.of(2003, 4, 4)
         ));
     }

@@ -11,6 +11,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
+<?import javafx.scene.layout.StackPane?>
 <BorderPane minHeight="400.0"
             minWidth="600.0"
             prefHeight="700.0"
@@ -66,9 +67,25 @@
                 <ComboBox fx:id="sortComboBox" prefWidth="150.0" promptText="Sort by"/>
                 <ComboBox fx:id="filterComboBox" prefWidth="160.0" promptText="Filter by"/>
             </HBox>
-            <ScrollPane fx:id="productScroll" fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="ALWAYS">
-                <TilePane fx:id="productTiles"/>
-            </ScrollPane>
+            <StackPane VBox.vgrow="ALWAYS">
+                <ScrollPane fx:id="productScroll"
+                            fitToWidth="true"
+                            hbarPolicy="NEVER"
+                            vbarPolicy="ALWAYS">
+                    <TilePane fx:id="productTiles"/>
+                </ScrollPane>
+
+                <VBox fx:id="emptyProductsMessage"
+                      alignment="CENTER"
+                      spacing="10"
+                      visible="false"
+                      managed="false">
+                    <Label text="No products found"
+                           style="-fx-font-size: 24px; -fx-font-weight: bold;"/>
+                    <Label text="Try changing your search or filters."
+                           style="-fx-font-size: 14px; -fx-text-fill: #888888;"/>
+                </VBox>
+            </StackPane>
         </VBox>
     </center>
 </BorderPane>

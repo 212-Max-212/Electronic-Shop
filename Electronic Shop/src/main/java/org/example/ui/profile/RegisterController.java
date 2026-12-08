@@ -1,7 +1,6 @@
 package org.example.ui.profile;
 
 import javafx.fxml.FXML;
-import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
@@ -41,9 +40,6 @@ public class RegisterController {
     private DatePicker birthDatePicker;
 
     @FXML
-    private ChoiceBox<User.Role> roleChoiceBox;
-
-    @FXML
     private PasswordField passwordField;
 
     @FXML
@@ -65,12 +61,6 @@ public class RegisterController {
     private final UserSession userSession = Factory.INSTANCE.getUserSession();
 
     @FXML
-    private void initialize() {
-        roleChoiceBox.setItems(observableArrayList(User.Role.CUSTOMER, User.Role.SELLER));
-        roleChoiceBox.setValue(User.Role.CUSTOMER);
-    }
-
-    @FXML
     private void handleRegister() {
         String firstName = firstNameField.getText().trim();
         String lastName = lastNameField.getText().trim();
@@ -81,7 +71,6 @@ public class RegisterController {
         String confirmPassword = confirmPasswordField.getText();
 
         LocalDate birthDate = birthDatePicker.getValue();
-        User.Role role = roleChoiceBox.getValue();
 
         if (firstName.isEmpty() || email.isEmpty() || password.isEmpty() || birthDate == null) {
             showError("Fill in all required fields.");
@@ -108,11 +97,6 @@ public class RegisterController {
             return;
         }
 
-        if (role == null) {
-            showError("Select an account type.");
-            return;
-        }
-
         try {
             userDao.findByEmail(email);
             showError("An account with this email already exists.");
@@ -128,7 +112,7 @@ public class RegisterController {
                 lastName.isEmpty() ? null : lastName,
                 email,
                 PasswordUtil.hash(password),
-                role,
+                User.Role.USER,
                 phone.isEmpty() ? null : phone,
                 true,
                 birthDate

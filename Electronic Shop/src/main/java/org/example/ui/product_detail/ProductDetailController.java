@@ -54,6 +54,12 @@ public class ProductDetailController {
     private HBox relatedProductsContainer;
 
     @FXML
+    private Label noRelatedProductsLabel;
+
+    @FXML
+    private Label noReviewsLabel;
+
+    @FXML
     private Label imagePlaceholder;
 
     @FXML
@@ -108,17 +114,22 @@ public class ProductDetailController {
     private void loadRelatedProducts(Product product) {
         relatedProductsContainer.getChildren().clear();
 
-        List<Product> relatedProducts = productDao.findByCategory(product.categoryId())
+        List<Product> relatedProducts = productDao
+                .findByCategory(product.categoryId())
                 .stream()
                 .filter(p -> !Objects.equals(p.id(), product.id()))
                 .filter(Product::active)
                 .filter(p -> p.stock() > 0)
                 .toList();
 
+        boolean isEmpty = relatedProducts.isEmpty();
+
+        noRelatedProductsLabel.setVisible(isEmpty);
+        noRelatedProductsLabel.setManaged(isEmpty);
+
         for (Product relatedProduct : relatedProducts) {
             try {
                 VBox card = Factory.INSTANCE.createProductCard(relatedProduct, this::showProduct, this::addToCart);
-
                 relatedProductsContainer.getChildren().add(card);
             } catch (IOException e) {
                 e.printStackTrace();
@@ -131,14 +142,23 @@ public class ProductDetailController {
         reviewsContainer.getChildren().clear();
 
         List<Review> reviews = reviewDao.findByProductId(product.id());
-        List<Review> mainReviews = reviews.stream()
+
+        List<Review> mainReviews = reviews
+                .stream()
                 .filter(review -> review.parentId() == null)
                 .toList();
 
+        boolean isEmpty = mainReviews.isEmpty();
+
+        noReviewsLabel.setVisible(isEmpty);
+        noReviewsLabel.setManaged(isEmpty);
+
         for (Review review : mainReviews) {
-            List<Review> replies = reviews.stream()
+            List<Review> replies = reviews
+                    .stream()
                     .filter(r -> Objects.equals(r.parentId(), review.id()))
                     .toList();
+
             try {
                 var loader = new FXMLLoader(getClass().getResource("/org/example/ui/product_detail/ReviewCard.fxml"));
                 VBox card = loader.load();
@@ -147,6 +167,7 @@ public class ProductDetailController {
                 controller.setData(review, userDao, replies);
 
                 reviewsContainer.getChildren().add(card);
+
             } catch (IOException e) {
                 e.printStackTrace();
             }
