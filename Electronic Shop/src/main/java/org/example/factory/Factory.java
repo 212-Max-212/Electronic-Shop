@@ -6,6 +6,8 @@ import javafx.scene.layout.VBox;
 import lombok.Getter;
 import lombok.Setter;
 import org.example.brand.BrandDao;
+import org.example.orders.address.AddressDao;
+import org.example.orders.address.MemoryAddressDao;
 import org.example.product.Product;
 import org.example.product.ProductDao;
 import org.example.review.MemoryReviewDao;
@@ -32,6 +34,8 @@ public enum Factory {
 
     @Setter
     private CategoryDao categoryDao;
+
+    private AddressDao addressDao;
 
     @Getter
     private final UserSession userSession = new UserSession();
@@ -69,6 +73,13 @@ public enum Factory {
             throw new IllegalStateException("CategoryDao has not been initialized");
 
         return categoryDao;
+    }
+
+    public AddressDao getAddressDao() {
+        if (addressDao == null)
+            addressDao = new MemoryAddressDao();
+
+        return addressDao;
     }
 
     // Products
