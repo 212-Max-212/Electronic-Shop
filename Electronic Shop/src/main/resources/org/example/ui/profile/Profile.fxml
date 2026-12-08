@@ -5,7 +5,9 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.ScrollPane?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21.0.5"
             xmlns:fx="http://javafx.com/fxml/1"
@@ -18,13 +20,15 @@
     <center>
         <VBox alignment="TOP_CENTER" spacing="20">
             <padding>
-                <Insets top="40" right="40" bottom="40" left="40"/>
+                <Insets top="30" right="40" bottom="30" left="40"/>
             </padding>
 
-            <Label text="My Profile" style="-fx-font-size: 28px; -fx-font-weight: bold;"/>
+            <Label text="My Account" style="-fx-font-size: 28px; -fx-font-weight: bold;"/>
 
             <VBox fx:id="guestContainer" alignment="CENTER" spacing="15">
+
                 <Label text="You are not logged in." style="-fx-font-size: 18px;"/>
+
                 <Label text="Log in or create an account to continue."/>
 
                 <HBox alignment="CENTER" spacing="15">
@@ -33,17 +37,65 @@
                 </HBox>
             </VBox>
 
-            <VBox fx:id="profileContainer" visible="false" managed="false" alignment="CENTER_LEFT" spacing="15"
-                  maxWidth="450">
+            <VBox fx:id="accountContainer" visible="false" managed="false" spacing="20">
 
-                <Label fx:id="nameLabel" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
-                <Label fx:id="emailLabel"/>
-                <Label fx:id="phoneLabel"/>
-                <Label fx:id="birthDateLabel"/>
-                <Label fx:id="roleLabel"/>
-                <Label fx:id="roleDescription" wrapText="true"/>
+                <HBox spacing="10" maxWidth="Infinity">
+                    <Button fx:id="profileTabButton"
+                            text="Profile"
+                            onAction="#showProfileTab"
+                            maxWidth="Infinity"
+                            HBox.hgrow="ALWAYS"/>
 
-                <Button text="Logout" onAction="#logout"/>
+                    <Button fx:id="ordersTabButton"
+                            text="Orders"
+                            onAction="#showOrdersTab"
+                            maxWidth="Infinity"
+                            HBox.hgrow="ALWAYS"/>
+                </HBox>
+
+                <StackPane>
+                    <ScrollPane fx:id="profileTab" fitToWidth="true" hbarPolicy="NEVER">
+
+                        <VBox spacing="20" maxWidth="700">
+                            <padding>
+                                <Insets top="15" right="10" bottom="15" left="10"/>
+                            </padding>
+
+                            <VBox spacing="10">
+                                <Label text="Personal information" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+
+                                <Label fx:id="nameLabel" style="-fx-font-size: 17px; -fx-font-weight: bold;"/>
+                                <Label fx:id="emailLabel"/>
+                                <Label fx:id="phoneLabel"/>
+                                <Label fx:id="birthDateLabel"/>
+                                <Label fx:id="roleLabel"/>
+                                <Label fx:id="roleDescription" wrapText="true"/>
+                            </VBox>
+
+                            <VBox spacing="12">
+                                <HBox alignment="CENTER_LEFT" spacing="10">
+                                    <Label text="Delivery addresses"
+                                           style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+                                    <Button text="+ Add address" onAction="#addAddress"/>
+                                </HBox>
+                                <VBox fx:id="addressesContainer" spacing="10"/>
+                            </VBox>
+                            <Button text="Logout" onAction="#logout"/>
+                        </VBox>
+                    </ScrollPane>
+
+                    <ScrollPane fx:id="ordersTab" fitToWidth="true" hbarPolicy="NEVER" visible="false" managed="false">
+                        <VBox spacing="15" maxWidth="700">
+                            <padding>
+                                <Insets top="15" right="10" bottom="15" left="10"/>
+                            </padding>
+
+                            <Label text="My Orders" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+
+                            <VBox fx:id="ordersContainer" spacing="12"/>
+                        </VBox>
+                    </ScrollPane>
+                </StackPane>
             </VBox>
         </VBox>
     </center>

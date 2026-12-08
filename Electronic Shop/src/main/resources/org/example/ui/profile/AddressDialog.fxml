@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+
+<GridPane xmlns="http://javafx.com/javafx"
+          xmlns:fx="http://javafx.com/fxml"
+          fx:controller="org.example.ui.profile.AddressDialogController"
+          hgap="10"
+          vgap="10">
+
+    <Label text="Street:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+    <TextField fx:id="streetField" promptText="Street" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+    <Label text="House number:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+    <TextField fx:id="houseNumberField" promptText="House number" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+    <Label text="City:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+    <TextField fx:id="cityField" promptText="City" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+    <Label text="Postal code:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+    <TextField fx:id="postalCodeField" promptText="Postal code" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+    <Label text="Country code:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+    <TextField fx:id="countryCodeField" promptText="SK" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+</GridPane>

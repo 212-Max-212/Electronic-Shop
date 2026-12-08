@@ -1,16 +1,36 @@
 package org.example.ui.profile;
 
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
+import javafx.scene.Parent;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
 
 import org.example.factory.Factory;
 import org.example.ui.header.HeaderController;
+import org.example.ui.app.AppLayoutController;
+import org.example.ui.product_detail.ProductDetailController;
+
 import org.example.user.User;
 import org.example.user.UserSession;
-import org.example.ui.app.AppLayoutController;
+import org.example.user.UserDao;
 
-import java.util.function.Consumer;
+import org.example.product.Product;
+import org.example.product.ProductDao;
+
+import org.example.review.ReviewDao;
+
+import org.example.orders.OrderService;
+import org.example.orders.address.Address;
+import org.example.orders.address.AddressDao;
+import org.example.orders.order.Order;
+import org.example.orders.order.OrderDao;
+import org.example.orders.order_item.OrderItemDao;
+
+import java.io.IOException;
+import java.util.Comparator;
+import java.util.List;
 
 public class ProfileController {
 
@@ -18,7 +38,7 @@ public class ProfileController {
     private VBox guestContainer;
 
     @FXML
-    private VBox profileContainer;
+    private VBox accountContainer;
 
     @FXML
     private Label nameLabel;
@@ -41,49 +61,297 @@ public class ProfileController {
     @FXML
     private HeaderController headerController;
 
-    private Consumer<String> onSearch;
+    @FXML
+    private ScrollPane profileTab;
+
+    @FXML
+    private ScrollPane ordersTab;
+
+    @FXML
+    private VBox addressesContainer;
+
+    public Button profileTabButton;
+
+    public Button ordersTabButton;
+
+    @FXML
+    private VBox ordersContainer;
 
     private AppLayoutController appLayoutController;
 
-    private final UserSession userSession = Factory.INSTANCE.getUserSession();
+    private UserSession userSession;
+    private AddressDao addressDao;
+    private OrderDao orderDao;
+    private OrderItemDao orderItemDao;
+    private ProductDao productDao;
+    private ReviewDao reviewDao;
+    private UserDao userDao;
+
+    private OrderService orderService;
 
     @FXML
     private void initialize() {
-        refresh();
-    }
-
-    public void refresh() {
-        boolean loggedIn = userSession.isLoggedIn();
-
-        guestContainer.setVisible(!loggedIn);
-        guestContainer.setManaged(!loggedIn);
-
-        profileContainer.setVisible(loggedIn);
-        profileContainer.setManaged(loggedIn);
-
-        if (!loggedIn) return;
-
-        User user = userSession.getCurrentUser();
-
-        nameLabel.setText(user.firstName() + " " + (user.lastName() == null ? "" : user.lastName()));
-        emailLabel.setText("Email: " + user.email());
-        phoneLabel.setText("Phone: " + (user.phoneNumber() == null ? "Not provided" : user.phoneNumber()));
-        birthDateLabel.setText("Birth date: " + user.birthDate());
-        roleLabel.setText("Role: " + user.role());
-
-        switch (user.role()) {
-            case USER -> roleDescription.setText("You can shop, manage your cart and view your orders.");
-            case ADMIN -> roleDescription.setText("You have access to administration features.");
-        }
+        showProfileTab();
     }
 
     public void setData(AppLayoutController appLayoutController) {
         this.appLayoutController = appLayoutController;
 
+        userSession = Factory.INSTANCE.getUserSession();
+        addressDao = Factory.INSTANCE.getAddressDao();
+        orderDao = Factory.INSTANCE.getOrderDao();
+        orderItemDao = Factory.INSTANCE.getOrderItemDao();
+        productDao = Factory.INSTANCE.getProductDao();
+        reviewDao = Factory.INSTANCE.getReviewDao();
+        userDao = Factory.INSTANCE.getUserDao();
+
+        orderService = new OrderService(
+                productDao,
+                addressDao,
+                orderDao,
+                orderItemDao,
+                userSession
+        );
+
         headerController.configure(appLayoutController);
+
         refresh();
     }
 
+    public void refresh() {
+        User user = userSession.getCurrentUser();
+        boolean loggedIn = user != null;
+
+        guestContainer.setVisible(!loggedIn);
+        guestContainer.setManaged(!loggedIn);
+
+        accountContainer.setVisible(loggedIn);
+        accountContainer.setManaged(loggedIn);
+
+        if (!loggedIn) {
+            addressesContainer.getChildren().clear();
+            ordersContainer.getChildren().clear();
+            return;
+        }
+
+        nameLabel.setText((user.firstName() + " " + (user.lastName() == null ? "" : user.lastName())).trim());
+        emailLabel.setText("Email: " + user.email());
+        phoneLabel.setText("Phone: " + (user.phoneNumber() == null ? "Not provided" : user.phoneNumber()));
+        birthDateLabel.setText("Birth date: " + (user.birthDate() == null ? "Not provided" : user.birthDate()));
+        roleLabel.setText("Role: " + user.role());
+
+        roleDescription.setText(switch (user.role()) {
+            case USER -> "You can shop, manage your cart and view your orders.";
+            case ADMIN -> "You have access to administration features.";
+        });
+
+        loadAddresses();
+    }
+
+    // Tabs
+    @FXML
+    private void showProfileTab() {
+        profileTab.setVisible(true);
+        profileTab.setManaged(true);
+
+        ordersTab.setVisible(false);
+        ordersTab.setManaged(false);
+    }
+
+    @FXML
+    private void showOrdersTab() {
+        profileTab.setVisible(false);
+        profileTab.setManaged(false);
+
+        ordersTab.setVisible(true);
+        ordersTab.setManaged(true);
+
+        loadOrders();
+    }
+
+    // Addresses
+    private void loadAddresses() {
+        addressesContainer.getChildren().clear();
+
+        User user = userSession.getCurrentUser();
+        if (user == null) return;
+
+        List<Address> addresses = addressDao.findActiveByUserId(user.id());
+
+        if (addresses.isEmpty()) {
+            addressesContainer.getChildren().add(new Label("You have no saved addresses."));
+            return;
+        }
+
+        for (Address address : addresses) {
+            try {
+                var loader = new FXMLLoader(getClass().getResource("AddressCard.fxml"));
+                Parent card = loader.load();
+
+                AddressCardController controller = loader.getController();
+                controller.setData(address, this::editAddress, this::deactivateAddress, this::reactivateAddress);
+
+                addressesContainer.getChildren().add(card);
+            } catch (IOException e) {
+                showError("Could not load address card.");
+            }
+        }
+    }
+
+    @FXML
+    private void addAddress() {
+        showAddressDialog(null);
+    }
+
+    private void editAddress(Address address) {
+        showAddressDialog(address);
+    }
+
+
+    private void showAddressDialog(Address existingAddress) {
+        try {
+            var loader = new FXMLLoader(getClass().getResource("AddressDialog.fxml"));
+            Parent content = loader.load();
+            AddressDialogController controller = loader.getController();
+
+            controller.setData(existingAddress);
+
+            Dialog<Address> dialog = new Dialog<>();
+            dialog.setTitle(existingAddress == null ? "Add address" : "Edit address");
+
+            ButtonType saveButton = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
+
+            dialog.getDialogPane().getButtonTypes().addAll(saveButton, ButtonType.CANCEL);
+            dialog.getDialogPane().setContent(content);
+
+            // Do not close dialog if data is not valid
+            dialog.getDialogPane()
+                    .lookupButton(saveButton)
+                    .addEventFilter(ActionEvent.ACTION, event -> {
+                        if (!controller.isValid()) {
+                            event.consume();
+                            showError("Fill in all fields. Country code must have two letters.");
+                        }
+                    });
+
+            dialog.setResultConverter(button -> {
+                if (button != saveButton) return null;
+
+                User user = userSession.getCurrentUser();
+                Address address = controller.buildAddress(user.id());
+
+                if (existingAddress == null)
+                    return addressDao.create(address);
+
+                addressDao.update(address);
+                return address;
+            });
+
+            dialog.showAndWait().ifPresent(address -> loadAddresses());
+        } catch (IOException e) {
+            showError("Could not open address form.");
+        }
+    }
+
+
+    private void deactivateAddress(Address address) {
+        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmation.setTitle("Delete address");
+        confirmation.setHeaderText("Delete this address?");
+        confirmation.setContentText("The address will no longer be available for new orders.");
+
+        confirmation.showAndWait().ifPresent(button -> {
+            if (button == ButtonType.OK) {
+                addressDao.deactivate(address.id());
+                loadAddresses();
+            }
+        });
+    }
+
+    private void reactivateAddress(Address address) {
+        addressDao.reactivate(address.id());
+        loadAddresses();
+    }
+
+    // Orders
+    private void loadOrders() {
+        ordersContainer.getChildren().clear();
+
+        User user = userSession.getCurrentUser();
+        if (user == null) return;
+
+        List<Order> orders = orderDao
+                .findByUserId(user.id())
+                .stream()
+                .sorted(Comparator.comparing(Order::createdAt, Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
+
+        if (orders.isEmpty()) {
+            ordersContainer.getChildren().add(new Label("You have no orders yet."));
+            return;
+        }
+
+        for (Order order : orders) {
+            try {
+                var loader = new FXMLLoader(getClass().getResource("OrderCard.fxml"));
+                Parent card = loader.load();
+
+                OrderCardController controller = loader.getController();
+                controller.setData(order, orderItemDao, this::openProduct, this::cancelOrder);
+
+                ordersContainer.getChildren().add(card);
+            } catch (IOException e) {
+                showError("Could not load order card.");
+            }
+        }
+    }
+
+    private void cancelOrder(Order order) {
+        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+
+        confirmation.setTitle("Cancel order");
+        confirmation.setHeaderText("Cancel order #" + order.id() + "?");
+        confirmation.setContentText("The products will be returned to stock.");
+
+        confirmation.showAndWait().ifPresent(button -> {
+            if (button == ButtonType.OK) {
+                try {
+                    orderService.cancelOrder(userSession.getCurrentUser().id(), order.id());
+                    loadOrders();
+                } catch (RuntimeException e) {
+                    showError("Could not cancel order: " + e.getMessage());
+                }
+            }
+        });
+    }
+
+    // Product navigation
+    private void openProduct(Long productId) {
+        try {
+            Product product = productDao.findById(productId);
+
+            var loader = new FXMLLoader(getClass().getResource("/org/example/ui/product_detail/ProductDetail.fxml"));
+            Parent detailPage = loader.load();
+
+            ProductDetailController controller = loader.getController();
+
+            controller.setData(
+                    product,
+                    productDao,
+                    reviewDao,
+                    userDao,
+                    appLayoutController
+            );
+
+            appLayoutController.navigateTo(detailPage);
+        } catch (IOException e) {
+            showError("Could not open product page.");
+        } catch (RuntimeException e) {
+            showError("Product is no longer available.");
+        }
+    }
+
+    // Authentication
     @FXML
     private void openLogin() {
         AuthPageNavigator.openLogin(appLayoutController, this::refresh);
@@ -98,5 +366,13 @@ public class ProfileController {
     private void logout() {
         userSession.logout();
         refresh();
+    }
+
+    private void showError(String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Error");
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 }
