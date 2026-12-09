@@ -14,7 +14,6 @@ import org.example.orders.order_item.MemoryOrderItemDao;
 import org.example.orders.order_item.OrderItemDao;
 import org.example.product.Product;
 import org.example.product.ProductDao;
-import org.example.review.MemoryReviewDao;
 import org.example.review.ReviewDao;
 import org.example.user.UserDao;
 import org.example.ui.product_card.ProductCardController;
@@ -46,6 +45,7 @@ public enum Factory {
     @Setter
     private UserDao userDao;
 
+    @Setter
     private ReviewDao reviewDao;
 
     private OrderDao orderDao;
@@ -60,7 +60,8 @@ public enum Factory {
     }
 
     public ReviewDao getReviewDao() {
-        if (reviewDao == null) reviewDao = new MemoryReviewDao();
+        if (reviewDao == null)
+            throw new IllegalStateException("ReviewDao has not been initialized");
         return reviewDao;
     }
 

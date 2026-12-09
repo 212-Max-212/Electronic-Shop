@@ -12,6 +12,8 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.TextArea?>
 <BorderPane xmlns="http://javafx.com/javafx/21.0.5"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="org.example.ui.product_detail.ProductDetailController"
@@ -119,6 +121,26 @@
                                 <Font name="System Bold" size="21.0"/>
                             </font>
                         </Label>
+
+                        <VBox spacing="10">
+                            <Button text="Write a review" onAction="#handleShowReviewForm" maxWidth="180"/>
+
+                            <VBox fx:id="reviewForm" spacing="10" visible="false" managed="false">
+                                <ComboBox fx:id="reviewRating" promptText="Select rating" maxWidth="180"/>
+
+                                <TextArea fx:id="reviewInput"
+                                          promptText="Write your review..."
+                                          wrapText="true"
+                                          prefRowCount="4"
+                                          maxWidth="Infinity"/>
+
+                                <HBox spacing="8">
+                                    <Button text="Submit review" onAction="#handleSubmitReview"/>
+                                    <Button text="Cancel" onAction="#handleCancelReview"/>
+                                </HBox>
+
+                            </VBox>
+                        </VBox>
 
                         <VBox fx:id="reviewsContainer" spacing="12.0"/>
 

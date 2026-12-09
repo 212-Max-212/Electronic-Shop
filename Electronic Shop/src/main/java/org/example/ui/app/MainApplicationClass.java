@@ -11,6 +11,7 @@ import org.example.category.PostgresCategoryDao;
 import org.example.SpringConfig;
 import org.example.factory.Factory;
 import org.example.product.PostgresProductDao;
+import org.example.review.PostgresReviewDao;
 import org.example.ui.main_page.MainPageController;
 import org.example.user.PostgresUserDao;
 import org.springframework.boot.WebApplicationType;
@@ -30,6 +31,7 @@ public class MainApplicationClass extends Application {
         Factory.INSTANCE.setProductDao(springContext.getBean(PostgresProductDao.class));
         Factory.INSTANCE.setBrandDao(springContext.getBean(PostgresBrandDao.class));
         Factory.INSTANCE.setUserDao(springContext.getBean(PostgresUserDao.class));
+        Factory.INSTANCE.setReviewDao(springContext.getBean(PostgresReviewDao.class));
     }
 
     @Override

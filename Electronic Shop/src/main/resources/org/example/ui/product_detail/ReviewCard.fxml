@@ -8,6 +8,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
+<?import javafx.scene.control.TextArea?>
 <VBox xmlns="http://javafx.com/javafx/21.0.5"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="org.example.ui.review.ReviewCardController"
@@ -29,6 +30,7 @@
 
         <Button fx:id="replyButton"
                 text="↳ Reply"
+                onAction="#handleShowReplyForm"
                 style="-fx-background-color: transparent; -fx-text-fill: #777777; -fx-cursor: hand;"/>
 
         <Region HBox.hgrow="ALWAYS"/>
@@ -39,6 +41,19 @@
                 managed="false"
                 style="-fx-background-color: transparent; -fx-text-fill: #39769c; -fx-font-weight: bold; -fx-cursor: hand;"/>
     </HBox>
+
+    <VBox fx:id="replyForm" spacing="8" visible="false" managed="false">
+        <TextArea fx:id="replyInput"
+                  promptText="Write your reply..."
+                  wrapText="true"
+                  prefRowCount="3"
+                  maxWidth="Infinity"/>
+
+        <HBox spacing="8">
+            <Button text="Send" onAction="#handleSendReply"/>
+            <Button text="Cancel" onAction="#handleCancelReply"/>
+        </HBox>
+    </VBox>
 
     <Separator/>
 

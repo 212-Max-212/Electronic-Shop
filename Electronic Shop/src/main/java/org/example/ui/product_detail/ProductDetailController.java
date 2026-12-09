@@ -2,8 +2,7 @@ package org.example.ui.product_detail;
 
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
+import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -15,9 +14,12 @@ import org.example.review.ReviewDao;
 import org.example.ui.app.AppLayoutController;
 import org.example.ui.header.HeaderController;
 import org.example.ui.review.ReviewCardController;
+import org.example.user.User;
 import org.example.user.UserDao;
+import org.example.user.UserSession;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
@@ -60,6 +62,15 @@ public class ProductDetailController {
     private Label noReviewsLabel;
 
     @FXML
+    private VBox reviewForm;
+
+    @FXML
+    private TextArea reviewInput;
+
+    @FXML
+    private ComboBox<Integer> reviewRating;
+
+    @FXML
     private Label imagePlaceholder;
 
     @FXML
@@ -79,6 +90,7 @@ public class ProductDetailController {
         this.reviewDao = Objects.requireNonNull(reviewDao);
         this.userDao = Objects.requireNonNull(userDao);
 
+        reviewRating.getItems().setAll(1, 2, 3, 4, 5);
         this.appLayoutController = Objects.requireNonNull(appLayoutController);
 
         headerController.configure(appLayoutController);
@@ -164,7 +176,7 @@ public class ProductDetailController {
                 VBox card = loader.load();
 
                 ReviewCardController controller = loader.getController();
-                controller.setData(review, userDao, replies);
+                controller.setData(review, userDao, replies, text -> createReply(review, text));
 
                 reviewsContainer.getChildren().add(card);
 
@@ -172,6 +184,123 @@ public class ProductDetailController {
                 e.printStackTrace();
             }
         }
+    }
+
+    @FXML
+    private void handleShowReviewForm() {
+        UserSession session = Factory.INSTANCE.getUserSession();
+        User user = session.getCurrentUser();
+
+        if (user == null || !user.active()) {
+            showMessage("You must be logged in to write a review.");
+            return;
+        }
+
+        reviewForm.setVisible(true);
+        reviewForm.setManaged(true);
+
+        reviewInput.requestFocus();
+    }
+
+    @FXML
+    private void handleCancelReview() {
+        reviewInput.clear();
+        reviewRating.setValue(null);
+
+        reviewForm.setVisible(false);
+        reviewForm.setManaged(false);
+    }
+
+    @FXML
+    private void handleSubmitReview() {
+        String text = reviewInput.getText().trim();
+        Integer rating = reviewRating.getValue();
+
+        if (text.isEmpty()) {
+            showMessage("Please enter your review.");
+            return;
+        }
+
+        if (rating == null || rating < 1 || rating > 5) {
+            showMessage("Please select a rating from 1 to 5.");
+            return;
+        }
+
+        if (createReview(text, rating)) {
+            reviewInput.clear();
+            reviewRating.setValue(null);
+
+            reviewForm.setVisible(false);
+            reviewForm.setManaged(false);
+        }
+    }
+
+    private boolean createReview(String text, Integer rating) {
+        UserSession session = Factory.INSTANCE.getUserSession();
+        User user = session.getCurrentUser();
+
+        if (user == null || !user.active()) {
+            showMessage("You must be logged in to write a review.");
+            return false;
+        }
+
+        try {
+            Review review = new Review(
+                    null,
+                    currentProduct.id(),
+                    user.id(),
+                    null,
+                    text,
+                    rating,
+                    LocalDate.now()
+            );
+
+            reviewDao.create(review);
+            loadReviews(currentProduct);
+
+            return true;
+        } catch (RuntimeException e) {
+            showMessage("Could not save your review.");
+            return false;
+        }
+    }
+
+    private boolean createReply(Review parentReview, String text) {
+        UserSession session = Factory.INSTANCE.getUserSession();
+        User user = session.getCurrentUser();
+
+        if (user == null || !user.active()) {
+            showMessage("You must be logged in to reply.");
+            return false;
+        }
+
+        try {
+            Review reply = new Review(
+                    null,
+                    parentReview.productId(),
+                    user.id(),
+                    parentReview.id(),
+                    text,
+                    null,
+                    LocalDate.now()
+            );
+
+            reviewDao.create(reply);
+            loadReviews(currentProduct);
+
+            return true;
+        } catch (RuntimeException e) {
+            showMessage("Could not save your reply.");
+            return false;
+        }
+    }
+
+    private void showMessage(String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Reviews");
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 
     @FXML
