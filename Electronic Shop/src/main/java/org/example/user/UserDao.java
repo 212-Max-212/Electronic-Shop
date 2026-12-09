@@ -8,10 +8,6 @@ public interface UserDao {
 
     User findById(Long id);
 
-    User findByFirstName(String name);
-
-    User findByLastName(String name);
-
     User findByEmail(String email);
 
     List<User> findAll();

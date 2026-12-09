@@ -1,5 +1,7 @@
-package org.example.user;
+package org.example.orders;
 
+import org.example.outdated.MemoryUserDao;
+import org.example.user.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

@@ -12,13 +12,10 @@ import org.example.category.CategoryDao;
 import org.example.factory.Factory;
 import org.example.product.Product;
 import org.example.product.ProductDao;
-import org.example.review.Review;
 import org.example.review.ReviewDao;
 import org.example.ui.app.AppLayoutController;
 import org.example.ui.header.HeaderController;
 import org.example.ui.product_detail.ProductDetailController;
-import org.example.user.PasswordUtil;
-import org.example.user.User;
 import org.example.user.UserDao;
 import org.example.category.Category;
 
@@ -27,7 +24,6 @@ import java.util.HashSet;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.io.IOException;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -106,13 +102,6 @@ public class MainPageController {
         setupFilterMenu();
 
         try {
-            loadDemoUsers();
-
-            for (Product product : productDao.findAll()) {
-                if (reviewDao.findByProductId(product.id()).isEmpty())
-                    loadDemoReviews(reviewDao, product.id());
-            }
-
             refreshProducts();
         } catch (Exception e) {
             e.printStackTrace();
@@ -195,8 +184,8 @@ public class MainPageController {
                     .filter(product ->
                             product.name().toLowerCase().contains(searchQuery)
                                     || product.model().toLowerCase().contains(searchQuery)
-                                    || product.description().toLowerCase().contains(searchQuery)
-                    ).toList();
+                                    || product.description().toLowerCase().contains(searchQuery))
+                    .toList();
         }
 
         String selectedSort = sortComboBox.getValue();
@@ -379,80 +368,6 @@ public class MainPageController {
 
     public void setOnCartOpen(Runnable action) {
         headerController.setOnCartOpen(action);
-    }
-
-    // Create sample users required by the demo reviews.
-    private void loadDemoUsers() {
-        if (!userDao.findAll().isEmpty()) return;
-
-        String passwordHash = PasswordUtil.hash("password");
-
-        userDao.create(new User(
-                null, "Alex", "Smith", "alex@example.com",
-                passwordHash, User.Role.USER, null, true,
-                LocalDate.of(2000, 1, 1)
-        ));
-
-        userDao.create(new User(
-                null, "Daniel", "Brown", "daniel@example.com",
-                passwordHash, User.Role.USER, null, true,
-                LocalDate.of(2001, 2, 2)
-        ));
-
-        userDao.create(new User(
-                null, "Martin", "Wilson", "martin@example.com",
-                passwordHash, User.Role.USER, null, true,
-                LocalDate.of(2002, 3, 3)
-        ));
-
-        userDao.create(new User(
-                null, "Peter", "Taylor", "peter@example.com",
-                passwordHash, User.Role.USER, null, true,
-                LocalDate.of(2003, 4, 4)
-        ));
-    }
-
-    // Add sample top-level reviews and replies for a product during demo initialization.
-    public static void loadDemoReviews(ReviewDao dao, Long productId) {
-        Review first = dao.create(new Review(
-                null,
-                productId,
-                1L,
-                null,
-                "Very good product. Works perfectly!",
-                5,
-                LocalDate.now().minusDays(5)
-        ));
-
-        dao.create(new Review(
-                null,
-                productId,
-                2L,
-                first.id(),
-                "I agree, I have been using it for a month.",
-                null,
-                LocalDate.now().minusDays(3)
-        ));
-
-        dao.create(new Review(
-                null,
-                productId,
-                3L,
-                first.id(),
-                "Does it work well for gaming?",
-                null,
-                LocalDate.now().minusDays(2)
-        ));
-
-        dao.create(new Review(
-                null,
-                productId,
-                4L,
-                null,
-                "Good quality, but the price could be lower.",
-                4,
-                LocalDate.now().minusDays(1)
-        ));
     }
 
     private void setupFilterMenu() {

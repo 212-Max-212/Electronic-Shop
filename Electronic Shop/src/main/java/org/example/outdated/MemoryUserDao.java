@@ -1,4 +1,7 @@
-package org.example.user;
+package org.example.outdated;
+
+import org.example.user.User;
+import org.example.user.UserDao;
 
 import java.util.*;
 
@@ -24,24 +27,6 @@ public class MemoryUserDao implements UserDao {
         if (user == null) throw new NoSuchElementException("User with id: " + id + " not found");
 
         return user;
-    }
-
-    @Override
-    public User findByFirstName(String name) {
-        return users.values()
-                .stream()
-                .filter(u -> u.firstName().equals(name))
-                .findFirst()
-                .orElseThrow(() -> new NoSuchElementException("User with first name: " + name + " not found"));
-    }
-
-    @Override
-    public User findByLastName(String name) {
-        return users.values()
-                .stream()
-                .filter(u -> u.lastName().equals(name))
-                .findFirst()
-                .orElseThrow(() -> new NoSuchElementException("User with last name: " + name + " not found"));
     }
 
     @Override

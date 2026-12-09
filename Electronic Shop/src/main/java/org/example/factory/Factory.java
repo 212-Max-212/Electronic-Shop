@@ -16,7 +16,6 @@ import org.example.product.Product;
 import org.example.product.ProductDao;
 import org.example.review.MemoryReviewDao;
 import org.example.review.ReviewDao;
-import org.example.user.MemoryUserDao;
 import org.example.user.UserDao;
 import org.example.ui.product_card.ProductCardController;
 
@@ -44,6 +43,7 @@ public enum Factory {
     @Getter
     private final UserSession userSession = new UserSession();
 
+    @Setter
     private UserDao userDao;
 
     private ReviewDao reviewDao;
@@ -65,7 +65,8 @@ public enum Factory {
     }
 
     public UserDao getUserDao() {
-        if (userDao == null) userDao = new MemoryUserDao();
+        if (userDao == null)
+            throw new IllegalStateException("UserDao has not been initialized");
         return userDao;
     }
 
