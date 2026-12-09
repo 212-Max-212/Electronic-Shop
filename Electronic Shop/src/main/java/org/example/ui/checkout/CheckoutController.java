@@ -7,6 +7,7 @@ import org.example.orders.OrderService;
 import org.example.orders.address.Address;
 import org.example.orders.address.AddressDao;
 import org.example.orders.order.Order;
+import org.example.ui.header.HeaderController;
 import org.example.user.User;
 import org.example.user.UserSession;
 import org.example.ui.app.AppLayoutController;
@@ -37,6 +38,9 @@ public class CheckoutController {
     @FXML
     private Label messageLabel;
 
+    @FXML
+    private HeaderController headerController;
+
     private AppLayoutController appLayoutController;
     private AddressDao addressDao;
     private OrderService orderService;
@@ -53,7 +57,8 @@ public class CheckoutController {
         this.orderService = orderService;
         this.userSession = userSession;
 
-        configureAddressComboBox();
+        headerController.configure(appLayoutController);
+
         loadAddresses();
     }
 

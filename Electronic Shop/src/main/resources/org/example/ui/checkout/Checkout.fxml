@@ -5,40 +5,46 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/21"
-      xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="org.example.ui.checkout.CheckoutController"
-      spacing="18"
-      alignment="TOP_CENTER"
-      styleClass="checkout-page">
+<BorderPane xmlns="http://javafx.com/javafx/21.0.5"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.example.ui.checkout.CheckoutController">
 
-    <padding>
-        <Insets top="30" right="40" bottom="30" left="40"/>
-    </padding>
+    <top>
+        <fx:include fx:id="header" source="/org/example/ui/header/Header.fxml"/>
+    </top>
 
-    <Label text="Checkout" styleClass="page-title"/>
+    <center>
+        <VBox alignment="TOP_CENTER" spacing="20">
+            <padding>
+                <Insets top="30" right="40" bottom="30" left="40"/>
+            </padding>
 
-    <VBox spacing="10" maxWidth="600">
-        <Label text="Delivery address" styleClass="section-title"/>
+            <Label text="Checkout" styleClass="page-title"/>
 
-        <ComboBox fx:id="addressComboBox" promptText="Select delivery address" maxWidth="Infinity"/>
+            <VBox spacing="10" maxWidth="600">
+                <Label text="Delivery address" styleClass="section-title"/>
 
-        <Label text="Add a new address" styleClass="section-title"/>
+                <ComboBox fx:id="addressComboBox" promptText="Select delivery address" maxWidth="Infinity"/>
 
-        <TextField fx:id="streetField" promptText="Street"/>
-        <TextField fx:id="houseNumberField" promptText="House number"/>
-        <TextField fx:id="cityField" promptText="City"/>
-        <TextField fx:id="postalCodeField" promptText="Postal code"/>
-        <TextField fx:id="countryCodeField" promptText="Country code (e.g. SK)"/>
-        <Button text="Save address" onAction="#handleAddAddress" maxWidth="Infinity"/>
+                <Label text="Add a new address" styleClass="section-title"/>
 
-        <Label fx:id="messageLabel" wrapText="true" styleClass="message-label"/>
-        <HBox spacing="12">
-            <Button text="Back" onAction="#handleBack"/>
-            <Button text="Confirm order" onAction="#handleCheckout" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-        </HBox>
-    </VBox>
-</VBox>
+                <TextField fx:id="streetField" promptText="Street"/>
+                <TextField fx:id="houseNumberField" promptText="House number"/>
+                <TextField fx:id="cityField" promptText="City"/>
+                <TextField fx:id="postalCodeField" promptText="Postal code"/>
+                <TextField fx:id="countryCodeField" promptText="Country code (e.g. SK)"/>
+
+                <Button text="Save address" onAction="#handleAddAddress" maxWidth="Infinity"/>
+
+                <Label fx:id="messageLabel" wrapText="true" styleClass="message-label"/>
+                <HBox spacing="12">
+                    <Button text="Confirm order" onAction="#handleCheckout" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </center>
+</BorderPane>
