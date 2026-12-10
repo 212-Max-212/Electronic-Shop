@@ -13,7 +13,7 @@ import org.example.image.RestImageDao;
 import org.example.orders.address.RestAddressDao;
 import org.example.orders.order.RestOrderDao;
 import org.example.orders.order_item.RestOrderItemDao;
-import org.example.product.PostgresProductDao;
+import org.example.product.RestProductDao;
 import org.example.rest.HttpRestClient;
 import org.example.rest.RestClient;
 import org.example.review.PostgresReviewDao;
@@ -40,7 +40,7 @@ public class MainApplicationClass extends Application {
         Factory.INSTANCE.setAddressDao(new RestAddressDao(restClient));
         Factory.INSTANCE.setOrderDao(new RestOrderDao(restClient));
         Factory.INSTANCE.setOrderItemDao(new RestOrderItemDao(restClient));
-        Factory.INSTANCE.setProductDao(springContext.getBean(PostgresProductDao.class));
+        Factory.INSTANCE.setProductDao(new RestProductDao(restClient));
         Factory.INSTANCE.setUserDao(springContext.getBean(PostgresUserDao.class));
         Factory.INSTANCE.setReviewDao(springContext.getBean(PostgresReviewDao.class));
     }

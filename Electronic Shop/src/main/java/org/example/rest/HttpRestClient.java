@@ -2,6 +2,7 @@ package org.example.rest;
 
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 import java.io.IOException;
 import java.net.URI;
@@ -19,7 +20,7 @@ public class HttpRestClient implements RestClient {
 
     public HttpRestClient(String baseUrl) {
         this.httpClient = HttpClient.newHttpClient();
-        this.objectMapper = new ObjectMapper();
+        this.objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
         this.baseUrl = baseUrl.replaceAll("/+$", "");
     }
 
