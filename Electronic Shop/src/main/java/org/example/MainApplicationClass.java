@@ -8,12 +8,15 @@ import javafx.stage.Stage;
 
 import org.example.image.PostgresImageDao;
 import org.example.brand.PostgresBrandDao;
+import org.example.brand.RestBrandDao;
 import org.example.category.PostgresCategoryDao;
 import org.example.factory.Factory;
 import org.example.orders.address.PostgresAddressDao;
 import org.example.orders.order.PostgresOrderDao;
 import org.example.orders.order_item.PostgresOrderItemDao;
 import org.example.product.PostgresProductDao;
+import org.example.rest.HttpRestClient;
+import org.example.rest.RestClient;
 import org.example.review.PostgresReviewDao;
 import org.example.ui.app.AppLayoutController;
 import org.example.ui.main_page.MainPageController;
@@ -28,13 +31,16 @@ public class MainApplicationClass extends Application {
 
     @Override
     public void init() {
+        RestClient restClient = new HttpRestClient("http://localhost:8080");
+
         springContext = new SpringApplicationBuilder(SpringConfig.class)
                 .web(WebApplicationType.NONE)
                 .run();
+
         Factory.INSTANCE.setImageDao(springContext.getBean(PostgresImageDao.class));
         Factory.INSTANCE.setCategoryDao(springContext.getBean(PostgresCategoryDao.class));
         Factory.INSTANCE.setProductDao(springContext.getBean(PostgresProductDao.class));
-        Factory.INSTANCE.setBrandDao(springContext.getBean(PostgresBrandDao.class));
+        Factory.INSTANCE.setBrandDao(new RestBrandDao(restClient));
         Factory.INSTANCE.setUserDao(springContext.getBean(PostgresUserDao.class));
         Factory.INSTANCE.setReviewDao(springContext.getBean(PostgresReviewDao.class));
         Factory.INSTANCE.setOrderDao(springContext.getBean(PostgresOrderDao.class));
@@ -68,11 +74,6 @@ public class MainApplicationClass extends Application {
         stage.setScene(scene);
         stage.setMaximized(true);
         stage.show();
-    }
-
-    @Override
-    public void stop() {
-        if (springContext != null) springContext.close();
     }
 
     public static void main(String[] args) {
