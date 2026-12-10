@@ -9,6 +9,9 @@ import javafx.stage.Stage;
 import org.example.brand.PostgresBrandDao;
 import org.example.category.PostgresCategoryDao;
 import org.example.factory.Factory;
+import org.example.orders.address.PostgresAddressDao;
+import org.example.orders.order.PostgresOrderDao;
+import org.example.orders.order_item.PostgresOrderItemDao;
 import org.example.product.PostgresProductDao;
 import org.example.review.PostgresReviewDao;
 import org.example.ui.app.AppLayoutController;
@@ -32,6 +35,9 @@ public class MainApplicationClass extends Application {
         Factory.INSTANCE.setBrandDao(springContext.getBean(PostgresBrandDao.class));
         Factory.INSTANCE.setUserDao(springContext.getBean(PostgresUserDao.class));
         Factory.INSTANCE.setReviewDao(springContext.getBean(PostgresReviewDao.class));
+        Factory.INSTANCE.setOrderDao(springContext.getBean(PostgresOrderDao.class));
+        Factory.INSTANCE.setOrderItemDao(springContext.getBean(PostgresOrderItemDao.class));
+        Factory.INSTANCE.setAddressDao(springContext.getBean(PostgresAddressDao.class));
     }
 
     @Override

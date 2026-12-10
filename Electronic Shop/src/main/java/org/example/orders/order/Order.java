@@ -15,10 +15,10 @@ public record Order(
         Instant createdAt
 ) {
     public enum OrderStatus {
-        PENDING,
+        NEW,
         PAID,
         SHIPPED,
-        DELIVERED,
+        DONE,
         CANCELLED
     }
 }

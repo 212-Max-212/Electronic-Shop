@@ -101,7 +101,7 @@ public class OrderService {
                     null,
                     user.id(),
                     address.id(),
-                    Order.OrderStatus.PENDING,
+                    Order.OrderStatus.NEW,
                     total,
                     Instant.now()
             ));
@@ -157,7 +157,7 @@ public class OrderService {
 
         if (!Objects.equals(order.userId(), userId))
             throw new IllegalArgumentException("You cannot cancel another user's order");
-        if (order.status() != Order.OrderStatus.PENDING)
+        if (order.status() != Order.OrderStatus.NEW)
             throw new IllegalStateException("Only pending orders can be cancelled");
 
         List<OrderItem> items = orderItemDao.findByOrderId(orderId);

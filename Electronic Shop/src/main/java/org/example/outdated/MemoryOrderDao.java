@@ -1,4 +1,7 @@
-package org.example.orders.order;
+package org.example.outdated;
+
+import org.example.orders.order.Order;
+import org.example.orders.order.OrderDao;
 
 import java.util.*;
 

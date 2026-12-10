@@ -1,5 +1,6 @@
-package org.example.orders.order;
+package org.example.outdated;
 
+import org.example.orders.order.Order;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -20,34 +21,45 @@ class MemoryOrderDaoTest {
         dao = new MemoryOrderDao();
     }
 
-    private Order createOrder(Long userId, Order.OrderStatus status, String totalPrice) {
-        return new Order(null, userId, status, new BigDecimal(totalPrice), createdAt);
+    private Order createOrder(Long userId, Long addressId, Order.OrderStatus status, String totalPrice) {
+        return new Order(null, userId, addressId, status, new BigDecimal(totalPrice), createdAt);
     }
 
-    private Order addOrder(Long userId, Order.OrderStatus status, String totalPrice) {
-        return dao.create(createOrder(userId, status, totalPrice));
+    private Order addOrder(Long userId, Long addressId, Order.OrderStatus status, String totalPrice) {
+        return dao.create(createOrder(userId, addressId, status, totalPrice));
     }
 
     // create
 
     @Test
     void createAssignsId() {
-        Order created = addOrder(1L, Order.OrderStatus.PENDING, "100.00");
+        Order created = addOrder(1L, 10L, Order.OrderStatus.NEW, "100.00");
         assertEquals(1L, created.id());
     }
 
     @Test
     void createIncrementsId() {
-        Order first = addOrder(1L, Order.OrderStatus.PENDING, "100.00");
-        Order second = addOrder(2L, Order.OrderStatus.PAID, "200.00");
+        Order first = addOrder(1L, 10L, Order.OrderStatus.NEW, "100.00");
+        Order second = addOrder(2L, 20L, Order.OrderStatus.PAID, "200.00");
 
         assertEquals(1L, first.id());
         assertEquals(2L, second.id());
     }
 
     @Test
+    void createPreservesOrderData() {
+        Order created = addOrder(1L, 10L, Order.OrderStatus.NEW, "100.00");
+
+        assertEquals(1L, created.userId());
+        assertEquals(10L, created.addressId());
+        assertEquals(Order.OrderStatus.NEW, created.status());
+        assertEquals(new BigDecimal("100.00"), created.totalPrice());
+        assertEquals(createdAt, created.createdAt());
+    }
+
+    @Test
     void createRejectsOrderWithExistingId() {
-        Order order = createOrder(1L, Order.OrderStatus.PENDING, "100.00").withId(10L);
+        Order order = createOrder(1L, 10L, Order.OrderStatus.NEW, "100.00").withId(10L);
         assertThrows(IllegalArgumentException.class, () -> dao.create(order));
     }
 
@@ -55,7 +67,7 @@ class MemoryOrderDaoTest {
 
     @Test
     void findByIdReturnsOrder() {
-        Order created = addOrder(1L, Order.OrderStatus.PENDING, "100.00");
+        Order created = addOrder(1L, 10L, Order.OrderStatus.NEW, "100.00");
         assertEquals(created, dao.findById(created.id()));
     }
 
@@ -73,16 +85,16 @@ class MemoryOrderDaoTest {
 
     @Test
     void findByUserIdReturnsMatchingOrders() {
-        addOrder(1L, Order.OrderStatus.PENDING, "100.00");
-        addOrder(1L, Order.OrderStatus.PAID, "200.00");
-        addOrder(2L, Order.OrderStatus.PENDING, "300.00");
+        addOrder(1L, 10L, Order.OrderStatus.NEW, "100.00");
+        addOrder(1L, 11L, Order.OrderStatus.PAID, "200.00");
+        addOrder(2L, 20L, Order.OrderStatus.NEW, "300.00");
 
         assertEquals(2, dao.findByUserId(1L).size());
     }
 
     @Test
     void findByUserIdReturnsEmptyListWhenThereAreNoMatches() {
-        addOrder(1L, Order.OrderStatus.PENDING, "100.00");
+        addOrder(1L, 10L, Order.OrderStatus.NEW, "100.00");
         assertTrue(dao.findByUserId(2L).isEmpty());
     }
 
@@ -90,25 +102,25 @@ class MemoryOrderDaoTest {
 
     @Test
     void findByStatusReturnsMatchingOrders() {
-        addOrder(1L, Order.OrderStatus.PENDING, "100.00");
-        addOrder(2L, Order.OrderStatus.PENDING, "200.00");
-        addOrder(3L, Order.OrderStatus.PAID, "300.00");
+        addOrder(1L, 10L, Order.OrderStatus.NEW, "100.00");
+        addOrder(2L, 20L, Order.OrderStatus.NEW, "200.00");
+        addOrder(3L, 30L, Order.OrderStatus.PAID, "300.00");
 
-        assertEquals(2, dao.findByStatus(Order.OrderStatus.PENDING).size());
+        assertEquals(2, dao.findByStatus(Order.OrderStatus.NEW).size());
     }
 
     @Test
     void findByStatusReturnsEmptyListWhenThereAreNoMatches() {
-        addOrder(1L, Order.OrderStatus.PENDING, "100.00");
-        assertTrue(dao.findByStatus(Order.OrderStatus.DELIVERED).isEmpty());
+        addOrder(1L, 10L, Order.OrderStatus.NEW, "100.00");
+        assertTrue(dao.findByStatus(Order.OrderStatus.DONE).isEmpty());
     }
 
     // findAll
 
     @Test
     void findAllReturnsAllOrders() {
-        addOrder(1L, Order.OrderStatus.PENDING, "100.00");
-        addOrder(2L, Order.OrderStatus.PAID, "200.00");
+        addOrder(1L, 10L, Order.OrderStatus.NEW, "100.00");
+        addOrder(2L, 20L, Order.OrderStatus.PAID, "200.00");
 
         assertEquals(2, dao.findAll().size());
     }
@@ -120,7 +132,7 @@ class MemoryOrderDaoTest {
 
     @Test
     void findAllReturnsUnmodifiableList() {
-        addOrder(1L, Order.OrderStatus.PENDING, "100.00");
+        addOrder(1L, 10L, Order.OrderStatus.NEW, "100.00");
         assertThrows(UnsupportedOperationException.class, () -> dao.findAll().clear());
     }
 
@@ -128,7 +140,7 @@ class MemoryOrderDaoTest {
 
     @Test
     void updateReplacesOrder() {
-        Order created = addOrder(1L, Order.OrderStatus.PENDING, "100.00");
+        Order created = addOrder(1L, 10L, Order.OrderStatus.NEW, "100.00");
         Order updated = created.withStatus(Order.OrderStatus.PAID);
 
         dao.update(updated);
@@ -137,13 +149,13 @@ class MemoryOrderDaoTest {
 
     @Test
     void updateThrowsWhenOrderDoesNotExist() {
-        Order order = createOrder(1L, Order.OrderStatus.PENDING, "100.00").withId(100L);
+        Order order = createOrder(1L, 10L, Order.OrderStatus.NEW, "100.00").withId(100L);
         assertThrows(NoSuchElementException.class, () -> dao.update(order));
     }
 
     @Test
     void updateThrowsWhenIdIsNull() {
-        Order order = createOrder(1L, Order.OrderStatus.PENDING, "100.00");
+        Order order = createOrder(1L, 10L, Order.OrderStatus.NEW, "100.00");
         assertThrows(NoSuchElementException.class, () -> dao.update(order));
     }
 
@@ -151,7 +163,7 @@ class MemoryOrderDaoTest {
 
     @Test
     void deleteChangesOrderStatusToCancelled() {
-        Order created = addOrder(1L, Order.OrderStatus.PENDING, "100.00");
+        Order created = addOrder(1L, 10L, Order.OrderStatus.NEW, "100.00");
         dao.delete(created.id());
 
         assertEquals(Order.OrderStatus.CANCELLED, dao.findById(created.id()).status());

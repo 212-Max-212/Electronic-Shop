@@ -7,10 +7,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.example.brand.BrandDao;
 import org.example.orders.address.AddressDao;
-import org.example.orders.address.MemoryAddressDao;
-import org.example.orders.order.MemoryOrderDao;
 import org.example.orders.order.OrderDao;
-import org.example.orders.order_item.MemoryOrderItemDao;
 import org.example.orders.order_item.OrderItemDao;
 import org.example.product.Product;
 import org.example.product.ProductDao;
@@ -37,6 +34,7 @@ public enum Factory {
     @Setter
     private CategoryDao categoryDao;
 
+    @Setter
     private AddressDao addressDao;
 
     @Getter
@@ -48,8 +46,10 @@ public enum Factory {
     @Setter
     private ReviewDao reviewDao;
 
+    @Setter
     private OrderDao orderDao;
 
+    @Setter
     private OrderItemDao orderItemDao;
 
 
@@ -86,19 +86,22 @@ public enum Factory {
     }
 
     public AddressDao getAddressDao() {
-        if (addressDao == null) addressDao = new MemoryAddressDao();
+        if (addressDao == null)
+            throw new IllegalStateException("AddressDao has not been initialized");
 
         return addressDao;
     }
 
     public OrderDao getOrderDao() {
-        if (orderDao == null) orderDao = new MemoryOrderDao();
+        if (orderDao == null)
+            throw new IllegalStateException("OrderDao has not been initialized");
 
         return orderDao;
     }
 
     public OrderItemDao getOrderItemDao() {
-        if (orderItemDao == null) orderItemDao = new MemoryOrderItemDao();
+        if (orderItemDao == null)
+            throw new IllegalStateException("OrderItemDao has not been initialized");
 
         return orderItemDao;
     }
