@@ -19,20 +19,13 @@ import org.example.rest.RestClient;
 import org.example.review.RestReviewDao;
 import org.example.ui.app.AppLayoutController;
 import org.example.ui.main_page.MainPageController;
-import org.example.user.PostgresUserDao;
-import org.springframework.boot.WebApplicationType;
-import org.springframework.boot.builder.SpringApplicationBuilder;
-import org.springframework.context.ConfigurableApplicationContext;
+import org.example.user.RestUserDao;
 
 public class MainApplicationClass extends Application {
 
     @Override
     public void init() {
         RestClient restClient = new HttpRestClient("http://localhost:8080");
-
-        ConfigurableApplicationContext springContext = new SpringApplicationBuilder(SpringConfig.class)
-                .web(WebApplicationType.NONE)
-                .run();
 
         Factory.INSTANCE.setBrandDao(new RestBrandDao(restClient));
         Factory.INSTANCE.setCategoryDao(new RestCategoryDao(restClient));
@@ -42,7 +35,7 @@ public class MainApplicationClass extends Application {
         Factory.INSTANCE.setOrderItemDao(new RestOrderItemDao(restClient));
         Factory.INSTANCE.setProductDao(new RestProductDao(restClient));
         Factory.INSTANCE.setReviewDao(new RestReviewDao(restClient));
-        Factory.INSTANCE.setUserDao(springContext.getBean(PostgresUserDao.class));
+        Factory.INSTANCE.setUserDao(new RestUserDao(restClient));
     }
 
     @Override
