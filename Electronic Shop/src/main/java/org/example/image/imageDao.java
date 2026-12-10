@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface imageDao {
+
     List<image> findByProductId(Long productId);
 
     Optional<image> findMainByProductId(Long productId);
