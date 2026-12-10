@@ -70,6 +70,28 @@ public class HttpRestClient implements RestClient {
     }
 
     @Override
+    public void patch(String path, Object body) {
+        try {
+            HttpRequest.BodyPublisher publisher =
+                    body == null
+                            ? HttpRequest.BodyPublishers.noBody()
+                            : HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)
+                    );
+
+            HttpRequest request = HttpRequest
+                    .newBuilder()
+                    .uri(URI.create(baseUrl + path))
+                    .header("Content-Type", "application/json")
+                    .method("PATCH", publisher)
+                    .build();
+
+            execute(request);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to serialize PATCH request", e);
+        }
+    }
+
+    @Override
     public void delete(String path) {
         HttpRequest request = HttpRequest
                 .newBuilder()
