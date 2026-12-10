@@ -59,6 +59,7 @@ public class CheckoutController {
 
         headerController.configure(appLayoutController);
 
+        configureAddressComboBox();
         loadAddresses();
     }
 

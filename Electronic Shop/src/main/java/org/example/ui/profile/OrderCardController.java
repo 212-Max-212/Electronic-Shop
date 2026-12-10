@@ -65,7 +65,7 @@ public class OrderCardController {
         dateLabel.setText(order.createdAt() == null ? "" : "Created: " + DATE_FORMAT.format(order.createdAt()));
         totalLabel.setText("Total: " + order.totalPrice() + " €");
 
-        boolean canCancel = order.status() == Order.OrderStatus.PENDING;
+        boolean canCancel = order.status() == Order.OrderStatus.NEW;
 
         cancelButton.setVisible(canCancel);
         cancelButton.setManaged(canCancel);
