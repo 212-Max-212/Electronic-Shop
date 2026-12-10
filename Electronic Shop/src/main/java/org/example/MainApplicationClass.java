@@ -16,7 +16,7 @@ import org.example.orders.order_item.RestOrderItemDao;
 import org.example.product.RestProductDao;
 import org.example.rest.HttpRestClient;
 import org.example.rest.RestClient;
-import org.example.review.PostgresReviewDao;
+import org.example.review.RestReviewDao;
 import org.example.ui.app.AppLayoutController;
 import org.example.ui.main_page.MainPageController;
 import org.example.user.PostgresUserDao;
@@ -41,8 +41,8 @@ public class MainApplicationClass extends Application {
         Factory.INSTANCE.setOrderDao(new RestOrderDao(restClient));
         Factory.INSTANCE.setOrderItemDao(new RestOrderItemDao(restClient));
         Factory.INSTANCE.setProductDao(new RestProductDao(restClient));
+        Factory.INSTANCE.setReviewDao(new RestReviewDao(restClient));
         Factory.INSTANCE.setUserDao(springContext.getBean(PostgresUserDao.class));
-        Factory.INSTANCE.setReviewDao(springContext.getBean(PostgresReviewDao.class));
     }
 
     @Override
