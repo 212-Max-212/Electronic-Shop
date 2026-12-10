@@ -7,9 +7,9 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import org.example.category.RestCategoryDao;
-import org.example.image.PostgresImageDao;
 import org.example.brand.RestBrandDao;
 import org.example.factory.Factory;
+import org.example.image.RestImageDao;
 import org.example.orders.address.PostgresAddressDao;
 import org.example.orders.order.PostgresOrderDao;
 import org.example.orders.order_item.PostgresOrderItemDao;
@@ -36,7 +36,7 @@ public class MainApplicationClass extends Application {
 
         Factory.INSTANCE.setBrandDao(new RestBrandDao(restClient));
         Factory.INSTANCE.setCategoryDao(new RestCategoryDao(restClient));
-        Factory.INSTANCE.setImageDao(springContext.getBean(PostgresImageDao.class));
+        Factory.INSTANCE.setImageDao(new RestImageDao(restClient));
         Factory.INSTANCE.setProductDao(springContext.getBean(PostgresProductDao.class));
         Factory.INSTANCE.setUserDao(springContext.getBean(PostgresUserDao.class));
         Factory.INSTANCE.setReviewDao(springContext.getBean(PostgresReviewDao.class));
