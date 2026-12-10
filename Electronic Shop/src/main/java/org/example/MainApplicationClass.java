@@ -1,4 +1,4 @@
-package org.example.ui.app;
+package org.example;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -8,10 +8,10 @@ import javafx.stage.Stage;
 
 import org.example.brand.PostgresBrandDao;
 import org.example.category.PostgresCategoryDao;
-import org.example.SpringConfig;
 import org.example.factory.Factory;
 import org.example.product.PostgresProductDao;
 import org.example.review.PostgresReviewDao;
+import org.example.ui.app.AppLayoutController;
 import org.example.ui.main_page.MainPageController;
 import org.example.user.PostgresUserDao;
 import org.springframework.boot.WebApplicationType;

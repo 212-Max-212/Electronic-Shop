@@ -67,7 +67,7 @@
                 <version>0.0.8</version>
                 <configuration>
                     <!-- Application entry point -->
-                    <mainClass>org.example.ui.app.IDELauncher</mainClass>
+                    <mainClass>org.example.IDELauncher</mainClass>
                 </configuration>
             </plugin>
 
