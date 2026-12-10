@@ -34,7 +34,7 @@
 
         <ImageView fx:id="productImage" fitHeight="145.0" fitWidth="190.0" preserveRatio="true"/>
 
-        <Label text="Product image" textFill="#777777"/>
+        <Label fx:id="placeholderLabel" text="Product image" textFill="#777777"/>
     </StackPane>
 
     <VBox alignment="CENTER_LEFT" spacing="4.0">

@@ -3,10 +3,12 @@ package org.example.ui.product_detail;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import org.example.factory.Factory;
+import org.example.image.image;
 import org.example.product.Product;
 import org.example.product.ProductDao;
 import org.example.review.Review;
@@ -18,8 +20,10 @@ import org.example.user.User;
 import org.example.user.UserDao;
 import org.example.user.UserSession;
 
+import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -76,6 +80,15 @@ public class ProductDetailController {
     @FXML
     private ImageView productImage;
 
+    @FXML
+    private Button prevImageButton;
+
+    @FXML
+    private Button nextImageButton;
+
+    private final List<Image> productImages = new ArrayList<>();
+    private int currentImageIndex = 0;
+
     private ProductDao productDao;
     private ReviewDao reviewDao;
     private UserDao userDao;
@@ -118,7 +131,7 @@ public class ProductDetailController {
 
         addToCartButton.setDisable(!product.active() || product.stock() <= 0);
         loadReviews(product);
-
+        loadImages(product);
         loadRelatedProducts(product);
     }
 
@@ -311,5 +324,59 @@ public class ProductDetailController {
 
     private void addToCart(Product product) {
         appLayoutController.addToCart(product);
+    }
+
+
+    private void loadImages(Product product) {
+        productImages.clear();
+        currentImageIndex = 0;
+        productImage.setImage(null);
+
+        List<image> images = Factory.INSTANCE.getImageDao().findByProductId(product.id());
+        for (image img : images) {
+            File file = new File(img.path());
+            if (!file.exists()) {
+                file = new File("..", img.path());
+            }
+            if (file.exists()) {
+                Image fxImage = new Image(file.toURI().toString());
+                if (!fxImage.isError()) {
+                    productImages.add(fxImage);
+                }
+            }
+        }
+
+        updateImageView();
+    }
+
+    private void updateImageView() {
+        if (productImages.isEmpty()) {
+            productImage.setImage(null);
+            imagePlaceholder.setVisible(true);
+            prevImageButton.setVisible(false);
+            nextImageButton.setVisible(false);
+            return;
+        }
+
+        productImage.setImage(productImages.get(currentImageIndex));
+        imagePlaceholder.setVisible(false);
+
+        boolean hasMultiple = productImages.size() > 1;
+        prevImageButton.setVisible(hasMultiple);
+        nextImageButton.setVisible(hasMultiple);
+    }
+
+    @FXML
+    private void handlePrevImage() {
+        if (productImages.isEmpty()) return;
+        currentImageIndex = (currentImageIndex - 1 + productImages.size()) % productImages.size();
+        updateImageView();
+    }
+
+    @FXML
+    private void handleNextImage() {
+        if (productImages.isEmpty()) return;
+        currentImageIndex = (currentImageIndex + 1) % productImages.size();
+        updateImageView();
     }
 }

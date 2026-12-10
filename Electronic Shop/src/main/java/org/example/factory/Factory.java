@@ -5,6 +5,7 @@ import javafx.scene.layout.VBox;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.example.image.imageDao;
 import org.example.brand.BrandDao;
 import org.example.orders.address.AddressDao;
 import org.example.orders.order.OrderDao;
@@ -51,6 +52,9 @@ public enum Factory {
 
     @Setter
     private OrderItemDao orderItemDao;
+
+    @Setter
+    private imageDao imageDao;
 
 
     public ProductDao getProductDao() {
@@ -106,12 +110,19 @@ public enum Factory {
         return orderItemDao;
     }
 
+    public imageDao getImageDao() {
+        if (imageDao == null)
+            throw new IllegalStateException("ImageDao has not been initialized");
+        return imageDao;
+    }
+
     // Products
     public VBox createProductCard(Product product, Consumer<Product> onOpenProduct, Consumer<Product> onAddToCart) throws IOException {
         var loader = new FXMLLoader(getClass().getResource("/org/example/ui/product_card/ProductCard.fxml"));
         VBox card = loader.load();
         ProductCardController controller = loader.getController();
 
+        controller.setImageDao(getImageDao());
         controller.setProduct(product);
         controller.setOnOpenProduct(onOpenProduct);
         controller.setOnAddToCart(onAddToCart);

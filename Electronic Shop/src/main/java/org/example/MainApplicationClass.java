@@ -6,6 +6,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+import org.example.image.PostgresImageDao;
 import org.example.brand.PostgresBrandDao;
 import org.example.category.PostgresCategoryDao;
 import org.example.factory.Factory;
@@ -30,6 +31,7 @@ public class MainApplicationClass extends Application {
         springContext = new SpringApplicationBuilder(SpringConfig.class)
                 .web(WebApplicationType.NONE)
                 .run();
+        Factory.INSTANCE.setImageDao(springContext.getBean(PostgresImageDao.class));
         Factory.INSTANCE.setCategoryDao(springContext.getBean(PostgresCategoryDao.class));
         Factory.INSTANCE.setProductDao(springContext.getBean(PostgresProductDao.class));
         Factory.INSTANCE.setBrandDao(springContext.getBean(PostgresBrandDao.class));
