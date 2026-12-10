@@ -57,3 +57,18 @@ INSERT INTO product
 ('OnePlus 13', 'CPH2649', 'Flagship smartphone with fast charging', 999.00, 6, '{"RAM":"16GB","Storage":"512GB","Battery":"6000mAh"}', 5, 1, true, '2026-01-01T10:00:00Z'),
 ('Motorola Edge 50 Neo', 'PB3T0000SE', 'Compact smartphone with OLED display', 399.00, 11, '{"RAM":"12GB","Storage":"512GB","Display":"pOLED"}', 6, 1, true, '2026-01-01T10:00:00Z'),
 ('Apple iPad Air M3', 'MC9W4HC/A', 'Tablet with powerful Apple processor', 749.00, 0, '{"Storage":"128GB","Display":"11 inch","CPU":"M3"}', 3, 1, true, '2026-01-01T10:00:00Z');
+INSERT INTO "product_image" ("product_id", "path", "sort_order") VALUES
+-- Galaxy S24 (id = 1)
+(1, 'foto_paz1c/galaxy-24-1.jpg', 0),
+(1, 'foto_paz1c/galaxy-24-2.jpg', 1),
+(1, 'foto_paz1c/galaxy-24-3.jpg', 2),
+
+-- iPhone 15 (id = 2)
+(2, 'foto_paz1c/iphone-15-pro-1.jpg', 0),
+(2, 'foto_paz1c/iphone-15-pro-2.jpg', 1),
+(2, 'foto_paz1c/iphone-15-pro-3.jpg', 2),
+
+-- ThinkPad E14 (id = 3)
+(3, 'foto_paz1c/ThinkPad E14-1.jpeg', 0),
+(3, 'foto_paz1c/ThinkPad E14-2.jpg', 1),
+(3, 'foto_paz1c/ThinkPad E14-3.jpg', 2);

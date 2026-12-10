@@ -4,12 +4,15 @@ import javafx.fxml.FXML;
 import javafx.scene.Cursor;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import lombok.Setter;
+import org.example.image.imageDao;
 import org.example.product.Product;
 
+import java.io.File;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -26,6 +29,12 @@ public class ProductCardController {
 
     @FXML
     private ImageView productImage;
+
+    @FXML
+    private Label placeholderLabel;
+
+    @Setter
+    private imageDao imageDao;
 
     @FXML
     private Label productDescription;
@@ -83,5 +92,20 @@ public class ProductCardController {
         productStock.setText(product.stock() > 0 ? "In stock: " + product.stock() : "Out of stock");
 
         addToCartButton.setDisable(!product.active() || product.stock() <= 0);
+
+        if (imageDao != null && product.id() != null) {
+            imageDao.findMainByProductId(product.id()).ifPresent(img -> {
+                File file = new File(img.path());
+                if (!file.exists()) {
+                    file = new File("..", img.path());
+                }
+                System.out.println("Product " + product.id() + " -> " + file.getAbsolutePath() + " | exists: " + file.exists());
+
+                if (file.exists()) {
+                    productImage.setImage(new Image(file.toURI().toString()));
+                    placeholderLabel.setVisible(false);
+                }
+            });
+        }
     }
 }

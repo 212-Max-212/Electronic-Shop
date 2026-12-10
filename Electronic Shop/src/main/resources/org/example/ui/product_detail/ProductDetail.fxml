@@ -37,6 +37,7 @@
 
                     <HBox spacing="45.0" alignment="TOP_CENTER">
 
+
                         <StackPane prefWidth="500.0"
                                    prefHeight="450.0"
                                    minWidth="350.0"
@@ -45,7 +46,30 @@
                             <ImageView fx:id="productImage" fitWidth="460.0" fitHeight="420.0" preserveRatio="true"/>
 
                             <Label fx:id="imagePlaceholder" text="Product image" textFill="#777777"/>
+
+                            <Button fx:id="prevImageButton"
+                                    text="‹"
+                                    onAction="#handlePrevImage"
+                                    StackPane.alignment="CENTER_LEFT"
+                                    visible="false"
+                                    style="-fx-background-color: rgba(255,255,255,0.8); -fx-background-radius: 20; -fx-font-size: 20px; -fx-cursor: hand;">
+                                <StackPane.margin>
+                                    <Insets left="10.0"/>
+                                </StackPane.margin>
+                            </Button>
+
+                            <Button fx:id="nextImageButton"
+                                    text="›"
+                                    onAction="#handleNextImage"
+                                    StackPane.alignment="CENTER_RIGHT"
+                                    visible="false"
+                                    style="-fx-background-color: rgba(255,255,255,0.8); -fx-background-radius: 20; -fx-font-size: 20px; -fx-cursor: hand;">
+                                <StackPane.margin>
+                                    <Insets right="10.0"/>
+                                </StackPane.margin>
+                            </Button>
                         </StackPane>
+
 
                         <VBox spacing="15.0" minWidth="300.0" maxWidth="550.0" HBox.hgrow="ALWAYS">
 
