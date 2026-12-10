@@ -10,7 +10,7 @@ import org.example.category.RestCategoryDao;
 import org.example.brand.RestBrandDao;
 import org.example.factory.Factory;
 import org.example.image.RestImageDao;
-import org.example.orders.address.PostgresAddressDao;
+import org.example.orders.address.RestAddressDao;
 import org.example.orders.order.PostgresOrderDao;
 import org.example.orders.order_item.PostgresOrderItemDao;
 import org.example.product.PostgresProductDao;
@@ -37,12 +37,12 @@ public class MainApplicationClass extends Application {
         Factory.INSTANCE.setBrandDao(new RestBrandDao(restClient));
         Factory.INSTANCE.setCategoryDao(new RestCategoryDao(restClient));
         Factory.INSTANCE.setImageDao(new RestImageDao(restClient));
+        Factory.INSTANCE.setAddressDao(new RestAddressDao(restClient));
         Factory.INSTANCE.setProductDao(springContext.getBean(PostgresProductDao.class));
         Factory.INSTANCE.setUserDao(springContext.getBean(PostgresUserDao.class));
         Factory.INSTANCE.setReviewDao(springContext.getBean(PostgresReviewDao.class));
         Factory.INSTANCE.setOrderDao(springContext.getBean(PostgresOrderDao.class));
         Factory.INSTANCE.setOrderItemDao(springContext.getBean(PostgresOrderItemDao.class));
-        Factory.INSTANCE.setAddressDao(springContext.getBean(PostgresAddressDao.class));
     }
 
     @Override
