@@ -8,6 +8,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
 import org.example.factory.Factory;
+import org.example.orders.order.CancelOrderRequest;
 import org.example.ui.header.HeaderController;
 import org.example.ui.app.AppLayoutController;
 import org.example.ui.product_detail.ProductDetailController;
@@ -87,8 +88,6 @@ public class ProfileController {
     private ReviewDao reviewDao;
     private UserDao userDao;
 
-    private OrderService orderService;
-
     @FXML
     private void initialize() {
         showProfileTab();
@@ -104,14 +103,6 @@ public class ProfileController {
         productDao = Factory.INSTANCE.getProductDao();
         reviewDao = Factory.INSTANCE.getReviewDao();
         userDao = Factory.INSTANCE.getUserDao();
-
-        orderService = new OrderService(
-                productDao,
-                addressDao,
-                orderDao,
-                orderItemDao,
-                userSession
-        );
 
         headerController.configure(appLayoutController);
 
@@ -316,7 +307,17 @@ public class ProfileController {
         confirmation.showAndWait().ifPresent(button -> {
             if (button == ButtonType.OK) {
                 try {
-                    orderService.cancelOrder(userSession.getCurrentUser().id(), order.id());
+                    User user = userSession.getCurrentUser();
+
+                    if (user == null) {
+                        showError("You must be logged in.");
+                        return;
+                    }
+
+                    Factory.INSTANCE.getRestClient().post(
+                            "/orders/" + order.id() + "/cancel", new CancelOrderRequest(user.id()), Order.class
+                    );
+
                     loadOrders();
                 } catch (RuntimeException e) {
                     showError("Could not cancel order: " + e.getMessage());

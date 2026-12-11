@@ -6,6 +6,7 @@ import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import org.example.MainApplicationClass;
 import org.example.factory.Factory;
 import org.example.image.Image;
 import org.example.product.Product;
@@ -332,17 +333,25 @@ public class ProductDetailController {
         productImage.setImage(null);
 
         List<Image> images = Factory.INSTANCE.getImageDao().findByProductId(product.id());
+
         for (Image img : images) {
-            File file = new File(img.path());
-            if (!file.exists()) {
-                file = new File("..", img.path());
-            }
-            if (file.exists()) {
-                javafx.scene.image.Image fxImage = new javafx.scene.image.Image(file.toURI().toString());
-                if (!fxImage.isError()) {
-                    productImages.add(fxImage);
+            String imageUrl = MainApplicationClass.serverAddress
+                    + "/products/" + product.id() + "/images/" + img.sortOrder() + "/file";
+
+            var fxImage = new javafx.scene.image.Image(imageUrl, true);
+
+            productImages.add(fxImage);
+
+            fxImage.errorProperty().addListener((observable, oldValue, newValue) -> {
+                if (newValue) {
+                    productImages.remove(fxImage);
+
+                    if (currentImageIndex >= productImages.size())
+                        currentImageIndex = Math.max(0, productImages.size() - 1);
+
+                    updateImageView();
                 }
-            }
+            });
         }
 
         updateImageView();

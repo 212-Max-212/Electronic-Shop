@@ -9,7 +9,9 @@ import org.example.orders.order_item.OrderItemDao;
 import org.example.product.Product;
 import org.example.product.ProductDao;
 import org.example.user.User;
-import org.example.user.UserSession;
+import org.example.user.UserDao;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -19,35 +21,38 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+@Service
 public class OrderService {
 
     private final ProductDao productDao;
     private final AddressDao addressDao;
     private final OrderDao orderDao;
     private final OrderItemDao orderItemDao;
-    private final UserSession userSession;
+    private final UserDao userDao;
+
 
     public OrderService(
             ProductDao productDao,
             AddressDao addressDao,
             OrderDao orderDao,
             OrderItemDao orderItemDao,
-            UserSession userSession
+            UserDao userDao
     ) {
         this.productDao = productDao;
         this.addressDao = addressDao;
         this.orderDao = orderDao;
         this.orderItemDao = orderItemDao;
-        this.userSession = userSession;
+        this.userDao = userDao;
     }
 
     private record PreparedItem(Product product, int quantity) {
     }
 
-    public Order placeOrder(Long addressId, Map<Long, Integer> cart) {
+    @Transactional
+    public Order placeOrder(Long userId, Long addressId, Map<Long, Integer> cart) {
 
         // 1. Check authentication.
-        User user = userSession.getCurrentUser();
+        User user = userDao.findById(userId);
         if (user == null || !user.active())
             throw new IllegalStateException("User is not logged in or is inactive");
 
@@ -57,10 +62,10 @@ public class OrderService {
 
         // 3. Check delivery address.
         Address address = addressDao.findById(addressId);
+        if (address == null)
+            throw new IllegalArgumentException("Address not found");
         if (!Objects.equals(address.userId(), user.id()))
             throw new IllegalArgumentException("Address does not belong to this user");
-        if (!address.active())
-            throw new IllegalArgumentException("Address is inactive");
 
         // 4. Validate products and calculate total.
         List<PreparedItem> preparedItems = new ArrayList<>();
@@ -93,62 +98,31 @@ public class OrderService {
         total = total.setScale(2, RoundingMode.HALF_UP);
 
         // 5. Create order and its items, then update stock.
-        Order createdOrder = null;
-        List<Product> updatedProducts = new ArrayList<>();
+        Order createdOrder = orderDao.create(new Order(
+                null,
+                user.id(),
+                address.id(),
+                Order.OrderStatus.NEW,
+                total,
+                Instant.now()
+        ));
 
-        try {
-            createdOrder = orderDao.create(new Order(
-                    null,
-                    user.id(),
-                    address.id(),
-                    Order.OrderStatus.NEW,
-                    total,
-                    Instant.now()
+        for (PreparedItem item : preparedItems) {
+            Product product = item.product();
+            int quantity = item.quantity();
+
+            orderItemDao.create(new OrderItem(createdOrder.id(),
+                    product.id(),
+                    product.name(),
+                    quantity,
+                    product.price()
             ));
-
-            for (PreparedItem item : preparedItems) {
-                Product product = item.product();
-                int quantity = item.quantity();
-
-                orderItemDao.create(new OrderItem(
-                        createdOrder.id(),
-                        product.id(),
-                        product.name(),
-                        quantity,
-                        product.price()
-                ));
-                productDao.update(product.withStock(product.stock() - quantity));
-                updatedProducts.add(product);
-            }
-            return createdOrder;
-        } catch (RuntimeException exception) {
-            // Try to restore stock if something failed.
-            for (Product product : updatedProducts) {
-                try {
-                    productDao.update(product);
-                } catch (RuntimeException rollbackException) {
-                    exception.addSuppressed(rollbackException);
-                }
-            }
-
-            // Remove created order items and cancel the order.
-            if (createdOrder != null) {
-                try {
-                    orderItemDao.deleteByOrderId(createdOrder.id());
-                } catch (RuntimeException rollbackException) {
-                    exception.addSuppressed(rollbackException);
-                }
-
-                try {
-                    orderDao.delete(createdOrder.id());
-                } catch (RuntimeException rollbackException) {
-                    exception.addSuppressed(rollbackException);
-                }
-            }
-            throw new IllegalStateException("Failed to create order", exception);
+            productDao.update(product.withStock(product.stock() - quantity));
         }
+        return createdOrder;
     }
 
+    @Transactional
     public void cancelOrder(Long userId, Long orderId) {
         if (userId == null || orderId == null)
             throw new IllegalArgumentException("User ID and order ID are required");
@@ -161,31 +135,13 @@ public class OrderService {
             throw new IllegalStateException("Only pending orders can be cancelled");
 
         List<OrderItem> items = orderItemDao.findByOrderId(orderId);
-        List<Product> restoredProducts = new ArrayList<>();
 
-        try {
-            for (OrderItem item : items) {
-                Product product = productDao.findById(item.productId());
+        for (OrderItem item : items) {
+            Product product = productDao.findById(item.productId());
 
-                Product restored = product.withStock(product.stock() + item.quantity());
-
-                productDao.update(restored);
-                restoredProducts.add(product);
-            }
-
-            orderDao.update(order.withStatus(Order.OrderStatus.CANCELLED));
-        } catch (RuntimeException exception) {
-            // Restore the original stock if cancellation fails.
-            for (Product product : restoredProducts) {
-                try {
-                    productDao.update(product);
-                } catch (RuntimeException rollbackException) {
-                    exception.addSuppressed(rollbackException);
-                }
-            }
-
-            throw new IllegalStateException("Failed to cancel order", exception);
+            Product restored = product.withStock(product.stock() + item.quantity());
+            productDao.update(restored);
         }
+        orderDao.update(order.withStatus(Order.OrderStatus.CANCELLED));
     }
-
 }

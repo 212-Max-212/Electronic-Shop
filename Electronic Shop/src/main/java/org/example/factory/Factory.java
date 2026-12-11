@@ -134,9 +134,9 @@ public enum Factory {
         ProductCardController controller = loader.getController();
 
         controller.setImageDao(getImageDao());
-        controller.setProduct(product);
         controller.setOnOpenProduct(onOpenProduct);
         controller.setOnAddToCart(onAddToCart);
+        controller.setProduct(product);
 
         return card;
     }

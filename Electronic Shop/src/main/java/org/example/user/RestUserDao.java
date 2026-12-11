@@ -16,9 +16,7 @@ public class RestUserDao implements UserDao {
 
     @Override
     public User create(User user) {
-        UserResponse response = restClient.post("/users", user, UserResponse.class);
-
-        return response.toUser();
+        return null;
     }
 
     @Override

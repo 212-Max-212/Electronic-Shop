@@ -3,7 +3,6 @@ package org.example.ui.checkout;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.util.StringConverter;
-import org.example.orders.OrderService;
 import org.example.orders.address.Address;
 import org.example.orders.address.AddressDao;
 import org.example.orders.order.Order;
@@ -43,18 +42,15 @@ public class CheckoutController {
 
     private AppLayoutController appLayoutController;
     private AddressDao addressDao;
-    private OrderService orderService;
     private UserSession userSession;
 
     public void setData(
             AppLayoutController appLayoutController,
             AddressDao addressDao,
-            OrderService orderService,
             UserSession userSession
     ) {
         this.appLayoutController = appLayoutController;
         this.addressDao = addressDao;
-        this.orderService = orderService;
         this.userSession = userSession;
 
         headerController.configure(appLayoutController);
@@ -168,7 +164,7 @@ public class CheckoutController {
         }
 
         try {
-            Order order = appLayoutController.completeCheckout(selectedAddress.id(), orderService);
+            Order order = appLayoutController.completeCheckout(selectedAddress.id());
 
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
             alert.setTitle("Order completed");

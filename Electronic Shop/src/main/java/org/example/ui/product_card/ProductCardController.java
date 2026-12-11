@@ -7,7 +7,6 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 import lombok.Setter;
 import org.example.MainApplicationClass;
 import org.example.image.ImageDao;
@@ -20,9 +19,6 @@ public class ProductCardController {
 
     @FXML
     private Button addToCartButton;
-
-    @FXML
-    private VBox productCard;
 
     @FXML
     private StackPane productImageContainer;
@@ -78,11 +74,9 @@ public class ProductCardController {
     public void setProduct(Product product) {
         this.product = Objects.requireNonNull(product);
 
-        // Setting product properties
         productName.setText(product.name());
         productModel.setText(product.model());
 
-        // Keep card descriptions short; handle a missing description safely.
         String description = Objects.toString(product.description(), "");
         productDescription.setText(
                 description.substring(0, Math.min(description.length(), 25)) + (description.length() > 25 ? "..." : "")
@@ -93,13 +87,39 @@ public class ProductCardController {
 
         addToCartButton.setDisable(!product.active() || product.stock() <= 0);
 
-        if (imageDao != null && product.id() != null) {
-            imageDao.findMainByProductId(product.id()).ifPresent(img -> {
-                String imageUrl = MainApplicationClass.serverAddress
-                        + "/products/" + product.id() + "/images/" + img.sortOrder() + "/file";
+        // Reset image and show placeholder.
+        productImage.setImage(null);
+        showPlaceholder(true);
 
-                productImage.setImage(new Image(imageUrl, true));
+        if (imageDao == null || product.id() == null) return;
+
+        imageDao.findMainByProductId(product.id()).ifPresent(img -> {
+            String imageUrl = MainApplicationClass.serverAddress
+                    + "/products/" + product.id() + "/images/" + img.sortOrder() + "/file";
+
+            Image image = new Image(imageUrl, true);
+            productImage.setImage(image);
+
+            image.progressProperty().addListener((obs, oldValue, progress) -> {
+                if (progress.doubleValue() >= 1.0 && !image.isError())
+                    showPlaceholder(false);
             });
-        }
+
+            image.errorProperty().addListener((obs, oldValue, hasError) -> {
+                if (hasError)
+                    showPlaceholder(true);
+            });
+
+            // Handle an image that finished loading before listeners were attached.
+            if (image.getProgress() >= 1.0 && !image.isError())
+                showPlaceholder(false);
+            if (image.isError())
+                showPlaceholder(true);
+        });
+    }
+
+    private void showPlaceholder(boolean visible) {
+        placeholderLabel.setVisible(visible);
+        placeholderLabel.setManaged(visible);
     }
 }

@@ -1,5 +1,6 @@
 package org.example.orders.order;
 
+import org.example.orders.OrderService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -13,9 +14,24 @@ public class OrderController {
 
     private final OrderDao orderDao;
 
-    public OrderController(OrderDao orderDao) {
+    private final OrderService orderService;
+
+    public OrderController(OrderDao orderDao, OrderService orderService) {
         this.orderDao = orderDao;
+        this.orderService = orderService;
     }
+
+    @PostMapping("/checkout")
+    public Order checkout(@RequestBody CheckoutRequest request) {
+        return orderService.placeOrder(request.userId(), request.addressId(), request.quantities());
+    }
+
+    @PostMapping("/{orderId}/cancel")
+    public Order cancel(@PathVariable Long orderId, @RequestBody CancelOrderRequest request) {
+        orderService.cancelOrder(request.userId(), orderId);
+        return orderDao.findById(orderId);
+    }
+
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
