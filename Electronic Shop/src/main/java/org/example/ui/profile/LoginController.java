@@ -9,13 +9,13 @@ import lombok.Setter;
 
 import org.example.factory.Factory;
 import org.example.ui.header.HeaderController;
-import org.example.user.User;
-import org.example.user.UserDao;
+import org.example.user.LoginRequest;
+import org.example.user.UserResponse;
 import org.example.user.UserSession;
-import org.example.user.PasswordUtil;
+import org.example.rest.RestClient;
 import org.example.ui.app.AppLayoutController;
 
-import java.util.NoSuchElementException;
+import java.util.Locale;
 
 public class LoginController {
 
@@ -37,12 +37,12 @@ public class LoginController {
     @Setter
     private Runnable onAuthenticated;
 
-    private final UserDao userDao = Factory.INSTANCE.getUserDao();
+    private final RestClient restClient = Factory.INSTANCE.getRestClient();
     private final UserSession userSession = Factory.INSTANCE.getUserSession();
 
     @FXML
     private void handleLogin() {
-        String email = emailField.getText().trim().toLowerCase();
+        String email = emailField.getText().trim().toLowerCase(Locale.ROOT);
         String password = passwordField.getText();
 
         if (email.isEmpty() || password.isEmpty()) {
@@ -51,24 +51,14 @@ public class LoginController {
         }
 
         try {
-            User user = userDao.findByEmail(email);
+            UserResponse response = restClient.post("/users/login", new LoginRequest(email, password), UserResponse.class);
 
-            if (!user.active()) {
-                showError("This account is deactivated.");
-                return;
-            }
-
-            if (!PasswordUtil.verify(password, user.passwordHash())) {
-                showError("Invalid email or password.");
-                return;
-            }
-
-            userSession.login(user);
+            userSession.login(response.toUser());
 
             if (appLayoutController != null) appLayoutController.goBack();
             if (onAuthenticated != null) onAuthenticated.run();
-        } catch (NoSuchElementException e) {
-            showError("Invalid email or password.");
+        } catch (RuntimeException e) {
+            showError("Invalid email or password, or server unavailable.");
         }
     }
 

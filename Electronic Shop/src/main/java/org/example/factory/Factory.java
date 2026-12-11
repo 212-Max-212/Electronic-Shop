@@ -12,6 +12,7 @@ import org.example.orders.order.OrderDao;
 import org.example.orders.order_item.OrderItemDao;
 import org.example.product.Product;
 import org.example.product.ProductDao;
+import org.example.rest.RestClient;
 import org.example.review.ReviewDao;
 import org.example.user.UserDao;
 import org.example.ui.product_card.ProductCardController;
@@ -55,6 +56,9 @@ public enum Factory {
 
     @Setter
     private imageDao imageDao;
+
+    @Setter
+    private RestClient restClient;
 
 
     public ProductDao getProductDao() {
@@ -114,6 +118,13 @@ public enum Factory {
         if (imageDao == null)
             throw new IllegalStateException("ImageDao has not been initialized");
         return imageDao;
+    }
+
+    public RestClient getRestClient() {
+        if (restClient == null) {
+            throw new IllegalStateException("RestClient is not initialized");
+        }
+        return restClient;
     }
 
     // Products

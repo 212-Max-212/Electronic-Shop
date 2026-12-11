@@ -17,14 +17,54 @@ public class UserController {
         this.userDao = userDao;
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public UserResponse create(@RequestBody User user) {
+    @PostMapping("/login")
+    public UserResponse login(@RequestBody LoginRequest request) {
+        User user;
+
         try {
-            return UserResponse.from(userDao.create(user));
-        } catch (IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+            user = userDao.findByEmail(request.email().trim().toLowerCase());
+        } catch (NoSuchElementException e) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
+
+        if (!user.active() || !PasswordUtil.verify(request.password(), user.passwordHash()))
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
+
+        return UserResponse.from(user);
+    }
+
+    @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    public UserResponse register(@RequestBody RegisterRequest request) {
+        if (request.email() == null || request.email().isBlank()
+                || request.password() == null || request.password().length() < 8
+                || request.firstName() == null || request.firstName().isBlank()
+                || request.lastName() == null || request.lastName().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid registration data");
+        }
+
+        String email = request.email().trim().toLowerCase();
+
+        try {
+            userDao.findByEmail(email);
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
+        } catch (NoSuchElementException ignored) {
+            // Email is available.
+        }
+
+        User user = new User(
+                null,
+                request.firstName().trim(),
+                request.lastName().trim(),
+                email,
+                PasswordUtil.hash(request.password()),
+                User.Role.USER,
+                request.phoneNumber(),
+                true,
+                request.birthDate()
+        );
+
+        return UserResponse.from(userDao.create(user));
     }
 
     @GetMapping("/{id}")

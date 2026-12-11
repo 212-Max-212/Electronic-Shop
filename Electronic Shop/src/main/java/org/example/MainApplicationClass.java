@@ -27,6 +27,8 @@ public class MainApplicationClass extends Application {
     public void init() {
         RestClient restClient = new HttpRestClient("http://localhost:8080");
 
+        Factory.INSTANCE.setRestClient(restClient);
+
         Factory.INSTANCE.setBrandDao(new RestBrandDao(restClient));
         Factory.INSTANCE.setCategoryDao(new RestCategoryDao(restClient));
         Factory.INSTANCE.setImageDao(new RestImageDao(restClient));

@@ -10,17 +10,14 @@ import lombok.Setter;
 
 import org.example.factory.Factory;
 import org.example.ui.header.HeaderController;
-import org.example.user.PasswordUtil;
-import org.example.user.User;
-import org.example.user.UserDao;
+import org.example.user.RegisterRequest;
+import org.example.user.UserResponse;
 import org.example.user.UserSession;
+import org.example.rest.RestClient;
 import org.example.ui.app.AppLayoutController;
 
 import java.time.LocalDate;
 import java.util.Locale;
-import java.util.NoSuchElementException;
-
-import static javafx.collections.FXCollections.observableArrayList;
 
 public class RegisterController {
 
@@ -57,7 +54,7 @@ public class RegisterController {
     @Setter
     private Runnable onAuthenticated;
 
-    private final UserDao userDao = Factory.INSTANCE.getUserDao();
+    private final RestClient restClient = Factory.INSTANCE.getRestClient();
     private final UserSession userSession = Factory.INSTANCE.getUserSession();
 
     @FXML
@@ -97,33 +94,24 @@ public class RegisterController {
             return;
         }
 
-        try {
-            userDao.findByEmail(email);
-            showError("An account with this email already exists.");
-            return;
-
-        } catch (NoSuchElementException ignored) {
-            // Email is available.
-        }
-
-        User newUser = new User(
-                null,
+        RegisterRequest request = new RegisterRequest(
                 firstName,
                 lastName.isEmpty() ? null : lastName,
                 email,
-                PasswordUtil.hash(password),
-                User.Role.USER,
+                password,
                 phone.isEmpty() ? null : phone,
-                true,
                 birthDate
         );
 
-        User createdUser = userDao.create(newUser);
+        try {
+            UserResponse response = restClient.post("/users/register", request, UserResponse.class);
+            userSession.login(response.toUser());
 
-        userSession.login(createdUser);
-
-        if (appLayoutController != null) appLayoutController.goBack();
-        if (onAuthenticated != null) onAuthenticated.run();
+            if (appLayoutController != null) appLayoutController.goBack();
+            if (onAuthenticated != null) onAuthenticated.run();
+        } catch (RuntimeException e) {
+            showError("Unable to register. Check your email or server connection.");
+        }
     }
 
     public void setData(AppLayoutController appLayoutController) {

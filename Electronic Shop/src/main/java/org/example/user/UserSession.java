@@ -15,7 +15,7 @@ public class UserSession {
         if (user == null)
             throw new IllegalArgumentException("User cannot be null");
 
-        this.currentUser = user;
+        currentUser = user;
     }
 
     public void logout() {

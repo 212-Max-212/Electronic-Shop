@@ -149,26 +149,22 @@ public class PostgresUserDao implements UserDao {
         if (user.id() == null)
             throw new IllegalArgumentException("User id cannot be null");
 
-        Long roleId = getRoleId(user.role());
         String sql = """
                 UPDATE users
                 SET first_name = ?,
                     last_name = ?,
                     email = ?,
-                    password_hash = ?,
-                    role_id = ?,
                     phone = ?,
                     active = ?,
                     birth_date = ?
                 WHERE id = ?
                 """;
+
         int updated = jdbcTemplate.update(
                 sql,
                 user.firstName(),
                 user.lastName(),
                 user.email(),
-                user.passwordHash(),
-                roleId,
                 user.phoneNumber(),
                 user.active(),
                 user.birthDate(),
@@ -176,7 +172,9 @@ public class PostgresUserDao implements UserDao {
         );
 
         if (updated == 0)
-            throw new NoSuchElementException("User with id: " + user.id() + " not found");
+            throw new NoSuchElementException(
+                    "User with id: " + user.id() + " not found"
+            );
     }
 
     @Override
