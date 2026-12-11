@@ -22,7 +22,6 @@ import org.example.product.ProductDao;
 
 import org.example.review.ReviewDao;
 
-import org.example.orders.OrderService;
 import org.example.orders.address.Address;
 import org.example.orders.address.AddressDao;
 import org.example.orders.order.Order;
@@ -167,25 +166,29 @@ public class ProfileController {
         User user = userSession.getCurrentUser();
         if (user == null) return;
 
-        List<Address> addresses = addressDao.findActiveByUserId(user.id());
+        try {
+            List<Address> addresses = addressDao.findActiveByUserId(user.id());
 
-        if (addresses.isEmpty()) {
-            addressesContainer.getChildren().add(new Label("You have no saved addresses."));
-            return;
-        }
-
-        for (Address address : addresses) {
-            try {
-                var loader = new FXMLLoader(getClass().getResource("AddressCard.fxml"));
-                Parent card = loader.load();
-
-                AddressCardController controller = loader.getController();
-                controller.setData(address, this::editAddress, this::deactivateAddress, this::reactivateAddress);
-
-                addressesContainer.getChildren().add(card);
-            } catch (IOException e) {
-                showError("Could not load address card.");
+            if (addresses.isEmpty()) {
+                addressesContainer.getChildren().add(new Label("You have no saved addresses."));
+                return;
             }
+
+            for (Address address : addresses) {
+                try {
+                    var loader = new FXMLLoader(getClass().getResource("AddressCard.fxml"));
+                    Parent card = loader.load();
+
+                    AddressCardController controller = loader.getController();
+                    controller.setData(address, this::editAddress, this::deactivateAddress, this::reactivateAddress);
+
+                    addressesContainer.getChildren().add(card);
+                } catch (IOException e) {
+                    showError("Could not load address card.");
+                }
+            }
+        } catch (RuntimeException e) {
+            showError("Could not load addresses: " + e.getMessage());
         }
     }
 
@@ -241,6 +244,8 @@ public class ProfileController {
             dialog.showAndWait().ifPresent(address -> loadAddresses());
         } catch (IOException e) {
             showError("Could not open address form.");
+        } catch (RuntimeException e) {
+            showError("Could not save address: " + e.getMessage());
         }
     }
 
@@ -271,29 +276,34 @@ public class ProfileController {
         User user = userSession.getCurrentUser();
         if (user == null) return;
 
-        List<Order> orders = orderDao
-                .findByUserId(user.id())
-                .stream()
-                .sorted(Comparator.comparing(Order::createdAt, Comparator.nullsLast(Comparator.reverseOrder())))
-                .toList();
+        try {
+            List<Order> orders = orderDao
+                    .findByUserId(user.id())
+                    .stream()
+                    .sorted(Comparator.comparing(
+                            Order::createdAt, Comparator.nullsLast(Comparator.reverseOrder()))
+                    ).toList();
 
-        if (orders.isEmpty()) {
-            ordersContainer.getChildren().add(new Label("You have no orders yet."));
-            return;
-        }
-
-        for (Order order : orders) {
-            try {
-                var loader = new FXMLLoader(getClass().getResource("OrderCard.fxml"));
-                Parent card = loader.load();
-
-                OrderCardController controller = loader.getController();
-                controller.setData(order, orderItemDao, this::openProduct, this::cancelOrder);
-
-                ordersContainer.getChildren().add(card);
-            } catch (IOException e) {
-                showError("Could not load order card.");
+            if (orders.isEmpty()) {
+                ordersContainer.getChildren().add(new Label("You have no orders yet."));
+                return;
             }
+
+            for (Order order : orders) {
+                try {
+                    var loader = new FXMLLoader(getClass().getResource("OrderCard.fxml"));
+                    Parent card = loader.load();
+
+                    OrderCardController controller = loader.getController();
+                    controller.setData(order, orderItemDao, this::openProduct, this::cancelOrder);
+
+                    ordersContainer.getChildren().add(card);
+                } catch (IOException e) {
+                    showError("Could not load order card.");
+                }
+            }
+        } catch (RuntimeException e) {
+            showError("Could not load orders: " + e.getMessage());
         }
     }
 

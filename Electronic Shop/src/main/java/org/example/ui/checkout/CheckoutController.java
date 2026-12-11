@@ -6,10 +6,10 @@ import javafx.util.StringConverter;
 import org.example.orders.address.Address;
 import org.example.orders.address.AddressDao;
 import org.example.orders.order.Order;
+import org.example.ui.app.AppLayoutController;
 import org.example.ui.header.HeaderController;
 import org.example.user.User;
 import org.example.user.UserSession;
-import org.example.ui.app.AppLayoutController;
 
 import java.util.List;
 import java.util.Locale;
@@ -88,11 +88,19 @@ public class CheckoutController {
             return;
         }
 
-        List<Address> addresses = addressDao.findActiveByUserId(user.id());
-        addressComboBox.getItems().setAll(addresses);
+        try {
+            List<Address> addresses = addressDao.findActiveByUserId(user.id());
+            addressComboBox.getItems().setAll(addresses);
 
-        if (!addresses.isEmpty())
+            if (addresses.isEmpty()) {
+                messageLabel.setText("You don't have any saved addresses. Add one first.");
+                return;
+            }
+
             addressComboBox.getSelectionModel().selectFirst();
+        } catch (RuntimeException e) {
+            messageLabel.setText("Could not load addresses: " + e.getMessage());
+        }
     }
 
     @FXML
