@@ -2,6 +2,7 @@ package org.example.rest;
 
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 import java.io.IOException;
@@ -9,26 +10,43 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.List;
 import java.util.NoSuchElementException;
 
 public class HttpRestClient implements RestClient {
+
+    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(20);
 
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
     private final String baseUrl;
 
     public HttpRestClient(String baseUrl) {
-        this.httpClient = HttpClient.newHttpClient();
-        this.objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
+        if (baseUrl == null || baseUrl.isBlank())
+            throw new IllegalArgumentException("Server address cannot be empty");
+
         this.baseUrl = baseUrl.replaceAll("/+$", "");
+
+        this.httpClient = HttpClient
+                .newBuilder()
+                .connectTimeout(Duration.ofSeconds(10))
+                .build();
+
+        this.objectMapper = new ObjectMapper()
+                .registerModule(new JavaTimeModule())
+                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    }
+
+    private HttpRequest.Builder requestBuilder(String path) {
+        return HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + path))
+                .timeout(REQUEST_TIMEOUT);
     }
 
     @Override
     public <T> T get(String path, Class<T> responseType) {
-        HttpRequest request = HttpRequest
-                .newBuilder()
-                .uri(URI.create(baseUrl + path))
+        HttpRequest request = requestBuilder(path)
                 .GET()
                 .build();
 
@@ -37,9 +55,7 @@ public class HttpRestClient implements RestClient {
 
     @Override
     public <T> List<T> getList(String path, Class<T> elementType) {
-        HttpRequest request = HttpRequest
-                .newBuilder()
-                .uri(URI.create(baseUrl + path))
+        HttpRequest request = requestBuilder(path)
                 .GET()
                 .build();
 
@@ -72,31 +88,27 @@ public class HttpRestClient implements RestClient {
 
     @Override
     public void patch(String path, Object body) {
+        HttpRequest.BodyPublisher publisher;
+
         try {
-            HttpRequest.BodyPublisher publisher =
-                    body == null
-                            ? HttpRequest.BodyPublishers.noBody()
-                            : HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)
-                    );
-
-            HttpRequest request = HttpRequest
-                    .newBuilder()
-                    .uri(URI.create(baseUrl + path))
-                    .header("Content-Type", "application/json")
-                    .method("PATCH", publisher)
-                    .build();
-
-            execute(request);
+            publisher = body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(
+                    objectMapper.writeValueAsString(body)
+            );
         } catch (IOException e) {
             throw new RuntimeException("Failed to serialize PATCH request", e);
         }
+
+        HttpRequest request = requestBuilder(path)
+                .header("Content-Type", "application/json")
+                .method("PATCH", publisher)
+                .build();
+
+        execute(request);
     }
 
     @Override
     public void delete(String path) {
-        HttpRequest request = HttpRequest
-                .newBuilder()
-                .uri(URI.create(baseUrl + path))
+        HttpRequest request = requestBuilder(path)
                 .DELETE()
                 .build();
 
@@ -107,9 +119,7 @@ public class HttpRestClient implements RestClient {
         try {
             String json = objectMapper.writeValueAsString(body);
 
-            return HttpRequest
-                    .newBuilder()
-                    .uri(URI.create(baseUrl + path))
+            return requestBuilder(path)
                     .header("Content-Type", "application/json")
                     .method(method, HttpRequest.BodyPublishers.ofString(json))
                     .build();
