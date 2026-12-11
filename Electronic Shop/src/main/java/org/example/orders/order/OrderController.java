@@ -13,7 +13,6 @@ import java.util.NoSuchElementException;
 public class OrderController {
 
     private final OrderDao orderDao;
-
     private final OrderService orderService;
 
     public OrderController(OrderDao orderDao, OrderService orderService) {
@@ -22,24 +21,27 @@ public class OrderController {
     }
 
     @PostMapping("/checkout")
+    @ResponseStatus(HttpStatus.CREATED)
     public Order checkout(@RequestBody CheckoutRequest request) {
-        return orderService.placeOrder(request.userId(), request.addressId(), request.quantities());
+        try {
+            return orderService.placeOrder(request.userId(), request.addressId(), request.quantities());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        } catch (IllegalStateException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
+        }
     }
 
     @PostMapping("/{orderId}/cancel")
     public Order cancel(@PathVariable Long orderId, @RequestBody CancelOrderRequest request) {
-        orderService.cancelOrder(request.userId(), orderId);
-        return orderDao.findById(orderId);
-    }
-
-
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Order create(@RequestBody Order order) {
         try {
-            return orderDao.create(order);
+            return orderService.cancelOrder(request.userId(), orderId);
+        } catch (NoSuchElementException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        } catch (IllegalStateException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
         }
     }
 
@@ -65,34 +67,5 @@ public class OrderController {
     @GetMapping
     public List<Order> findAll() {
         return orderDao.findAll();
-    }
-
-    @PutMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void update(@PathVariable Long id, @RequestBody Order order) {
-        try {
-            orderDao.update(new Order(
-                    id,
-                    order.userId(),
-                    order.addressId(),
-                    order.status(),
-                    order.totalPrice(),
-                    order.createdAt()
-            ));
-        } catch (IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
-        } catch (NoSuchElementException e) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
-        }
-    }
-
-    @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
-        try {
-            orderDao.delete(id);
-        } catch (NoSuchElementException e) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
-        }
     }
 }

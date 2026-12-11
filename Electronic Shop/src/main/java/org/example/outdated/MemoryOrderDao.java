@@ -58,10 +58,4 @@ public class MemoryOrderDao implements OrderDao {
 
         orders.put(order.id(), order);
     }
-
-    @Override
-    public void delete(Long id) {
-        Order order = findById(id);
-        update(order.withStatus(Order.OrderStatus.CANCELLED));
-    }
 }

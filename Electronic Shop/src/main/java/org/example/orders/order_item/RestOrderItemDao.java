@@ -14,7 +14,7 @@ public class RestOrderItemDao implements OrderItemDao {
 
     @Override
     public OrderItem create(OrderItem item) {
-        return restClient.post("/orders/" + item.orderId() + "/items", item, OrderItem.class);
+        throw new UnsupportedOperationException("Order items are created during checkout");
     }
 
     @Override
@@ -29,21 +29,21 @@ public class RestOrderItemDao implements OrderItemDao {
 
     @Override
     public List<OrderItem> findByProductId(Long productId) {
-        return restClient.getList("/order-items/product/" + productId, OrderItem.class);
+        throw new UnsupportedOperationException("Finding order items by product is not supported by the REST API");
     }
 
     @Override
     public void update(OrderItem item) {
-        restClient.put("/orders/" + item.orderId() + "/items/" + item.productId(), item);
+        throw new UnsupportedOperationException("Order items cannot be updated directly");
     }
 
     @Override
     public void delete(Long orderId, Long productId) {
-        restClient.delete("/orders/" + orderId + "/items/" + productId);
+        throw new UnsupportedOperationException("Order items cannot be deleted directly");
     }
 
     @Override
     public void deleteByOrderId(Long orderId) {
-        restClient.delete("/orders/" + orderId + "/items");
+        throw new UnsupportedOperationException("Order items cannot be deleted directly");
     }
 }
