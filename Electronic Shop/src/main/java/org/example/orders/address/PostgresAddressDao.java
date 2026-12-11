@@ -31,6 +31,11 @@ public class PostgresAddressDao implements AddressDao {
 
     @Override
     public Address create(Address address) {
+        if (address == null)
+            throw new IllegalArgumentException("Address cannot be null");
+
+        validateUserId(address.userId());
+
         String sql = """
                 INSERT INTO address (
                     user_id, street, house_number, city,
@@ -52,11 +57,16 @@ public class PostgresAddressDao implements AddressDao {
                 address.active()
         );
 
+        if (id == null)
+            throw new IllegalStateException("Failed to create address");
+
         return findById(id);
     }
 
     @Override
     public Address findById(Long id) {
+        validateId(id);
+
         String sql = """
                 SELECT *
                 FROM address
@@ -72,6 +82,8 @@ public class PostgresAddressDao implements AddressDao {
 
     @Override
     public List<Address> findByUserId(Long userId) {
+        validateUserId(userId);
+
         String sql = """
                 SELECT *
                 FROM address
@@ -84,6 +96,8 @@ public class PostgresAddressDao implements AddressDao {
 
     @Override
     public List<Address> findActiveByUserId(Long userId) {
+        validateUserId(userId);
+
         String sql = """
                 SELECT *
                 FROM address
@@ -108,8 +122,11 @@ public class PostgresAddressDao implements AddressDao {
 
     @Override
     public void update(Address address) {
-        if (address.id() == null)
-            throw new IllegalArgumentException("Address id cannot be null");
+        if (address == null)
+            throw new IllegalArgumentException("Address cannot be null");
+
+        validateId(address.id());
+        validateUserId(address.userId());
 
         String sql = """
                 UPDATE address
@@ -150,6 +167,8 @@ public class PostgresAddressDao implements AddressDao {
     }
 
     private void updateActiveStatus(Long id, boolean active) {
+        validateId(id);
+
         String sql = """
                 UPDATE address
                 SET active = ?
@@ -160,5 +179,15 @@ public class PostgresAddressDao implements AddressDao {
 
         if (updated == 0)
             throw new NoSuchElementException("Address with id: " + id + " not found");
+    }
+
+    private void validateId(Long id) {
+        if (id == null || id <= 0)
+            throw new IllegalArgumentException("Address id must be positive");
+    }
+
+    private void validateUserId(Long userId) {
+        if (userId == null || userId <= 0)
+            throw new IllegalArgumentException("User id must be positive");
     }
 }

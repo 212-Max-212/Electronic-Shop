@@ -20,7 +20,11 @@ public class AddressController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Address create(@RequestBody Address address) {
-        return addressDao.create(address);
+        try {
+            return addressDao.create(address);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
     }
 
     @GetMapping("/{id}")
@@ -29,6 +33,8 @@ public class AddressController {
             return addressDao.findById(id);
         } catch (NoSuchElementException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         }
     }
 
@@ -39,17 +45,28 @@ public class AddressController {
 
     @GetMapping("/user/{userId}")
     public List<Address> findByUserId(@PathVariable Long userId) {
-        return addressDao.findByUserId(userId);
+        try {
+            return addressDao.findByUserId(userId);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
     }
 
     @GetMapping("/user/{userId}/active")
     public List<Address> findActiveByUserId(@PathVariable Long userId) {
-        return addressDao.findActiveByUserId(userId);
+        try {
+            return addressDao.findActiveByUserId(userId);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
     }
 
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void update(@PathVariable Long id, @RequestBody Address address) {
+        if (address == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Address cannot be null");
+
         try {
             addressDao.update(new Address(
                     id,
@@ -73,6 +90,8 @@ public class AddressController {
     public void deactivate(@PathVariable Long id) {
         try {
             addressDao.deactivate(id);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         } catch (NoSuchElementException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
@@ -83,6 +102,8 @@ public class AddressController {
     public void reactivate(@PathVariable Long id) {
         try {
             addressDao.reactivate(id);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         } catch (NoSuchElementException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
