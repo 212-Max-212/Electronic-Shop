@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/products/{productId}/images")
@@ -33,9 +34,11 @@ public class ImageController {
 
     @GetMapping("/main")
     public Image findMainByProductId(@PathVariable Long productId) {
-        return imageDao.findMainByProductId(productId).orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Main image not found for product: " + productId
-        ));
+        return imageDao
+                .findMainByProductId(productId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Main image not found for product: " + productId)
+                );
     }
 
     @PutMapping("/{sortOrder}")
@@ -44,31 +47,45 @@ public class ImageController {
         if (img == null || !productId.equals(img.productId()) || sortOrder != img.sortOrder())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Image data does not match the request path");
 
-        imageDao.save(img);
+        try {
+            imageDao.save(img);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
     }
 
     @DeleteMapping("/{sortOrder}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long productId, @PathVariable int sortOrder) {
-        imageDao.delete(productId, sortOrder);
+        try {
+            imageDao.delete(productId, sortOrder);
+        } catch (NoSuchElementException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        }
     }
 
     @GetMapping("/{sortOrder}/file")
     public ResponseEntity<byte[]> getImage(@PathVariable Long productId, @PathVariable int sortOrder) {
-        var image = imageDao.findByProductId(productId).stream()
+        Image image = imageDao
+                .findByProductId(productId)
+                .stream()
                 .filter(img -> img.sortOrder() == sortOrder)
                 .findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Image not found"));
 
+        if (image.path() == null || image.path().isBlank())
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Image file path is missing");
+
         try {
-            Path file = imageDirectory.resolve(image.path())
+            Path file = imageDirectory
+                    .resolve(image.path())
                     .toAbsolutePath()
                     .normalize();
 
             if (!file.startsWith(imageDirectory))
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN);
             if (!Files.isRegularFile(file))
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Image file not found");
 
             String contentType = Files.probeContentType(file);
 
@@ -78,7 +95,7 @@ public class ImageController {
                     .contentType(mediaType)
                     .body(Files.readAllBytes(file));
 
-        } catch (IOException exception) {
+        } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not read image");
         }
     }
