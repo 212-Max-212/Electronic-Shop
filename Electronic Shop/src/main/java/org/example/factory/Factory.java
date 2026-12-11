@@ -5,7 +5,7 @@ import javafx.scene.layout.VBox;
 
 import lombok.Getter;
 import lombok.Setter;
-import org.example.image.imageDao;
+import org.example.image.ImageDao;
 import org.example.brand.BrandDao;
 import org.example.orders.address.AddressDao;
 import org.example.orders.order.OrderDao;
@@ -55,7 +55,7 @@ public enum Factory {
     private OrderItemDao orderItemDao;
 
     @Setter
-    private imageDao imageDao;
+    private ImageDao imageDao;
 
     @Setter
     private RestClient restClient;
@@ -114,7 +114,7 @@ public enum Factory {
         return orderItemDao;
     }
 
-    public imageDao getImageDao() {
+    public ImageDao getImageDao() {
         if (imageDao == null)
             throw new IllegalStateException("ImageDao has not been initialized");
         return imageDao;

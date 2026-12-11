@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class PostgresImageDao implements imageDao {
+public class PostgresImageDao implements ImageDao {
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -16,26 +16,26 @@ public class PostgresImageDao implements imageDao {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    private final RowMapper<image> rowMapper = (rs, rowNum) -> new image(
+    private final RowMapper<Image> rowMapper = (rs, rowNum) -> new Image(
             rs.getLong("product_id"),
             rs.getString("path"),
             rs.getInt("sort_order")
     );
 
     @Override
-    public List<image> findByProductId(Long productId) {
+    public List<Image> findByProductId(Long productId) {
         String sql = "SELECT product_id, path, sort_order FROM product_image WHERE product_id = ? ORDER BY sort_order";
         return jdbcTemplate.query(sql, rowMapper, productId);
     }
 
     @Override
-    public Optional<image> findMainByProductId(Long productId) {
+    public Optional<Image> findMainByProductId(Long productId) {
         String sql = "SELECT product_id, path, sort_order FROM product_image WHERE product_id = ? AND sort_order = 0";
         return jdbcTemplate.query(sql, rowMapper, productId).stream().findFirst();
     }
 
     @Override
-    public void save(image img) {
+    public void save(Image img) {
         String sql = """
                 INSERT INTO product_image (product_id, path, sort_order)
                 VALUES (?, ?, ?)

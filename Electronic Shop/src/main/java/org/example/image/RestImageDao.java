@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.NoSuchElementException;
 
-public class RestImageDao implements imageDao {
+public class RestImageDao implements ImageDao {
 
     private final RestClient restClient;
 
@@ -15,14 +15,14 @@ public class RestImageDao implements imageDao {
     }
 
     @Override
-    public List<image> findByProductId(Long productId) {
-        return restClient.getList("/products/" + productId + "/images", image.class);
+    public List<Image> findByProductId(Long productId) {
+        return restClient.getList("/products/" + productId + "/images", Image.class);
     }
 
     @Override
-    public Optional<image> findMainByProductId(Long productId) {
+    public Optional<Image> findMainByProductId(Long productId) {
         try {
-            image result = restClient.get("/products/" + productId + "/images/main", image.class);
+            Image result = restClient.get("/products/" + productId + "/images/main", Image.class);
             return Optional.ofNullable(result);
         } catch (NoSuchElementException e) {
             return Optional.empty();
@@ -30,7 +30,7 @@ public class RestImageDao implements imageDao {
     }
 
     @Override
-    public void save(image img) {
+    public void save(Image img) {
         restClient.put("/products/" + img.productId() + "/images/" + img.sortOrder(), img);
     }
 

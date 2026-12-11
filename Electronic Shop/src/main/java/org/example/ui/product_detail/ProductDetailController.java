@@ -3,12 +3,11 @@ package org.example.ui.product_detail;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.*;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import org.example.factory.Factory;
-import org.example.image.image;
+import org.example.image.Image;
 import org.example.product.Product;
 import org.example.product.ProductDao;
 import org.example.review.Review;
@@ -86,7 +85,7 @@ public class ProductDetailController {
     @FXML
     private Button nextImageButton;
 
-    private final List<Image> productImages = new ArrayList<>();
+    private final List<javafx.scene.image.Image> productImages = new ArrayList<>();
     private int currentImageIndex = 0;
 
     private ProductDao productDao;
@@ -332,14 +331,14 @@ public class ProductDetailController {
         currentImageIndex = 0;
         productImage.setImage(null);
 
-        List<image> images = Factory.INSTANCE.getImageDao().findByProductId(product.id());
-        for (image img : images) {
+        List<Image> images = Factory.INSTANCE.getImageDao().findByProductId(product.id());
+        for (Image img : images) {
             File file = new File(img.path());
             if (!file.exists()) {
                 file = new File("..", img.path());
             }
             if (file.exists()) {
-                Image fxImage = new Image(file.toURI().toString());
+                javafx.scene.image.Image fxImage = new javafx.scene.image.Image(file.toURI().toString());
                 if (!fxImage.isError()) {
                     productImages.add(fxImage);
                 }

@@ -1,28 +1,38 @@
 package org.example.image;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 @RestController
 @RequestMapping("/products/{productId}/images")
 public class ImageController {
 
-    private final imageDao imageDao;
+    private final ImageDao imageDao;
+    private final Path imageDirectory;
 
-    public ImageController(imageDao imageDao) {
+    public ImageController(ImageDao imageDao, @Value("${app.images.directory}") String imageDirectory) {
         this.imageDao = imageDao;
+        this.imageDirectory = Path.of(imageDirectory)
+                .toAbsolutePath()
+                .normalize();
     }
 
     @GetMapping
-    public List<image> findByProductId(@PathVariable Long productId) {
+    public List<Image> findByProductId(@PathVariable Long productId) {
         return imageDao.findByProductId(productId);
     }
 
     @GetMapping("/main")
-    public image findMainByProductId(@PathVariable Long productId) {
+    public Image findMainByProductId(@PathVariable Long productId) {
         return imageDao.findMainByProductId(productId).orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Main image not found for product: " + productId
         ));
@@ -30,7 +40,7 @@ public class ImageController {
 
     @PutMapping("/{sortOrder}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void save(@PathVariable Long productId, @PathVariable int sortOrder, @RequestBody image img) {
+    public void save(@PathVariable Long productId, @PathVariable int sortOrder, @RequestBody Image img) {
         if (img == null || !productId.equals(img.productId()) || sortOrder != img.sortOrder())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Image data does not match the request path");
 
@@ -41,5 +51,35 @@ public class ImageController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long productId, @PathVariable int sortOrder) {
         imageDao.delete(productId, sortOrder);
+    }
+
+    @GetMapping("/{sortOrder}/file")
+    public ResponseEntity<byte[]> getImage(@PathVariable Long productId, @PathVariable int sortOrder) {
+        var image = imageDao.findByProductId(productId).stream()
+                .filter(img -> img.sortOrder() == sortOrder)
+                .findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Image not found"));
+
+        try {
+            Path file = imageDirectory.resolve(image.path())
+                    .toAbsolutePath()
+                    .normalize();
+
+            if (!file.startsWith(imageDirectory))
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            if (!Files.isRegularFile(file))
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+
+            String contentType = Files.probeContentType(file);
+
+            MediaType mediaType = contentType == null ? MediaType.APPLICATION_OCTET_STREAM : MediaType.parseMediaType(contentType);
+
+            return ResponseEntity.ok()
+                    .contentType(mediaType)
+                    .body(Files.readAllBytes(file));
+
+        } catch (IOException exception) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not read image");
+        }
     }
 }

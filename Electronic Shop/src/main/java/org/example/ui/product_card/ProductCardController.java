@@ -9,10 +9,10 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import lombok.Setter;
-import org.example.image.imageDao;
+import org.example.MainApplicationClass;
+import org.example.image.ImageDao;
 import org.example.product.Product;
 
-import java.io.File;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -34,7 +34,7 @@ public class ProductCardController {
     private Label placeholderLabel;
 
     @Setter
-    private imageDao imageDao;
+    private ImageDao imageDao;
 
     @FXML
     private Label productDescription;
@@ -95,16 +95,10 @@ public class ProductCardController {
 
         if (imageDao != null && product.id() != null) {
             imageDao.findMainByProductId(product.id()).ifPresent(img -> {
-                File file = new File(img.path());
-                if (!file.exists()) {
-                    file = new File("..", img.path());
-                }
-                System.out.println("Product " + product.id() + " -> " + file.getAbsolutePath() + " | exists: " + file.exists());
+                String imageUrl = MainApplicationClass.serverAddress
+                        + "/products/" + product.id() + "/images/" + img.sortOrder() + "/file";
 
-                if (file.exists()) {
-                    productImage.setImage(new Image(file.toURI().toString()));
-                    placeholderLabel.setVisible(false);
-                }
+                productImage.setImage(new Image(imageUrl, true));
             });
         }
     }
