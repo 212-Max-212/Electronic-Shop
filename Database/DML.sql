@@ -14,9 +14,12 @@ ON CONFLICT (status) DO NOTHING;
 INSERT INTO category(name, parent_id) VALUES
     ('Phone', NULL),
     ('Laptop', NULL),
-    ('Smartphone', (SELECT id FROM category WHERE name = 'Phone')),
     ('Monitor', NULL),
     ('Accessories', NULL),
+ON CONFLICT DO NOTHING;
+
+INSERT INTO category(name, parent_id) VALUES
+    ('Smartphone', (SELECT id FROM category WHERE name = 'Phone')),
     ('Tablet', (SELECT id FROM category WHERE name = 'Phone')),
     ('Mouse', (SELECT id FROM category WHERE name = 'Accessories')),
     ('Keyboard', (SELECT id FROM category WHERE name = 'Accessories')),
