@@ -20,12 +20,18 @@ public class PostgresBrandDao implements BrandDao {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    private void requireName(Brand brand) {
+        if (brand.name() == null || brand.name().isBlank())
+            throw new IllegalArgumentException("Brand name cannot be blank");
+    }
+
     @Override
     public Brand create(Brand brand) {
         if (brand == null)
             throw new IllegalArgumentException("Brand cannot be null");
         if (brand.id() != null && brand.id() != 0L)
             throw new IllegalArgumentException("New brand cannot already have an id");
+        requireName(brand);
 
         // RETURNING gives us the database-generated id without a second query.
         String sql = """
@@ -49,7 +55,7 @@ public class PostgresBrandDao implements BrandDao {
 
     @Override
     public Brand findByName(String name) {
-        String sql = "SELECT id, name FROM brand WHERE name = ?";
+        String sql = "SELECT id, name FROM brand WHERE LOWER(name) = LOWER(?)";
         List<Brand> result = jdbcTemplate.query(sql, brandRowMapper, name);
 
         if (result.isEmpty())
@@ -69,6 +75,7 @@ public class PostgresBrandDao implements BrandDao {
     public void update(Brand brand) {
         if (brand == null || brand.id() == null || brand.id() == 0L)
             throw new IllegalArgumentException("Updated brand must have an id");
+        requireName(brand);
 
         String sql = "UPDATE brand SET name = ? WHERE id = ?";
         int updated = jdbcTemplate.update(sql, brand.name(), brand.id());

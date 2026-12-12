@@ -12,7 +12,7 @@ public interface BrandDao {
 
     List<Brand> findAll();
 
-    void update(Brand Brand);
+    void update(Brand brand);
 
     void delete(Long id);
 }
