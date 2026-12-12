@@ -4,8 +4,10 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-
+import org.example.factory.Factory;
 import org.example.product.Product;
+
+import java.io.File;
 
 public class CartItemController {
 
@@ -30,11 +32,33 @@ public class CartItemController {
         priceLabel.setText(product.price() + " €");
         quantityLabel.setText(String.valueOf(quantity));
 
-        productImage.setImage(image);
+        if (image != null) {
+            productImage.setImage(image);
+        } else {
+            loadMainImage(product.id());
+        }
 
         this.onDecrease = onDecrease;
         this.onIncrease = onIncrease;
         this.onRemove = onRemove;
+    }
+
+    private void loadMainImage(Long productId) {
+        productImage.setImage(null);
+        if (productId == null) return;
+
+        Factory.INSTANCE.getImageDao().findMainByProductId(productId).ifPresent(img -> {
+            File file = new File(img.path());
+            if (!file.exists()) {
+                file = new File("..", img.path());
+            }
+            if (file.exists()) {
+                Image fxImage = new Image(file.toURI().toString());
+                if (!fxImage.isError()) {
+                    productImage.setImage(fxImage);
+                }
+            }
+        });
     }
 
     @FXML

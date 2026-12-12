@@ -23,7 +23,7 @@
         <Insets top="12" right="15" bottom="12" left="15"/>
     </padding>
 
-    <ImageView fx:id="productImage" fitWidth="95" fitHeight="95" preserveRatio="true"/>
+    <ImageView fx:id="productImage" fitWidth="65" fitHeight="65" preserveRatio="true"/>
 
     <VBox alignment="CENTER_LEFT" spacing="8" HBox.hgrow="ALWAYS">
         <Label fx:id="nameLabel" style="-fx-font-size: 17px; -fx-font-weight: bold;" wrapText="true"/>

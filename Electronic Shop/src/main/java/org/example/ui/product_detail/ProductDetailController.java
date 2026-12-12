@@ -6,6 +6,7 @@ import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.example.factory.Factory;
 import org.example.image.image;
@@ -85,6 +86,17 @@ public class ProductDetailController {
 
     @FXML
     private Button nextImageButton;
+
+    @FXML
+    private StackPane imageContainer;
+
+    @FXML
+    private void initialize() {
+        productImage.fitWidthProperty().bind(imageContainer.widthProperty().subtract(40));
+        productImage.fitHeightProperty().bind(imageContainer.heightProperty().subtract(40));
+
+        imageContainer.prefHeightProperty().bind(imageContainer.widthProperty().multiply(0.9));
+    }
 
     private final List<Image> productImages = new ArrayList<>();
     private int currentImageIndex = 0;
