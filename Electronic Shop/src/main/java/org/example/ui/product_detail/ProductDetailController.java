@@ -157,12 +157,26 @@ public class ProductDetailController {
             productSpecs.setText("No specifications available");
             return;
         }
+        String cleanedSpecs = specs.trim();
+        if (cleanedSpecs.startsWith("{")) {
+            cleanedSpecs = cleanedSpecs.substring(1);
+        }
+        if (cleanedSpecs.endsWith("}")) {
+            cleanedSpecs = cleanedSpecs.substring(0, cleanedSpecs.length() - 1);
+        }
+        cleanedSpecs = cleanedSpecs.trim();
+
+        if (cleanedSpecs.isEmpty()) {
+            productSpecs.setGraphic(null);
+            productSpecs.setText("No specifications available");
+            return;
+        }
 
         TextFlow textFlow = new TextFlow();
         textFlow.prefWidthProperty().bind(productSpecs.widthProperty());
 
         Pattern pattern = Pattern.compile("\"([^\"]+)\"\\s*:");
-        String[] lines = specs.split(";");
+        String[] lines = cleanedSpecs.split("[,;](?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
 
         for (int i = 0; i < lines.length; i++) {
             String line = lines[i].trim();
@@ -173,20 +187,27 @@ public class ProductDetailController {
 
             while (matcher.find()) {
                 if (matcher.start() > lastEnd) {
-                    textFlow.getChildren().add(new Text(line.substring(lastEnd, matcher.start())));
+                    String prefix = line.substring(lastEnd, matcher.start()).replace("\"", "");
+                    textFlow.getChildren().add(new Text(prefix));
                 }
 
                 String key = matcher.group(1).toUpperCase();
-                Text boldText = new Text("\"" + key + "\"");
+                Text boldText = new Text(key);
                 boldText.setStyle("-fx-font-weight: bold;");
 
-                textFlow.getChildren().addAll(boldText, new Text(":"));
+                textFlow.getChildren().addAll(boldText, new Text(": "));
 
                 lastEnd = matcher.end();
             }
 
             if (lastEnd < line.length()) {
-                textFlow.getChildren().add(new Text(line.substring(lastEnd)));
+                String value = line.substring(lastEnd).trim();
+                if (value.startsWith("\"") && value.endsWith("\"") && value.length() >= 2) {
+                    value = value.substring(1, value.length() - 1);
+                } else {
+                    value = value.replace("\"", "");
+                }
+                textFlow.getChildren().add(new Text(value));
             }
 
             if (i < lines.length - 1) {
