@@ -15,7 +15,7 @@ INSERT INTO category(name, parent_id) VALUES
     ('Phone', NULL),
     ('Laptop', NULL),
     ('Monitor', NULL),
-    ('Accessories', NULL),
+    ('Accessories', NULL)
 ON CONFLICT DO NOTHING;
 
 INSERT INTO category(name, parent_id) VALUES
@@ -447,20 +447,63 @@ VALUES
 
 
 -- IMAGES
+-- IMAGES
 INSERT INTO "product_image" ("product_id", "path", "sort_order")
 SELECT p.id, img.path, img.sort_order
 FROM product p
-JOIN (VALUES
-    ('Galaxy S24', 'foto_paz1c/galaxy-24-1.jpg', 0),
-    ('Galaxy S24', 'foto_paz1c/galaxy-24-2.jpg', 1),
-    ('Galaxy S24', 'foto_paz1c/galaxy-24-3.jpg', 2),
+         JOIN (VALUES
+                   ('Galaxy S24', 'foto_paz1c/galaxy-24-1.jpg', 0),
+                   ('Galaxy S24', 'foto_paz1c/galaxy-24-2.jpg', 1),
+                   ('Galaxy S24', 'foto_paz1c/galaxy-24-3.jpg', 2),
 
-    ('iPhone 15', 'foto_paz1c/iphone-15-pro-1.jpg', 0),
-    ('iPhone 15', 'foto_paz1c/iphone-15-pro-2.jpg', 1),
-    ('iPhone 15', 'foto_paz1c/iphone-15-pro-3.jpg', 2),
+                   ('iPhone 15', 'foto_paz1c/iphone-15-pro-1.jpg', 0),
+                   ('iPhone 15', 'foto_paz1c/iphone-15-pro-2.jpg', 1),
+                   ('iPhone 15', 'foto_paz1c/iphone-15-pro-3.jpg', 2),
 
-    ('ThinkPad E14', 'foto_paz1c/ThinkPad E14-1.jpeg', 0),
-    ('ThinkPad E14', 'foto_paz1c/ThinkPad E14-2.jpg', 1),
-    ('ThinkPad E14', 'foto_paz1c/ThinkPad E14-3.jpg', 2)
+                   ('ThinkPad E14', 'foto_paz1c/ThinkPad E14-1.jpeg', 0),
+                   ('ThinkPad E14', 'foto_paz1c/ThinkPad E14-2.jpg', 1),
+                   ('ThinkPad E14', 'foto_paz1c/ThinkPad E14-3.jpg', 2),
+
+                   ('Acer Aspire 5', 'foto_paz1c/Acer Aspire 5.jpg', 0),
+                   ('Acer Nitro V 15', 'foto_paz1c/Acer Nitro v 15.jpg', 0),
+                   ('Anker PowerConf C200', 'foto_paz1c/Anker PowerConf C200.jpg', 0),
+                   ('AOC Gaming 24G2SP', 'foto_paz1c/AOC Gaming 24G2SP.jpg', 0),
+                   ('Apple iPad Air M3', 'foto_paz1c/Apple iPad Air M3.jpg', 0),
+                   ('Apple iPhone 16', 'foto_paz1c/Apple iPhone 16.jpg', 0),
+                   ('Apple MacBook Air M4', 'foto_paz1c/Apple MacBook Air M4.jpg', 0),
+                   ('Apple Magic Mouse', 'foto_paz1c/Apple Magic Mouse.jpg', 0),
+                   ('ASUS ROG Strix G16', 'foto_paz1c/ASUS ROG Strix G16.jpg', 0),
+                   ('ASUS TUF Gaming A15', 'foto_paz1c/ASUS TUF Gaming A15.png', 0),
+                   ('BenQ GW2480', 'foto_paz1c/BenQ GW2480.jpg', 0),
+                   ('BenQ MOBIUZ EX2710Q', 'foto_paz1c/BenQ MOBIUZ EX2710Q.jpg', 0),
+                   ('Blue Yeti', 'foto_paz1c/Blue Yeti.jpg', 0),
+                   ('Corsair K70 RGB Pro', 'foto_paz1c/Corsair K70 RGB Pro.jpg', 0),
+                   ('Dell Inspiron 16', 'foto_paz1c/Dell Inspiron 16.jpg', 0),
+                   ('Dell UltraSharp U2723QE', 'foto_paz1c/Dell UltraSharp U2723QE.jpg', 0),
+                   ('Elgato Stream Deck MK.2', 'foto_paz1c/Elgato Stream Deck MK.2.jpg', 0),
+                   ('Google Pixel 9', 'foto_paz1c/Google Pixel 9.jpg', 0),
+                   ('Google Pixel Buds Pro 2', 'foto_paz1c/Google Pixel Buds Pro 2.jpg', 0),
+                   ('HP Pavilion 15', 'foto_paz1c/Hp Pavilion 15.jpg', 0),
+                   ('HyperX Alloy Origins', 'foto_paz1c/HyperX Alloy Origins.jpg', 0),
+                   ('HyperX Cloud III', 'foto_paz1c/HyperX Cloud III.jpg', 0),
+                   ('Keychron K2 Pro', 'foto_paz1c/Keychron K2 Pro.jpg', 0),
+                   ('Keychron K8 Pro', 'foto_paz1c/Keychron K8 Pro.jpg', 0),
+                   ('Lenovo ThinkPad E14', 'foto_paz1c/Lenovo Thinkpad E14.jpg', 0),
+                   ('LG 27UP850', 'foto_paz1c/LG 27UP850.jpg', 0),
+                   ('LG UltraGear 27GP850', 'foto_paz1c/LG UltraGear 27GP850.jpg', 0),
+                   ('Logitech C920 HD Pro', 'foto_paz1c/Logitech C920 HD Pro.jpg', 0),
+                   ('Logitech G Pro X', 'foto_paz1c/Logitech G Pro X.jpg', 0),
+                   ('Logitech MX Master 3S', 'foto_paz1c/Logitech MX Master 3S.jpg', 0),
+                   ('Motorola Edge 50 Neo', 'foto_paz1c/Motorola Edge 50 Neo.jpg', 0),
+                   ('OnePlus 13', 'foto_paz1c/OnePlus 13.jpg', 0),
+                   ('Razer BlackWidow V4', 'foto_paz1c/Razer BlackWindow V4.jpg', 0),
+                   ('Razer DeathAdder V3', 'foto_paz1c/Razer DeathAdder V3.jpg', 0),
+                   ('Samsung Galaxy S25', 'foto_paz1c/Samsung Galaxy S25.jpg', 0),
+                   ('Samsung Galaxy Tab S9', 'foto_paz1c/Samsung Galaxy Tab S9.jpg', 0),
+                   ('Samsung Odyssey G5', 'foto_paz1c/Samsung Odyssey G5.jpg', 0),
+                   ('SteelSeries Rival 5', 'foto_paz1c/SteelSeries Rival 5.jpg', 0),
+                   ('Xiaomi Redmi Note 14 Pro', 'foto_paz1c/Xiaomi Redmi Note 14 Pro.jpg', 0)
 ) AS img(product_name, path, sort_order)
-ON p.name = img.product_name;
+              ON p.name = img.product_name;
+
+TRUNCATE TABLE product_image RESTART IDENTITY CASCADE;
