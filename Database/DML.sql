@@ -447,7 +447,6 @@ VALUES
 
 
 -- IMAGES
--- IMAGES
 INSERT INTO "product_image" ("product_id", "path", "sort_order")
 SELECT p.id, img.path, img.sort_order
 FROM product p
