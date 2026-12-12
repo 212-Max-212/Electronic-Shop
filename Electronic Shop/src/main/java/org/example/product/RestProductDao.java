@@ -82,6 +82,16 @@ public class RestProductDao implements ProductDao {
     }
 
     @Override
+    public void decreaseStock(Long productId, int quantity) {
+        throw new UnsupportedOperationException("Cannot decrease stock");
+    }
+
+    @Override
+    public void increaseStock(Long productId, int quantity) {
+        throw new UnsupportedOperationException("Cannot increase stock");
+    }
+
+    @Override
     public long countAll() {
         return restClient.get("/products/count", Long.class);
     }

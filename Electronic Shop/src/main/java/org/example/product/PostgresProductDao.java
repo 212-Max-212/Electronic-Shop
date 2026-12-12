@@ -38,6 +38,8 @@ public class PostgresProductDao implements ProductDao {
         if (product == null)
             throw new IllegalArgumentException("Product cannot be null");
 
+        validate(product);
+
         // PostgreSQL casts the supplied JSON text to JSONB and generates id/created_at.
         String sql = """
                 INSERT INTO product
@@ -62,6 +64,39 @@ public class PostgresProductDao implements ProductDao {
         );
     }
 
+    private void validate(Product p) {
+        if (p.name() == null || p.name().isBlank())
+            throw new IllegalArgumentException("Product name cannot be blank");
+        if (p.price() == null || p.price().signum() < 0)
+            throw new IllegalArgumentException("Price must be non-negative");
+        if (p.stock() < 0)
+            throw new IllegalArgumentException("Stock cannot be negative");
+    }
+
+    private void changeActiveStatus(Long id, boolean active) {
+        if (id == null)
+            throw new IllegalArgumentException("Product ID cannot be null");
+
+        String sql = """
+                UPDATE product
+                SET active = ?
+                WHERE id = ?
+                """;
+
+        int updated = jdbcTemplate.update(sql, active, id);
+
+        if (updated == 0)
+            throw new NoSuchElementException("Product not found: " + id);
+    }
+
+    private Product findOne(String sql, Object parameter) {
+        List<Product> result = jdbcTemplate.query(sql, productRowMapper, parameter);
+        if (result.isEmpty())
+            throw new NoSuchElementException("Product not found: " + parameter);
+
+        return result.getFirst();
+    }
+
     @Override
     public Product findById(Long id) {
         String sql = "SELECT * FROM product WHERE id = ?";
@@ -72,14 +107,6 @@ public class PostgresProductDao implements ProductDao {
     public Product findByName(String name) {
         String sql = "SELECT * FROM product WHERE name = ?";
         return findOne(sql, name);
-    }
-
-    private Product findOne(String sql, Object parameter) {
-        List<Product> result = jdbcTemplate.query(sql, productRowMapper, parameter);
-        if (result.isEmpty())
-            throw new NoSuchElementException("Product not found: " + parameter);
-
-        return result.getFirst();
     }
 
     @Override
@@ -129,19 +156,33 @@ public class PostgresProductDao implements ProductDao {
 
     @Override
     public List<Product> findAll(int limit, int offset) {
-        if (limit < 1)
-            throw new IllegalArgumentException("Limit must be greater than 0");
+        if (limit < 1 || limit > 100)
+            throw new IllegalArgumentException("Limit must be between 1 and 100");
         if (offset < 0)
             throw new IllegalArgumentException("Offset cannot be negative");
 
         String sql = """
-            SELECT *
-            FROM product
-            ORDER BY id
-            LIMIT ? OFFSET ?
-            """;
+                SELECT *
+                FROM product
+                ORDER BY id
+                LIMIT ? OFFSET ?
+                """;
 
         return jdbcTemplate.query(sql, productRowMapper, limit, offset);
+    }
+
+    @Override
+    public void decreaseStock(Long productId, int quantity) {
+        String sql = "UPDATE product SET stock = stock - ? WHERE id = ? AND active AND stock >= ?";
+        int updated = jdbcTemplate.update(sql, quantity, productId, quantity);
+
+        if (updated == 0)
+            throw new IllegalStateException("Not enough stock for product: " + productId);
+    }
+
+    @Override
+    public void increaseStock(Long productId, int quantity) {
+        jdbcTemplate.update("UPDATE product SET stock = stock + ? WHERE id = ?", quantity, productId);
     }
 
     @Override
@@ -157,6 +198,8 @@ public class PostgresProductDao implements ProductDao {
     public void update(Product product) {
         if (product == null || product.id() == null)
             throw new IllegalArgumentException("Updated product must have an id");
+
+        validate(product);
 
         String sql = """
                 UPDATE product
@@ -197,21 +240,5 @@ public class PostgresProductDao implements ProductDao {
     @Override
     public void reactivate(Long id) {
         changeActiveStatus(id, true);
-    }
-
-    private void changeActiveStatus(Long id, boolean active) {
-        if (id == null)
-            throw new IllegalArgumentException("Product ID cannot be null");
-
-        String sql = """
-                UPDATE product
-                SET active = ?
-                WHERE id = ?
-                """;
-
-        int updated = jdbcTemplate.update(sql, active, id);
-
-        if (updated == 0)
-            throw new NoSuchElementException("Product not found: " + id);
     }
 }

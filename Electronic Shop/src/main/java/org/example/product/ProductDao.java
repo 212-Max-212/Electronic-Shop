@@ -21,6 +21,10 @@ public interface ProductDao {
 
     List<Product> findAll(int limit, int offset);
 
+    void decreaseStock(Long productId, int quantity);
+
+    void increaseStock(Long productId, int quantity);
+
     long countAll();
 
     void update(Product product);
