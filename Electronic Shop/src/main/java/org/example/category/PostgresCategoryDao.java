@@ -35,10 +35,9 @@ public class PostgresCategoryDao implements CategoryDao {
         String sql = """
                 INSERT INTO category (name, parent_id)
                 VALUES (?, ?)
-                RETURNING id
+                RETURNING id, name, parent_id
                 """;
-        Long newId = jdbcTemplate.queryForObject(sql, Long.class, category.name(), category.parentId());
-        return findById(newId);
+        return jdbcTemplate.queryForObject(sql, categoryMapper, category.name(), category.parentId());
     }
 
     @Override
