@@ -12,6 +12,11 @@ public class RestAddressDao implements AddressDao {
         this.restClient = restClient;
     }
 
+    private void validateId(Long id) {
+        if (id == null || id <= 0)
+            throw new IllegalArgumentException("Id must be positive");
+    }
+
     @Override
     public Address create(Address address) {
         if (address == null)
@@ -68,10 +73,5 @@ public class RestAddressDao implements AddressDao {
         validateId(id);
 
         restClient.patch("/addresses/" + id + "/reactivate", null);
-    }
-
-    private void validateId(Long id) {
-        if (id == null || id <= 0)
-            throw new IllegalArgumentException("Id must be positive");
     }
 }

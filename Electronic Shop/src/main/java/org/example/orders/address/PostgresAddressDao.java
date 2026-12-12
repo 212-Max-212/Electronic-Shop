@@ -29,11 +29,54 @@ public class PostgresAddressDao implements AddressDao {
                     rs.getBoolean("active")
             );
 
+    private void validateFields(Address a) {
+        requireText(a.street(), "Street");
+        requireText(a.houseNumber(), "House number");
+        requireText(a.city(), "City");
+        requireText(a.postalCode(), "Postal code");
+
+        if (a.countryCode() == null || !a.countryCode().matches("[A-Z]{2}"))
+            throw new IllegalArgumentException("Country code must be 2 uppercase letters");
+    }
+
+    private void requireText(String value, String field) {
+        if (value == null || value.isBlank())
+            throw new IllegalArgumentException(field + " cannot be blank");
+    }
+
+    private void updateActiveStatus(Long id, boolean active) {
+        validateId(id);
+
+        String sql = """
+                UPDATE address
+                SET active = ?
+                WHERE id = ?
+                """;
+
+        int updated = jdbcTemplate.update(sql, active, id);
+
+        if (updated == 0)
+            throw new NoSuchElementException("Address with id: " + id + " not found");
+    }
+
+    private void validateId(Long id) {
+        if (id == null || id <= 0)
+            throw new IllegalArgumentException("Address id must be positive");
+    }
+
+    private void validateUserId(Long userId) {
+        if (userId == null || userId <= 0)
+            throw new IllegalArgumentException("User id must be positive");
+    }
+
     @Override
     public Address create(Address address) {
         if (address == null)
             throw new IllegalArgumentException("Address cannot be null");
+        if (address.id() != null)
+            throw new IllegalArgumentException("New address cannot already have an id");
 
+        validateFields(address);
         validateUserId(address.userId());
 
         String sql = """
@@ -54,7 +97,7 @@ public class PostgresAddressDao implements AddressDao {
                 address.city(),
                 address.postalCode(),
                 address.countryCode(),
-                address.active()
+                true
         );
 
         if (id == null)
@@ -125,13 +168,13 @@ public class PostgresAddressDao implements AddressDao {
         if (address == null)
             throw new IllegalArgumentException("Address cannot be null");
 
+        validateFields(address);
         validateId(address.id());
         validateUserId(address.userId());
 
         String sql = """
                 UPDATE address
-                SET user_id = ?,
-                    street = ?,
+                SET street = ?,
                     house_number = ?,
                     city = ?,
                     postal_code = ?,
@@ -142,7 +185,6 @@ public class PostgresAddressDao implements AddressDao {
 
         int updated = jdbcTemplate.update(
                 sql,
-                address.userId(),
                 address.street(),
                 address.houseNumber(),
                 address.city(),
@@ -164,30 +206,5 @@ public class PostgresAddressDao implements AddressDao {
     @Override
     public void reactivate(Long id) {
         updateActiveStatus(id, true);
-    }
-
-    private void updateActiveStatus(Long id, boolean active) {
-        validateId(id);
-
-        String sql = """
-                UPDATE address
-                SET active = ?
-                WHERE id = ?
-                """;
-
-        int updated = jdbcTemplate.update(sql, active, id);
-
-        if (updated == 0)
-            throw new NoSuchElementException("Address with id: " + id + " not found");
-    }
-
-    private void validateId(Long id) {
-        if (id == null || id <= 0)
-            throw new IllegalArgumentException("Address id must be positive");
-    }
-
-    private void validateUserId(Long userId) {
-        if (userId == null || userId <= 0)
-            throw new IllegalArgumentException("User id must be positive");
     }
 }
