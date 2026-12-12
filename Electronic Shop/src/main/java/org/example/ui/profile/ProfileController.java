@@ -31,6 +31,7 @@ import org.example.orders.order_item.OrderItemDao;
 import java.io.IOException;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 public class ProfileController {
 
@@ -69,10 +70,6 @@ public class ProfileController {
 
     @FXML
     private VBox addressesContainer;
-
-    public Button profileTabButton;
-
-    public Button ordersTabButton;
 
     @FXML
     private VBox ordersContainer;
@@ -124,6 +121,9 @@ public class ProfileController {
             return;
         }
 
+        loadAddresses();
+        loadOrders();
+
         nameLabel.setText((user.firstName() + " " + (user.lastName() == null ? "" : user.lastName())).trim());
         emailLabel.setText("Email: " + user.email());
         phoneLabel.setText("Phone: " + (user.phoneNumber() == null ? "Not provided" : user.phoneNumber()));
@@ -144,19 +144,39 @@ public class ProfileController {
         profileTab.setVisible(true);
         profileTab.setManaged(true);
 
-        ordersTab.setVisible(false);
-        ordersTab.setManaged(false);
+        ordersTab.setVisible(true);
+        ordersTab.setManaged(true);
     }
 
     @FXML
-    private void showOrdersTab() {
-        profileTab.setVisible(false);
-        profileTab.setManaged(false);
+    private void deleteAccount() {
+        User user = userSession.getCurrentUser();
 
-        ordersTab.setVisible(true);
-        ordersTab.setManaged(true);
+        if (user == null) return;
 
-        loadOrders();
+        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmation.setTitle("Delete account");
+        confirmation.setHeaderText("Are you sure you want to delete your account?");
+        confirmation.setContentText("Your account will be deleted. You will no longer be able to log in.");
+
+        Optional<ButtonType> result = confirmation.showAndWait();
+
+        if (result.isEmpty() || result.get() != ButtonType.OK) return;
+
+        try {
+            userDao.deactivate(user.id());
+
+            userSession.logout();
+            refresh();
+
+            Alert success = new Alert(Alert.AlertType.INFORMATION);
+            success.setTitle("Account deleted");
+            success.setHeaderText(null);
+            success.setContentText("Your account has been successfully deleted.");
+            success.showAndWait();
+        } catch (Exception e) {
+            showError("Could not delete account: " + e.getMessage());
+        }
     }
 
     // Addresses
