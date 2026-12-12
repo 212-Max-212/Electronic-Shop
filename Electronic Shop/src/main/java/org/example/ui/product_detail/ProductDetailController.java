@@ -2,6 +2,9 @@ package org.example.ui.product_detail;
 
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.control.ContentDisplay;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
@@ -26,6 +29,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class ProductDetailController {
 
@@ -136,14 +141,61 @@ public class ProductDetailController {
 
         productDescription.setText(product.description());
 
-        productSpecs.setText(product.specs() == null || product.specs().isBlank()
-                ? "No specifications available" : product.specs().replace(";", "\n")
-        );
+        renderSpecs(product.specs());
 
         addToCartButton.setDisable(!product.active() || product.stock() <= 0);
         loadReviews(product);
         loadImages(product);
         loadRelatedProducts(product);
+    }
+
+    private void renderSpecs(String specs) {
+        productSpecs.setText(null);
+
+        if (specs == null || specs.isBlank()) {
+            productSpecs.setGraphic(null);
+            productSpecs.setText("No specifications available");
+            return;
+        }
+
+        TextFlow textFlow = new TextFlow();
+        textFlow.prefWidthProperty().bind(productSpecs.widthProperty());
+
+        Pattern pattern = Pattern.compile("\"([^\"]+)\"\\s*:");
+        String[] lines = specs.split(";");
+
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i].trim();
+            if (line.isEmpty()) continue;
+
+            Matcher matcher = pattern.matcher(line);
+            int lastEnd = 0;
+
+            while (matcher.find()) {
+                if (matcher.start() > lastEnd) {
+                    textFlow.getChildren().add(new Text(line.substring(lastEnd, matcher.start())));
+                }
+
+                String key = matcher.group(1).toUpperCase();
+                Text boldText = new Text("\"" + key + "\"");
+                boldText.setStyle("-fx-font-weight: bold;");
+
+                textFlow.getChildren().addAll(boldText, new Text(":"));
+
+                lastEnd = matcher.end();
+            }
+
+            if (lastEnd < line.length()) {
+                textFlow.getChildren().add(new Text(line.substring(lastEnd)));
+            }
+
+            if (i < lines.length - 1) {
+                textFlow.getChildren().add(new Text("\n"));
+            }
+        }
+
+        productSpecs.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        productSpecs.setGraphic(textFlow);
     }
 
     // Display other available products from the same category.
