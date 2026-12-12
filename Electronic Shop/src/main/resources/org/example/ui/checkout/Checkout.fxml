@@ -23,14 +23,14 @@
                 <Insets top="30" right="40" bottom="30" left="40"/>
             </padding>
 
-            <Label text="Checkout" styleClass="page-title"/>
+            <Label text="Checkout"/>
 
             <VBox spacing="10" maxWidth="600">
-                <Label text="Delivery address" styleClass="section-title"/>
+                <Label text="Delivery address"/>
 
                 <ComboBox fx:id="addressComboBox" promptText="Select delivery address" maxWidth="Infinity"/>
 
-                <Label text="Add a new address" styleClass="section-title"/>
+                <Label text="Add a new address"/>
 
                 <TextField fx:id="streetField" promptText="Street"/>
                 <TextField fx:id="houseNumberField" promptText="House number"/>
@@ -40,7 +40,7 @@
 
                 <Button text="Save address" onAction="#handleAddAddress" maxWidth="Infinity"/>
 
-                <Label fx:id="messageLabel" wrapText="true" styleClass="message-label"/>
+                <Label fx:id="messageLabel" wrapText="true"/>
                 <HBox spacing="12">
                     <Button text="Confirm order" onAction="#handleCheckout" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                 </HBox>

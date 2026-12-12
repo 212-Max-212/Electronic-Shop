@@ -1,7 +1,10 @@
 package org.example.ui.checkout;
 
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.util.StringConverter;
 import org.example.orders.address.Address;
 import org.example.orders.address.AddressDao;
@@ -43,6 +46,84 @@ public class CheckoutController {
     private AppLayoutController appLayoutController;
     private AddressDao addressDao;
     private UserSession userSession;
+
+
+    @FXML
+    private void handleAddAddress() {
+        messageLabel.setText("");
+        User user = userSession.getCurrentUser();
+
+        if (user == null) {
+            messageLabel.setText("Please log in first.");
+            return;
+        }
+
+        String street = streetField.getText().trim();
+        String houseNumber = houseNumberField.getText().trim();
+        String city = cityField.getText().trim();
+        String postalCode = postalCodeField.getText().trim();
+        String countryCode = countryCodeField.getText().trim().toUpperCase(Locale.ROOT);
+
+        if (street.isEmpty()
+                || houseNumber.isEmpty()
+                || city.isEmpty()
+                || postalCode.isEmpty()
+                || countryCode.isEmpty()) {
+            messageLabel.setText("Please fill in all address fields.");
+            return;
+        }
+
+        if (!countryCode.matches("[A-Z]{2}")) {
+            messageLabel.setText("Country code must contain two letters.");
+            return;
+        }
+
+        try {
+            Address address = addressDao.create(new Address(
+                    null,
+                    user.id(),
+                    street,
+                    houseNumber,
+                    city,
+                    postalCode,
+                    countryCode,
+                    true
+            ));
+
+            addressComboBox.getItems().add(address);
+            addressComboBox.getSelectionModel().select(address);
+
+            clearAddressFields();
+            messageLabel.setText("Address saved successfully.");
+        } catch (RuntimeException e) {
+            messageLabel.setText("Could not save address: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void handleCheckout() {
+        messageLabel.setText("");
+        Address selectedAddress = addressComboBox.getSelectionModel().getSelectedItem();
+
+        if (selectedAddress == null) {
+            messageLabel.setText("Please select a delivery address.");
+            return;
+        }
+
+        try {
+            Order order = appLayoutController.completeCheckout(selectedAddress.id());
+
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Order completed");
+            alert.setHeaderText("Your order has been placed!");
+            alert.setContentText("Order number: " + order.id() + "\nTotal: " + order.totalPrice() + " €");
+            alert.showAndWait();
+
+            appLayoutController.goBack();
+        } catch (RuntimeException e) {
+            messageLabel.setText("Could not place order: " + e.getMessage());
+        }
+    }
 
     public void setData(
             AppLayoutController appLayoutController,
@@ -103,91 +184,11 @@ public class CheckoutController {
         }
     }
 
-    @FXML
-    private void handleAddAddress() {
-        User user = userSession.getCurrentUser();
-
-        if (user == null) {
-            messageLabel.setText("Please log in first.");
-            return;
-        }
-
-        String street = streetField.getText().trim();
-        String houseNumber = houseNumberField.getText().trim();
-        String city = cityField.getText().trim();
-        String postalCode = postalCodeField.getText().trim();
-        String countryCode = countryCodeField.getText().trim().toUpperCase(Locale.ROOT);
-
-        if (street.isEmpty()
-                || houseNumber.isEmpty()
-                || city.isEmpty()
-                || postalCode.isEmpty()
-                || countryCode.isEmpty()) {
-            messageLabel.setText("Please fill in all address fields.");
-            return;
-        }
-
-        if (!countryCode.matches("[A-Z]{2}")) {
-            messageLabel.setText("Country code must contain two letters.");
-            return;
-        }
-
-        try {
-            Address address = addressDao.create(new Address(
-                    null,
-                    user.id(),
-                    street,
-                    houseNumber,
-                    city,
-                    postalCode,
-                    countryCode,
-                    true
-            ));
-
-            addressComboBox.getItems().add(address);
-            addressComboBox.getSelectionModel().select(address);
-
-            clearAddressFields();
-            messageLabel.setText("Address saved successfully.");
-        } catch (RuntimeException e) {
-            messageLabel.setText("Could not save address: " + e.getMessage());
-        }
-    }
-
     private void clearAddressFields() {
         streetField.clear();
         houseNumberField.clear();
         cityField.clear();
         postalCodeField.clear();
         countryCodeField.clear();
-    }
-
-    @FXML
-    private void handleCheckout() {
-        Address selectedAddress = addressComboBox.getSelectionModel().getSelectedItem();
-
-        if (selectedAddress == null) {
-            messageLabel.setText("Please select a delivery address.");
-            return;
-        }
-
-        try {
-            Order order = appLayoutController.completeCheckout(selectedAddress.id());
-
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("Order completed");
-            alert.setHeaderText("Your order has been placed!");
-            alert.setContentText("Order number: " + order.id() + "\nTotal: " + order.totalPrice() + " €");
-            alert.showAndWait();
-
-            appLayoutController.goBack();
-        } catch (RuntimeException e) {
-            messageLabel.setText("Could not place order: " + e.getMessage());
-        }
-    }
-
-    @FXML
-    private void handleBack() {
-        appLayoutController.goBack();
     }
 }
