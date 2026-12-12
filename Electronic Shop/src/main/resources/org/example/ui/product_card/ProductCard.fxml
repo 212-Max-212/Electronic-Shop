@@ -10,8 +10,7 @@
 <?import javafx.scene.text.Font?>
 
 <?import javafx.scene.layout.StackPane?>
-<VBox fx:id="productCard"
-      alignment="TOP_CENTER"
+<VBox alignment="TOP_CENTER"
       maxHeight="500.0"
       maxWidth="300.0"
       minWidth="200.0"

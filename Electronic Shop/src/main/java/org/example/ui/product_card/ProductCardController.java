@@ -85,7 +85,7 @@ public class ProductCardController {
 
         productPrice.setText(product.price() + " €");
         if (product.stock() > 0) {
-            productStock.setText("In stock");
+            productStock.setText("In stock: " + product.stock());
             productStock.setTextFill(Color.web("#27834a"));
         } else {
             productStock.setText("Out of stock");
