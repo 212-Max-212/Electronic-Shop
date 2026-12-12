@@ -19,7 +19,9 @@ public interface ProductDao {
 
     List<Product> findInPriceRange(BigDecimal lowerPrice, BigDecimal upperPrice);
 
-    List<Product> findAll();
+    List<Product> findAll(int limit, int offset);
+
+    long countAll();
 
     void update(Product product);
 

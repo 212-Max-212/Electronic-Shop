@@ -77,8 +77,13 @@ public class MemoryProductDao implements ProductDao {
     }
 
     @Override
-    public List<Product> findAll() {
-        return List.copyOf(products.values());
+    public List<Product> findAll(int limit, int offset) {
+        return List.of();
+    }
+
+    @Override
+    public long countAll() {
+        return 0;
     }
 
     @Override

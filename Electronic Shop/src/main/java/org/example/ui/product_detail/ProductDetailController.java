@@ -21,7 +21,6 @@ import org.example.user.User;
 import org.example.user.UserDao;
 import org.example.user.UserSession;
 
-import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -87,7 +86,6 @@ public class ProductDetailController {
     @FXML
     private Button nextImageButton;
 
-    private final List<javafx.scene.image.Image> productImages = new ArrayList<>();
     @FXML
     private StackPane imageContainer;
 
@@ -99,7 +97,7 @@ public class ProductDetailController {
         imageContainer.prefHeightProperty().bind(imageContainer.widthProperty().multiply(0.9));
     }
 
-    private final List<Image> productImages = new ArrayList<>();
+    private final List<javafx.scene.image.Image> productImages = new ArrayList<>();
     private int currentImageIndex = 0;
 
     private ProductDao productDao;

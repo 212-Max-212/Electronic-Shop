@@ -9,6 +9,7 @@ import javafx.scene.layout.*;
 import org.example.brand.Brand;
 import org.example.brand.BrandDao;
 import org.example.category.CategoryDao;
+import org.example.category.Category;
 import org.example.factory.Factory;
 import org.example.product.Product;
 import org.example.product.ProductDao;
@@ -17,15 +18,16 @@ import org.example.ui.app.AppLayoutController;
 import org.example.ui.header.HeaderController;
 import org.example.ui.product_detail.ProductDetailController;
 import org.example.user.UserDao;
-import org.example.category.Category;
 
 import java.util.Set;
 import java.util.HashSet;
+import java.util.Locale;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class MainPageController {
 
@@ -56,7 +58,6 @@ public class MainPageController {
     @FXML
     private VBox emptyProductsMessage;
 
-
     @FXML
     private HBox toolbar;
 
@@ -68,6 +69,15 @@ public class MainPageController {
 
     @FXML
     private ScrollPane productScroll;
+
+    @FXML
+    private Button previousPageButton;
+
+    @FXML
+    private Button nextPageButton;
+
+    @FXML
+    private Label pageInfoLabel;
 
     @FXML
     private TilePane productTiles;
@@ -91,9 +101,16 @@ public class MainPageController {
 
     private String searchQuery = "";
 
+    private static final int PAGE_SIZE = 24;
+
+    private int currentPage = 0;
+    private int totalPages = 0;
+
+    private List<Product> allProducts = new ArrayList<>();
+    private boolean productsLoaded = false;
+
     private AppLayoutController appLayoutController;
 
-    // Configure the product grid, connect the shared header and load demo data.
     @FXML
     private void initialize() {
         ResponsiveTile.install(productScroll, productTiles);
@@ -101,14 +118,32 @@ public class MainPageController {
         setupSortComboBox();
         setupFilterMenu();
 
-        try {
+        refreshProducts();
+    }
+
+    @FXML
+    private void previousPage() {
+        if (currentPage > 0) {
+            currentPage--;
             refreshProducts();
-        } catch (Exception e) {
-            e.printStackTrace();
         }
     }
 
-    // Convert product data into reusable JavaFX card nodes.
+    @FXML
+    private void nextPage() {
+        if (currentPage + 1 < totalPages) {
+            currentPage++;
+            refreshProducts();
+        }
+    }
+
+    private void updatePagination() {
+        pageInfoLabel.setText(totalPages == 0 ? "Page 0 of 0" : "Page " + (currentPage + 1) + " of " + totalPages);
+
+        previousPageButton.setDisable(currentPage == 0);
+        nextPageButton.setDisable(currentPage + 1 >= totalPages);
+    }
+
     private List<VBox> createCards(List<Product> products) throws IOException {
         List<VBox> cards = new ArrayList<>();
 
@@ -116,17 +151,14 @@ public class MainPageController {
             VBox card = Factory.INSTANCE.createProductCard(product, this::openProductPage, this::addToCart);
             cards.add(card);
         }
-
         return cards;
     }
 
-    // Filter the currently available products by their name, model or description.
     private void searchProducts(String query) {
-        searchQuery = query == null ? "" : query.trim().toLowerCase();
-        refreshProducts();
+        searchQuery = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        refreshFromFirstPage();
     }
 
-    // Load the detail page and retain the current root so the Back button can restore it.
     private void openProductPage(Product product) {
         try {
             var loader = new FXMLLoader(getClass().getResource("/org/example/ui/product_detail/ProductDetail.fxml"));
@@ -148,11 +180,62 @@ public class MainPageController {
     }
 
     private void refreshProducts() {
-        List<Product> filtered = productDao
-                .findAll()
-                .stream()
-                .filter(Product::active)
-                .toList();
+        try {
+            // Load all products only once.
+            if (!productsLoaded) {
+                allProducts = productDao
+                        .findAll(Integer.MAX_VALUE, 0)
+                        .stream()
+                        .filter(Product::active)
+                        .toList();
+
+                productsLoaded = true;
+            }
+
+            // Apply filters and sorting locally.
+            List<Product> filtered = filterProducts(allProducts);
+
+            // Calculate total pages.
+            totalPages = (int) Math.ceil((double) filtered.size() / PAGE_SIZE);
+
+            if (totalPages == 0) currentPage = 0;
+            else if (currentPage >= totalPages) currentPage = totalPages - 1;
+
+
+            // Get products for the current page.
+            int fromIndex = currentPage * PAGE_SIZE;
+            int toIndex = Math.min(fromIndex + PAGE_SIZE, filtered.size());
+
+            List<Product> pageProducts = fromIndex < filtered.size() ? filtered.subList(fromIndex, toIndex) : List.of();
+
+            // Display products.
+            productTiles.getChildren().setAll(createCards(pageProducts));
+
+            boolean isEmpty = pageProducts.isEmpty();
+
+            emptyProductsMessage.setVisible(isEmpty);
+            emptyProductsMessage.setManaged(isEmpty);
+
+            updatePagination();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void refreshFromFirstPage() {
+        currentPage = 0;
+        refreshProducts();
+    }
+
+    // Call after adding, editing or deleting a product.
+    public void invalidateProductsCache() {
+        productsLoaded = false;
+        allProducts.clear();
+        currentPage = 0;
+    }
+
+    private List<Product> filterProducts(List<Product> products) {
+        List<Product> filtered = new ArrayList<>(products);
 
         // Filter by root category and its subcategories.
         if (selectedRootCategoryId != null) {
@@ -167,13 +250,12 @@ public class MainPageController {
                     .stream()
                     .filter(product -> categoryIds.contains(product.categoryId()))
                     .toList();
-        }
 
-        // Filter by exact subcategory.
-        else if (selectedSubcategoryId != null) {
+        } else if (selectedSubcategoryId != null) {
+            // Filter by exact subcategory.
             filtered = filtered
                     .stream()
-                    .filter(product -> java.util.Objects.equals(product.categoryId(), selectedSubcategoryId))
+                    .filter(product -> Objects.equals(product.categoryId(), selectedSubcategoryId))
                     .toList();
         }
 
@@ -182,13 +264,11 @@ public class MainPageController {
             filtered = filtered
                     .stream()
                     .filter(product ->
-                            product.name().toLowerCase().contains(searchQuery)
-                                    || product.model().toLowerCase().contains(searchQuery)
-                                    || product.description().toLowerCase().contains(searchQuery))
+                            containsIgnoreCase(product.name(), searchQuery)
+                                    || containsIgnoreCase(product.model(), searchQuery)
+                                    || containsIgnoreCase(product.description(), searchQuery))
                     .toList();
         }
-
-        String selectedSort = sortComboBox.getValue();
 
         BigDecimal minPrice = parsePrice(minPriceField.getText());
         BigDecimal maxPrice = parsePrice(maxPriceField.getText());
@@ -207,7 +287,7 @@ public class MainPageController {
                     .toList();
         }
 
-
+        // Filter by stock.
         if (inStockCheckItem.isSelected()) {
             filtered = filtered
                     .stream()
@@ -215,7 +295,7 @@ public class MainPageController {
                     .toList();
         }
 
-
+        // Filter by selected brands.
         if (!selectedBrandIds.isEmpty()) {
             filtered = filtered
                     .stream()
@@ -223,12 +303,19 @@ public class MainPageController {
                     .toList();
         }
 
+        // Sorting.
+        String selectedSort = sortComboBox.getValue();
+
         if (selectedSort != null) {
             Comparator<Product> comparator = switch (selectedSort) {
-                case "Price: Low to High" -> Comparator.comparing(Product::price);
-                case "Price: High to Low" -> Comparator.comparing(Product::price).reversed();
-                case "Date: Newest first" -> Comparator.comparing(Product::createdAt).reversed();
-                case "Date: Oldest first" -> Comparator.comparing(Product::createdAt);
+                case "Price: Low to High" ->
+                        Comparator.comparing(Product::price, Comparator.nullsLast(Comparator.naturalOrder()));
+                case "Price: High to Low" ->
+                        Comparator.comparing(Product::price, Comparator.nullsLast(Comparator.reverseOrder()));
+                case "Date: Newest first" ->
+                        Comparator.comparing(Product::createdAt, Comparator.nullsLast(Comparator.reverseOrder()));
+                case "Date: Oldest first" ->
+                        Comparator.comparing(Product::createdAt, Comparator.nullsLast(Comparator.naturalOrder()));
                 default -> null;
             };
 
@@ -239,18 +326,11 @@ public class MainPageController {
                         .toList();
             }
         }
-        try {
-            List<VBox> cards = createCards(filtered);
+        return filtered;
+    }
 
-            productTiles.getChildren().setAll(cards);
-
-            boolean isEmpty = cards.isEmpty();
-
-            emptyProductsMessage.setVisible(isEmpty);
-            emptyProductsMessage.setManaged(isEmpty);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+    private boolean containsIgnoreCase(String value, String query) {
+        return value != null && value.toLowerCase(Locale.ROOT).contains(query);
     }
 
     private void loadCategories() {
@@ -302,14 +382,14 @@ public class MainPageController {
     }
 
     private void setupSortComboBox() {
-        sortComboBox.getItems()
-                .addAll(
-                        "Price: Low to High",
-                        "Price: High to Low",
-                        "Date: Newest first",
-                        "Date: Oldest first"
-                );
-        sortComboBox.setOnAction(event -> refreshProducts());
+        sortComboBox.getItems().addAll(
+                "Price: Low to High",
+                "Price: High to Low",
+                "Date: Newest first",
+                "Date: Oldest first"
+        );
+
+        sortComboBox.setOnAction(event -> refreshFromFirstPage());
     }
 
     private void selectRootCategory(Category root) {
@@ -317,23 +397,22 @@ public class MainPageController {
         selectedSubcategoryId = null;
 
         showSubcategories(root);
-        refreshProducts();
+        refreshFromFirstPage();
     }
 
     private void selectSubcategory(Category subcategory) {
         selectedRootCategoryId = null;
         selectedSubcategoryId = subcategory.id();
 
-        refreshProducts();
+        refreshFromFirstPage();
     }
-
 
     private void showAllProducts() {
         selectedRootCategoryId = null;
         selectedSubcategoryId = null;
 
         loadCategories();
-        refreshProducts();
+        refreshFromFirstPage();
     }
 
     private Label createRootCategoryLabel(String name) {
@@ -373,9 +452,9 @@ public class MainPageController {
     private void setupFilterMenu() {
         minPriceField.setPromptText("Min price");
         maxPriceField.setPromptText("Max price");
+
         minPriceField.setPrefWidth(120);
         maxPriceField.setPrefWidth(120);
-
 
         CustomMenuItem minPriceItem = new CustomMenuItem(minPriceField);
         minPriceItem.setHideOnClick(false);
@@ -383,17 +462,18 @@ public class MainPageController {
         CustomMenuItem maxPriceItem = new CustomMenuItem(maxPriceField);
         maxPriceItem.setHideOnClick(false);
 
-
-        inStockCheckItem.setOnAction(e -> refreshProducts());
-
+        inStockCheckItem.setOnAction(e -> refreshFromFirstPage());
 
         Menu brandMenu = new Menu("Brand");
+
         for (Brand brand : brandDao.findAll()) {
             CheckMenuItem brandItem = new CheckMenuItem(brand.name());
+
             brandItem.setOnAction(e -> {
                 if (brandItem.isSelected()) selectedBrandIds.add(brand.id());
                 else selectedBrandIds.remove(brand.id());
-                refreshProducts();
+
+                refreshFromFirstPage();
             });
             brandMenu.getItems().add(brandItem);
         }
@@ -406,10 +486,13 @@ public class MainPageController {
                 brandMenu
         );
 
+        minPriceField
+                .textProperty()
+                .addListener((obs, oldVal, newVal) -> refreshFromFirstPage());
 
-        minPriceField.textProperty().addListener((obs, oldVal, newVal) -> refreshProducts());
-        maxPriceField.textProperty().addListener((obs, oldVal, newVal) -> refreshProducts());
-
+        maxPriceField
+                .textProperty()
+                .addListener((obs, oldVal, newVal) -> refreshFromFirstPage());
 
         int index = toolbar.getChildren().indexOf(filterComboBox);
 

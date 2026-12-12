@@ -77,8 +77,13 @@ public class RestProductDao implements ProductDao {
     }
 
     @Override
-    public List<Product> findAll() {
-        return restClient.getList("/products", Product.class);
+    public List<Product> findAll(int limit, int offset) {
+        return restClient.getList("/products?limit=" + limit + "&offset=" + offset, Product.class);
+    }
+
+    @Override
+    public long countAll() {
+        return restClient.get("/products/count", Long.class);
     }
 
     @Override

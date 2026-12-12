@@ -14,7 +14,7 @@ public class ResponsiveTile {
     public static void install(ScrollPane scrollPane, TilePane tilePane) {
         scrollPane.setFitToWidth(true);
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.ALWAYS);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
 
         tilePane.setVgap(GAP);
         tilePane.setHgap(GAP);

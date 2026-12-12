@@ -128,9 +128,28 @@ public class PostgresProductDao implements ProductDao {
     }
 
     @Override
-    public List<Product> findAll() {
-        String sql = "SELECT * FROM product ORDER BY id";
-        return jdbcTemplate.query(sql, productRowMapper);
+    public List<Product> findAll(int limit, int offset) {
+        if (limit < 1)
+            throw new IllegalArgumentException("Limit must be greater than 0");
+        if (offset < 0)
+            throw new IllegalArgumentException("Offset cannot be negative");
+
+        String sql = """
+            SELECT *
+            FROM product
+            ORDER BY id
+            LIMIT ? OFFSET ?
+            """;
+
+        return jdbcTemplate.query(sql, productRowMapper, limit, offset);
+    }
+
+    @Override
+    public long countAll() {
+        String sql = "SELECT COUNT(*) FROM product";
+
+        Long count = jdbcTemplate.queryForObject(sql, Long.class);
+        return count == null ? 0 : count;
     }
 
     @Override

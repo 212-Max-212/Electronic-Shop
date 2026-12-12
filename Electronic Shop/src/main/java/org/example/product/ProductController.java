@@ -84,8 +84,17 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<Product> findAll() {
-        return productDao.findAll();
+    public List<Product> findAll(@RequestParam(defaultValue = "24") int limit, @RequestParam(defaultValue = "0") int offset) {
+        try {
+            return productDao.findAll(limit, offset);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+    }
+
+    @GetMapping("/count")
+    public long countAll() {
+        return productDao.countAll();
     }
 
     @PutMapping("/{id}")
