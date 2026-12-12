@@ -18,6 +18,7 @@ import java.util.NoSuchElementException;
 public class ImageController {
 
     private final ImageDao imageDao;
+
     private final Path imageDirectory;
 
     public ImageController(ImageDao imageDao, @Value("${app.images.directory}") String imageDirectory) {

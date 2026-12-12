@@ -4,7 +4,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import java.nio.file.Path;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Repository
@@ -36,6 +38,15 @@ public class PostgresImageDao implements ImageDao {
 
     @Override
     public void save(Image img) {
+        if (img.sortOrder() < 0)
+            throw new IllegalArgumentException("Sort order cannot be negative");
+        if (img.path() == null || img.path().isBlank())
+            throw new IllegalArgumentException("Image path cannot be blank");
+
+        Path path = Path.of(img.path()).normalize();
+        if (path.isAbsolute() || path.startsWith(".."))
+            throw new IllegalArgumentException("Image path must be relative to the image directory");
+
         String sql = """
                 INSERT INTO product_image (product_id, path, sort_order)
                 VALUES (?, ?, ?)
@@ -47,6 +58,9 @@ public class PostgresImageDao implements ImageDao {
     @Override
     public void delete(Long productId, int sortOrder) {
         String sql = "DELETE FROM product_image WHERE product_id = ? AND sort_order = ?";
-        jdbcTemplate.update(sql, productId, sortOrder);
+        int deleted = jdbcTemplate.update(sql, productId, sortOrder);
+
+        if (deleted == 0)
+            throw new NoSuchElementException("Image " + sortOrder + " of product " + productId + " not found");
     }
 }
