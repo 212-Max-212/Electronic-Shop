@@ -4,9 +4,53 @@ VALUES ('USER'), ('ADMIN')
 ON CONFLICT (role_name) DO NOTHING;
 
 
+-- USER
+INSERT INTO users (
+    first_name, last_name, email, password_hash,
+    role_id, phone, active, birth_date
+)
+VALUES (
+    'John', 'Doe', 'user@test.com',
+    '$2a$12$xXNyUMdtTmyRKuoOOD7jIuRmp9okF/2Fum2E43ZUO7gpX4HV31b02',
+    (SELECT id FROM roles WHERE role_name = 'USER'),
+    '+421900111222', true, '2000-05-15'
+);
+
+-- ADMIN
+INSERT INTO users (
+    first_name, last_name, email, password_hash,
+    role_id, phone, active, birth_date
+)
+VALUES (
+    'Admin', 'Administrator', 'admin@test.com',
+    '$2a$12$W.0LnZSSM5j9hDyIfd0Jw.voAhzee8aGwDWSG8vZVw.Icp2G9r1gG',
+    (SELECT id FROM roles WHERE role_name = 'ADMIN'),
+    '+421900333444', true, '1995-01-10'
+);
+
+-- ADDITIONAL USERS
+INSERT INTO users (
+    first_name, last_name, email, password_hash,
+    role_id, phone, active, birth_date
+)
+VALUES
+(
+    'Alex', 'Smith', 'alex@test.com',
+    '$2a$12$xXNyUMdtTmyRKuoOOD7jIuRmp9okF/2Fum2E43ZUO7gpX4HV31b02',
+    (SELECT id FROM roles WHERE role_name = 'USER'),
+    '+421900555111', true, '2002-03-12'
+),
+(
+    'Emily', 'Johnson', 'emily@test.com',
+    '$2a$12$W.0LnZSSM5j9hDyIfd0Jw.voAhzee8aGwDWSG8vZVw.Icp2G9r1gG',
+    (SELECT id FROM roles WHERE role_name = 'USER'),
+    '+421900555222', true, '2001-08-25'
+);
+
+
 -- ORDER STATUSES
 INSERT INTO status (status)
-VALUES ('CART'), ('NEW'), ('PAID'), ('SHIPPED'), ('DONE'), ('CANCELLED')
+VALUES ('NEW'), ('PAID'), ('SHIPPED'), ('DONE'), ('CANCELLED')
 ON CONFLICT (status) DO NOTHING;
 
 
@@ -62,8 +106,6 @@ ON CONFLICT (name) DO NOTHING;
 INSERT INTO product
 (name, model, description, price, stock, specs, brand_id, category_id, active, created_at)
 VALUES
-
--- Smartphones
 (
     'Galaxy S24', 'SM-S921',
     'Samsung Galaxy S24 is a compact flagship smartphone featuring a Dynamic AMOLED display, powerful processor and advanced camera system.',
@@ -502,7 +544,93 @@ FROM product p
                    ('Samsung Odyssey G5', 'foto_paz1c/Samsung Odyssey G5.jpg', 0),
                    ('SteelSeries Rival 5', 'foto_paz1c/SteelSeries Rival 5.jpg', 0),
                    ('Xiaomi Redmi Note 14 Pro', 'foto_paz1c/Xiaomi Redmi Note 14 Pro.jpg', 0)
-) AS img(product_name, path, sort_order)
-              ON p.name = img.product_name;
+) AS img(product_name, path, sort_order) ON p.name = img.product_name;
 
-TRUNCATE TABLE product_image RESTART IDENTITY CASCADE;
+
+-- REVIEWS
+INSERT INTO review (product_id, user_id, parent_id, text, rating, published_at)
+VALUES
+(
+    (SELECT id FROM product WHERE model = 'SM-S921'),
+    (SELECT id FROM users WHERE email = 'user@test.com'),
+    NULL,
+    'Great phone with an excellent camera and smooth performance. The size is perfect for everyday use.',
+    5, '2026-02-10 14:30:00'
+),
+(
+    (SELECT id FROM product WHERE model = 'SM-S921'),
+    (SELECT id FROM users WHERE email = 'alex@test.com'),
+    NULL,
+    'Very good smartphone overall. Battery life could be a little better, but everything else works perfectly.',
+    4, '2026-02-15 10:20:00'
+),
+(
+    (SELECT id FROM product WHERE model = 'A3090'),
+    (SELECT id FROM users WHERE email = 'emily@test.com'),
+    NULL,
+    'Beautiful design, great display and very reliable performance. The camera takes amazing photos.',
+    5, '2026-02-18 16:45:00'
+),
+(
+    (SELECT id FROM product WHERE model = 'E14 G5'),
+    (SELECT id FROM users WHERE email = 'user@test.com'),
+    NULL,
+    'Solid laptop for studying and office work. The keyboard is comfortable and performance is good.',
+    5, '2026-02-20 09:15:00'
+),
+(
+    (SELECT id FROM product WHERE model = 'SM-S931B'),
+    (SELECT id FROM users WHERE email = 'alex@test.com'),
+    NULL,
+    'Fast, compact and easy to use. The display is excellent and the battery lasts throughout the day.',
+    5, '2026-02-22 12:00:00'
+),
+(
+    (SELECT id FROM product WHERE model = '981-000818'),
+    (SELECT id FROM users WHERE email = 'emily@test.com'),
+    NULL,
+    'Comfortable headset with clear sound and a good microphone. Works great for gaming and calls.',
+    4, '2026-02-25 18:30:00'
+),
+(
+    (SELECT id FROM product WHERE model = 'MW123SL/A'),
+    (SELECT id FROM users WHERE email = 'user@test.com'),
+    NULL,
+    'Excellent laptop. Very lightweight, silent and fast. Perfect for everyday work and travelling.',
+    5, '2026-03-01 11:10:00'
+),
+(
+    (SELECT id FROM product WHERE model = 'G614JV'),
+    (SELECT id FROM users WHERE email = 'alex@test.com'),
+    NULL,
+    'Great gaming performance and a nice display. It can get quite loud under heavy load.',
+    4, '2026-03-04 15:40:00'
+),
+(
+    (SELECT id FROM product WHERE model = 'U2723QE'),
+    (SELECT id FROM users WHERE email = 'emily@test.com'),
+    NULL,
+    'Fantastic 4K monitor with accurate colours. Very useful for programming and productivity.',
+    5, '2026-03-08 13:25:00'
+),
+(
+    (SELECT id FROM product WHERE model = '27GP850-B'),
+    (SELECT id FROM users WHERE email = 'alex@test.com'),
+    NULL,
+    'Good gaming monitor with smooth motion and vivid colours. The stand takes up quite a lot of desk space.',
+    4, '2026-03-12 17:00:00'
+),
+(
+    (SELECT id FROM product WHERE model = 'RZ01-04640100'),
+    (SELECT id FROM users WHERE email = 'user@test.com'),
+    NULL,
+    'Very comfortable mouse and extremely responsive sensor. Great for both gaming and everyday use.',
+    5, '2026-03-15 08:50:00'
+),
+(
+    (SELECT id FROM product WHERE model = '910-006559'),
+    (SELECT id FROM users WHERE email = 'emily@test.com'),
+    NULL,
+    'Excellent productivity mouse with useful buttons and a comfortable shape. A little expensive, but worth it.',
+    5, '2026-03-18 19:20:00'
+);

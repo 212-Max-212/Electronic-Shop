@@ -20,7 +20,6 @@ CREATE TABLE IF NOT EXISTS "brand" (
 -- USERS
 CREATE TABLE IF NOT EXISTS "users" (
     "id" BIGSERIAL PRIMARY KEY,
-    "company_id" BIGINT,
     "first_name" VARCHAR(50) NOT NULL,
     "last_name" VARCHAR(60),
     "email" VARCHAR(255) NOT NULL UNIQUE,
@@ -33,22 +32,6 @@ CREATE TABLE IF NOT EXISTS "users" (
 
 CREATE INDEX "idx_users_role"
 ON "users" ("role_id");
-
-CREATE INDEX "idx_users_company"
-ON "users" ("company_id");
-
-
--- COMPANY
-CREATE TABLE IF NOT EXISTS "company" (
-    "id" BIGSERIAL PRIMARY KEY,
-    "name" VARCHAR(50) NOT NULL UNIQUE,
-    "ico" VARCHAR(8) NOT NULL UNIQUE
-        CHECK ("ico" ~ '^[0-9]{8}$'),
-    "dic" VARCHAR(10)
-        CHECK ("dic" ~ '^[0-9]{10}$'),
-    "ic_dph" VARCHAR(12)
-        CHECK ("ic_dph" ~ '^SK[0-9]{10}$')
-);
 
 
 -- ROLES
@@ -170,7 +153,6 @@ ON "order_item" ("product_id");
 
 
 -- FOREIGN KEYS
-
 ALTER TABLE "category"
 ADD FOREIGN KEY ("parent_id")
 REFERENCES "category" ("id")
@@ -192,11 +174,6 @@ ON DELETE CASCADE;
 ALTER TABLE "users"
 ADD FOREIGN KEY ("role_id")
 REFERENCES "roles" ("id");
-
-ALTER TABLE "users"
-ADD FOREIGN KEY ("company_id")
-REFERENCES "company" ("id")
-ON DELETE SET NULL;
 
 ALTER TABLE "review"
 ADD FOREIGN KEY ("product_id")
