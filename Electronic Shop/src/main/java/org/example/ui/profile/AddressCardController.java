@@ -3,7 +3,6 @@ package org.example.ui.profile;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-
 import org.example.orders.address.Address;
 
 import java.util.function.Consumer;
@@ -31,6 +30,21 @@ public class AddressCardController {
     private Consumer<Address> onDelete;
     private Consumer<Address> onReactivate;
 
+    @FXML
+    private void editAddress() {
+        if (onEdit != null) onEdit.accept(address);
+    }
+
+    @FXML
+    private void deleteAddress() {
+        if (onDelete != null) onDelete.accept(address);
+    }
+
+    @FXML
+    private void reactivateAddress() {
+        if (onReactivate != null) onReactivate.accept(address);
+    }
+
     public void setData(Address address,
                         Consumer<Address> onEdit,
                         Consumer<Address> onDelete,
@@ -57,20 +71,5 @@ public class AddressCardController {
 
         reactivateButton.setVisible(!address.active());
         reactivateButton.setManaged(!address.active());
-    }
-
-    @FXML
-    private void editAddress() {
-        if (onEdit != null) onEdit.accept(address);
-    }
-
-    @FXML
-    private void deleteAddress() {
-        if (onDelete != null) onDelete.accept(address);
-    }
-
-    @FXML
-    private void reactivateAddress() {
-        if (onReactivate != null) onReactivate.accept(address);
     }
 }

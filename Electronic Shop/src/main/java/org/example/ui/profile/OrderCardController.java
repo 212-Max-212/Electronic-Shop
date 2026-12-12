@@ -4,7 +4,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
-
 import org.example.orders.order.Order;
 import org.example.orders.order_item.OrderItem;
 import org.example.orders.order_item.OrderItemDao;
@@ -48,6 +47,23 @@ public class OrderCardController {
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm").withZone(ZoneId.systemDefault());
 
+    @FXML
+    private void toggleDetails() {
+        boolean show = !detailsContainer.isVisible();
+
+        if (show && !detailsLoaded) loadOrderItems();
+
+        detailsContainer.setVisible(show);
+        detailsContainer.setManaged(show);
+
+        detailsButton.setText(show ? "Hide details" : "Details");
+    }
+
+    @FXML
+    private void cancelOrder() {
+        if (onCancel != null) onCancel.accept(order);
+    }
+
     public void setData(
             Order order,
             OrderItemDao orderItemDao,
@@ -71,18 +87,6 @@ public class OrderCardController {
         cancelButton.setManaged(canCancel);
     }
 
-    @FXML
-    private void toggleDetails() {
-        boolean show = !detailsContainer.isVisible();
-
-        if (show && !detailsLoaded) loadOrderItems();
-
-        detailsContainer.setVisible(show);
-        detailsContainer.setManaged(show);
-
-        detailsButton.setText(show ? "Hide details" : "Details");
-    }
-
     private void loadOrderItems() {
         detailsContainer.getChildren().clear();
 
@@ -104,10 +108,5 @@ public class OrderCardController {
             detailsContainer.getChildren().add(productButton);
         }
         detailsLoaded = true;
-    }
-
-    @FXML
-    private void cancelOrder() {
-        if (onCancel != null) onCancel.accept(order);
     }
 }

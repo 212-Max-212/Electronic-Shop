@@ -5,16 +5,14 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-
 import lombok.Setter;
-
 import org.example.factory.Factory;
+import org.example.rest.RestClient;
+import org.example.ui.app.AppLayoutController;
 import org.example.ui.header.HeaderController;
 import org.example.user.RegisterRequest;
 import org.example.user.UserResponse;
 import org.example.user.UserSession;
-import org.example.rest.RestClient;
-import org.example.ui.app.AppLayoutController;
 
 import java.time.LocalDate;
 import java.util.Locale;
@@ -69,7 +67,7 @@ public class RegisterController {
 
         LocalDate birthDate = birthDatePicker.getValue();
 
-        if (firstName.isEmpty() || email.isEmpty() || password.isEmpty() || birthDate == null) {
+        if (firstName.isEmpty() || lastName.isEmpty() || email.isEmpty() || password.isEmpty() || birthDate == null) {
             showError("Fill in all required fields.");
             return;
         }
@@ -96,7 +94,7 @@ public class RegisterController {
 
         RegisterRequest request = new RegisterRequest(
                 firstName,
-                lastName.isEmpty() ? null : lastName,
+                lastName,
                 email,
                 password,
                 phone.isEmpty() ? null : phone,
@@ -114,15 +112,15 @@ public class RegisterController {
         }
     }
 
-    public void setData(AppLayoutController appLayoutController) {
-        this.appLayoutController = appLayoutController;
-        headerController.configure(appLayoutController);
-    }
-
     @FXML
     private void openLogin() {
         appLayoutController.goBack();
         AuthPageNavigator.openLogin(appLayoutController, onAuthenticated);
+    }
+
+    public void setData(AppLayoutController appLayoutController) {
+        this.appLayoutController = appLayoutController;
+        headerController.configure(appLayoutController);
     }
 
     private void showError(String message) {

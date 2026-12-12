@@ -2,7 +2,6 @@ package org.example.ui.profile;
 
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-
 import org.example.ui.app.AppLayoutController;
 
 import java.io.IOException;
@@ -23,7 +22,7 @@ public class AuthPageNavigator {
 
             appLayout.navigateTo(page);
         } catch (IOException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Error with opening profile " + e);
         }
     }
 
@@ -31,7 +30,7 @@ public class AuthPageNavigator {
             AppLayoutController appLayout,
             Runnable onAuthenticated) {
 
-        open(
+        openPage(
                 appLayout,
                 "/org/example/ui/profile/Login.fxml",
                 controller -> {
@@ -46,7 +45,7 @@ public class AuthPageNavigator {
             AppLayoutController appLayout,
             Runnable onAuthenticated) {
 
-        open(
+        openPage(
                 appLayout,
                 "/org/example/ui/profile/Register.fxml",
                 controller -> {
@@ -58,7 +57,7 @@ public class AuthPageNavigator {
         );
     }
 
-    private static void open(AppLayoutController appLayout, String resource, Consumer<Object> configure) {
+    private static void openPage(AppLayoutController appLayout, String resource, Consumer<Object> configure) {
         try {
             var loader = new FXMLLoader(AuthPageNavigator.class.getResource(resource));
             Parent page = loader.load();
@@ -68,7 +67,7 @@ public class AuthPageNavigator {
 
             appLayout.navigateTo(page);
         } catch (IOException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Error with opening " + resource + " " + e);
         }
     }
 }

@@ -2,7 +2,6 @@ package org.example.ui.profile;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
-
 import org.example.orders.address.Address;
 
 import java.util.Locale;

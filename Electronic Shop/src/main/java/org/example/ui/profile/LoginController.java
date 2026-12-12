@@ -4,16 +4,14 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-
 import lombok.Setter;
-
 import org.example.factory.Factory;
+import org.example.rest.RestClient;
+import org.example.ui.app.AppLayoutController;
 import org.example.ui.header.HeaderController;
 import org.example.user.LoginRequest;
 import org.example.user.UserResponse;
 import org.example.user.UserSession;
-import org.example.rest.RestClient;
-import org.example.ui.app.AppLayoutController;
 
 import java.util.Locale;
 
@@ -41,6 +39,12 @@ public class LoginController {
     private final UserSession userSession = Factory.INSTANCE.getUserSession();
 
     @FXML
+    private void openRegister() {
+        appLayoutController.goBack();
+        AuthPageNavigator.openRegister(appLayoutController, onAuthenticated);
+    }
+
+    @FXML
     private void handleLogin() {
         String email = emailField.getText().trim().toLowerCase(Locale.ROOT);
         String password = passwordField.getText();
@@ -65,12 +69,6 @@ public class LoginController {
     public void setData(AppLayoutController appLayoutController) {
         this.appLayoutController = appLayoutController;
         headerController.configure(appLayoutController);
-    }
-
-    @FXML
-    private void openRegister() {
-        appLayoutController.goBack();
-        AuthPageNavigator.openRegister(appLayoutController, onAuthenticated);
     }
 
     private void showError(String message) {

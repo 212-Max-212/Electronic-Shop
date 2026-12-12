@@ -18,7 +18,7 @@
     </top>
 
     <center>
-        <StackPane alignment="CENTER">
+        <StackPane>
 
             <VBox fx:id="guestContainer"
                   alignment="CENTER"
@@ -54,7 +54,6 @@
                       VBox.vgrow="ALWAYS">
                     <ScrollPane fx:id="profileTab"
                                 fitToWidth="true"
-                                fitToHeight="false"
                                 hbarPolicy="NEVER"
                                 vbarPolicy="NEVER"
                                 maxWidth="Infinity"
@@ -100,7 +99,6 @@
 
                     <ScrollPane fx:id="ordersTab"
                                 fitToWidth="true"
-                                fitToHeight="false"
                                 hbarPolicy="NEVER"
                                 vbarPolicy="NEVER"
                                 maxWidth="Infinity"

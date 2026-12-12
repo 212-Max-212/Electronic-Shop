@@ -2,31 +2,26 @@ package org.example.ui.profile;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.Parent;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.control.*;
-import javafx.scene.layout.*;
-
+import javafx.scene.layout.VBox;
 import org.example.factory.Factory;
-import org.example.orders.order.CancelOrderRequest;
-import org.example.ui.header.HeaderController;
-import org.example.ui.app.AppLayoutController;
-import org.example.ui.product_detail.ProductDetailController;
-
-import org.example.user.User;
-import org.example.user.UserSession;
-import org.example.user.UserDao;
-
-import org.example.product.Product;
-import org.example.product.ProductDao;
-
-import org.example.review.ReviewDao;
-
 import org.example.orders.address.Address;
 import org.example.orders.address.AddressDao;
+import org.example.orders.order.CancelOrderRequest;
 import org.example.orders.order.Order;
 import org.example.orders.order.OrderDao;
 import org.example.orders.order_item.OrderItemDao;
+import org.example.product.Product;
+import org.example.product.ProductDao;
+import org.example.review.ReviewDao;
+import org.example.ui.app.AppLayoutController;
+import org.example.ui.header.HeaderController;
+import org.example.ui.product_detail.ProductDetailController;
+import org.example.user.User;
+import org.example.user.UserDao;
+import org.example.user.UserSession;
 
 import java.io.IOException;
 import java.util.Comparator;
@@ -86,7 +81,64 @@ public class ProfileController {
 
     @FXML
     private void initialize() {
-        showProfileTab();
+        profileTab.setVisible(true);
+        profileTab.setManaged(true);
+
+        ordersTab.setVisible(true);
+        ordersTab.setManaged(true);
+    }
+
+    @FXML
+    private void addAddress() {
+        showAddressDialog(null);
+    }
+
+    // Authentication
+    @FXML
+    private void openLogin() {
+        AuthPageNavigator.openLogin(appLayoutController, this::refresh);
+    }
+
+    @FXML
+    private void openRegister() {
+        AuthPageNavigator.openRegister(appLayoutController, this::refresh);
+    }
+
+    @FXML
+    private void logout() {
+        userSession.logout();
+        refresh();
+    }
+
+    @FXML
+    private void deleteAccount() {
+        User user = userSession.getCurrentUser();
+
+        if (user == null) return;
+
+        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmation.setTitle("Delete account");
+        confirmation.setHeaderText("Are you sure you want to delete your account?");
+        confirmation.setContentText("Your account will be deleted. You will no longer be able to log in.");
+
+        Optional<ButtonType> result = confirmation.showAndWait();
+
+        if (result.isEmpty() || result.get() != ButtonType.OK) return;
+
+        try {
+            userDao.deactivate(user.id());
+
+            userSession.logout();
+            refresh();
+
+            Alert success = new Alert(Alert.AlertType.INFORMATION);
+            success.setTitle("Account deleted");
+            success.setHeaderText(null);
+            success.setContentText("Your account has been successfully deleted.");
+            success.showAndWait();
+        } catch (Exception e) {
+            showError("Could not delete account: " + e.getMessage());
+        }
     }
 
     public void setData(AppLayoutController appLayoutController) {
@@ -134,49 +186,6 @@ public class ProfileController {
             case USER -> "You can shop, manage your cart and view your orders.";
             case ADMIN -> "You have access to administration features.";
         });
-
-        loadAddresses();
-    }
-
-    // Tabs
-    @FXML
-    private void showProfileTab() {
-        profileTab.setVisible(true);
-        profileTab.setManaged(true);
-
-        ordersTab.setVisible(true);
-        ordersTab.setManaged(true);
-    }
-
-    @FXML
-    private void deleteAccount() {
-        User user = userSession.getCurrentUser();
-
-        if (user == null) return;
-
-        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmation.setTitle("Delete account");
-        confirmation.setHeaderText("Are you sure you want to delete your account?");
-        confirmation.setContentText("Your account will be deleted. You will no longer be able to log in.");
-
-        Optional<ButtonType> result = confirmation.showAndWait();
-
-        if (result.isEmpty() || result.get() != ButtonType.OK) return;
-
-        try {
-            userDao.deactivate(user.id());
-
-            userSession.logout();
-            refresh();
-
-            Alert success = new Alert(Alert.AlertType.INFORMATION);
-            success.setTitle("Account deleted");
-            success.setHeaderText(null);
-            success.setContentText("Your account has been successfully deleted.");
-            success.showAndWait();
-        } catch (Exception e) {
-            showError("Could not delete account: " + e.getMessage());
-        }
     }
 
     // Addresses
@@ -212,11 +221,6 @@ public class ProfileController {
         }
     }
 
-    @FXML
-    private void addAddress() {
-        showAddressDialog(null);
-    }
-
     private void editAddress(Address address) {
         showAddressDialog(address);
     }
@@ -248,20 +252,18 @@ public class ProfileController {
                         }
                     });
 
-            dialog.setResultConverter(button -> {
-                if (button != saveButton) return null;
+            dialog.setResultConverter(button -> button == saveButton
+                    ? controller.buildAddress(userSession.getCurrentUser().id())
+                    : null);
 
-                User user = userSession.getCurrentUser();
-                Address address = controller.buildAddress(user.id());
-
+            dialog.showAndWait().ifPresent(address -> {
                 if (existingAddress == null)
-                    return addressDao.create(address);
+                    addressDao.create(address);
+                else
+                    addressDao.update(address);
 
-                addressDao.update(address);
-                return address;
+                loadAddresses();
             });
-
-            dialog.showAndWait().ifPresent(address -> loadAddresses());
         } catch (IOException e) {
             showError("Could not open address form.");
         } catch (RuntimeException e) {
@@ -278,15 +280,23 @@ public class ProfileController {
 
         confirmation.showAndWait().ifPresent(button -> {
             if (button == ButtonType.OK) {
-                addressDao.deactivate(address.id());
-                loadAddresses();
+                try {
+                    addressDao.deactivate(address.id());
+                    loadAddresses();
+                } catch (RuntimeException e) {
+                    showError("Could not delete address: " + e.getMessage());
+                }
             }
         });
     }
 
     private void reactivateAddress(Address address) {
-        addressDao.reactivate(address.id());
-        loadAddresses();
+        try {
+            addressDao.reactivate(address.id());
+            loadAddresses();
+        } catch (RuntimeException e) {
+            showError("Could not delete address: " + e.getMessage());
+        }
     }
 
     // Orders
@@ -349,6 +359,7 @@ public class ProfileController {
                     );
 
                     loadOrders();
+                    appLayoutController.notifyProductsChanged();
                 } catch (RuntimeException e) {
                     showError("Could not cancel order: " + e.getMessage());
                 }
@@ -380,23 +391,6 @@ public class ProfileController {
         } catch (RuntimeException e) {
             showError("Product is no longer available.");
         }
-    }
-
-    // Authentication
-    @FXML
-    private void openLogin() {
-        AuthPageNavigator.openLogin(appLayoutController, this::refresh);
-    }
-
-    @FXML
-    private void openRegister() {
-        AuthPageNavigator.openRegister(appLayoutController, this::refresh);
-    }
-
-    @FXML
-    private void logout() {
-        userSession.logout();
-        refresh();
     }
 
     private void showError(String message) {
