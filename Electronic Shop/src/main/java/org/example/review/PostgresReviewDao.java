@@ -34,8 +34,29 @@ public class PostgresReviewDao implements ReviewDao {
         );
     };
 
+    private void validate(Review r) {
+        if (r == null)
+            throw new IllegalArgumentException("Review cannot be null");
+        if (r.id() != null)
+            throw new IllegalArgumentException("New review cannot already have an id");
+        if (r.text() == null || r.text().isBlank())
+            throw new IllegalArgumentException("Review text cannot be blank");
+        if (r.rating() != null && (r.rating() < 1 || r.rating() > 5))
+            throw new IllegalArgumentException("Rating must be between 1 and 5");
+
+        if (r.parentId() != null) {
+            Boolean sameProduct = jdbcTemplate.queryForObject(
+                    "SELECT EXISTS (SELECT 1 FROM review WHERE id = ? AND product_id = ?)",
+                    Boolean.class, r.parentId(), r.productId());
+
+            if (!Boolean.TRUE.equals(sameProduct))
+                throw new IllegalArgumentException("Parent review does not belong to this product");
+        }
+    }
+
     @Override
     public Review create(Review review) {
+        validate(review);
         String sql = """
                 INSERT INTO review (product_id, user_id, parent_id, text, rating)
                 VALUES (?, ?, ?, ?, ?)
