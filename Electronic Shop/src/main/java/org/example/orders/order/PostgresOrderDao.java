@@ -30,11 +30,30 @@ public class PostgresOrderDao implements OrderDao {
         );
     };
 
+    private Long getStatusId(Order.OrderStatus status) {
+        String sql = """
+                SELECT id
+                FROM status
+                WHERE status = ?
+                """;
+
+        List<Long> ids = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getLong("id"), status.name());
+        if (ids.isEmpty())
+            throw new IllegalArgumentException("Unknown order status: " + status);
+
+        return ids.getFirst();
+    }
+
     @Override
     public Order create(Order order) {
+        if (order == null)
+            throw new IllegalArgumentException("Order cannot be null");
+        if (order.id() != null)
+            throw new IllegalArgumentException("New order cannot already have an id");
+
         String sql = """
                 INSERT INTO orders (user_id, address_id, status_id, total, created_at)
-                VALUES (?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP))
                 RETURNING id
                 """;
 
@@ -130,41 +149,17 @@ public class PostgresOrderDao implements OrderDao {
     public void update(Order order) {
         String sql = """
                 UPDATE orders
-                SET user_id = ?,
-                    address_id = ?,
-                    status_id = ?,
-                    total = ?,
-                    created_at = ?
+                SET address_id = ?, status_id = ?, total = ?
                 WHERE id = ?
                 """;
 
-        int updated = jdbcTemplate.update(
-                sql,
-                order.userId(),
+        int updated = jdbcTemplate.update(sql,
                 order.addressId(),
                 getStatusId(order.status()),
                 order.totalPrice(),
-                order.createdAt() == null ? null : Timestamp.from(order.createdAt()),
-                order.id()
-        );
+                order.id());
 
         if (updated == 0)
             throw new NoSuchElementException("Order with id: " + order.id() + " not found");
-    }
-
-
-
-    private Long getStatusId(Order.OrderStatus status) {
-        String sql = """
-                SELECT id
-                FROM status
-                WHERE status = ?
-                """;
-
-        List<Long> ids = jdbcTemplate.query(sql, (rs, rowNum) -> rs.getLong("id"), status.name());
-        if (ids.isEmpty())
-            throw new IllegalArgumentException("Unknown order status: " + status);
-
-        return ids.getFirst();
     }
 }

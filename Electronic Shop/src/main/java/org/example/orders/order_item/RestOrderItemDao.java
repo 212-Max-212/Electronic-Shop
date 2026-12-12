@@ -29,7 +29,7 @@ public class RestOrderItemDao implements OrderItemDao {
 
     @Override
     public List<OrderItem> findByProductId(Long productId) {
-        throw new UnsupportedOperationException("Finding order items by product is not supported by the REST API");
+        return restClient.getList("/order-items/product/" + productId, OrderItem.class);
     }
 
     @Override

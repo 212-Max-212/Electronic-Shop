@@ -114,7 +114,7 @@ public class OrderService {
             Product product = item.product();
             int quantity = item.quantity();
 
-            productDao.update(product.withStock(product.stock() - quantity));
+            productDao.decreaseStock(product.id(), quantity);
 
             orderItemDao.create(new OrderItem(
                     createdOrder.id(),
@@ -139,14 +139,10 @@ public class OrderService {
         if (order.status() != Order.OrderStatus.NEW)
             throw new IllegalStateException("Only NEW orders can be cancelled");
 
-        List<OrderItem> items = orderItemDao.findByOrderId(orderId);
-        // Restore product stock.
-        for (OrderItem item : items) {
-            Product product = productDao.findById(item.productId());
-            productDao.update(product.withStock(product.stock() + item.quantity()));
+        for (OrderItem item : orderItemDao.findByOrderId(orderId)) {
+            productDao.increaseStock(item.productId(), item.quantity());
         }
 
-        // Change order status.
         Order cancelledOrder = order.withStatus(Order.OrderStatus.CANCELLED);
         orderDao.update(cancelledOrder);
 

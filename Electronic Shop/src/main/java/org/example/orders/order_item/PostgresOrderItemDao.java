@@ -25,6 +25,16 @@ public class PostgresOrderItemDao implements OrderItemDao {
                     rs.getBigDecimal("price")
             );
 
+    private void validateQuantity(int quantity) {
+        if (quantity < 1 || quantity > Short.MAX_VALUE)
+            throw new IllegalArgumentException("Quantity must be between 1 and " + Short.MAX_VALUE);
+    }
+
+    private void validatePrice(java.math.BigDecimal price) {
+        if (price == null || price.signum() < 0)
+            throw new IllegalArgumentException("Price must be non-negative");
+    }
+
     @Override
     public OrderItem create(OrderItem item) {
         if (item == null)
@@ -147,15 +157,5 @@ public class PostgresOrderItemDao implements OrderItemDao {
     public void deleteByOrderId(Long orderId) {
         String sql = "DELETE FROM order_item WHERE order_id = ?";
         jdbcTemplate.update(sql, orderId);
-    }
-
-    private void validateQuantity(int quantity) {
-        if (quantity < 1 || quantity > Short.MAX_VALUE)
-            throw new IllegalArgumentException("Quantity must be between 1 and " + Short.MAX_VALUE);
-    }
-
-    private void validatePrice(java.math.BigDecimal price) {
-        if (price == null || price.signum() < 0)
-            throw new IllegalArgumentException("Price must be non-negative");
     }
 }
