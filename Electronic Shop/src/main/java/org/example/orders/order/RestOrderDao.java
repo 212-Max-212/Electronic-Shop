@@ -14,7 +14,7 @@ public class RestOrderDao implements OrderDao {
 
     @Override
     public Order create(Order order) {
-        return restClient.post("/orders", order, Order.class);
+        throw new UnsupportedOperationException("Use checkout to create an order");
     }
 
     @Override
@@ -39,11 +39,6 @@ public class RestOrderDao implements OrderDao {
 
     @Override
     public void update(Order order) {
-        restClient.put("/orders/" + order.id(), order);
-    }
-
-    @Override
-    public void delete(Long id) {
-        restClient.delete("/orders/" + id);
+        throw new UnsupportedOperationException("Orders cannot be updated directly");
     }
 }

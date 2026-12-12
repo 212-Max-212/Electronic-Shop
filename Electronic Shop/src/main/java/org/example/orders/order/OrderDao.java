@@ -15,6 +15,4 @@ public interface OrderDao {
     List<Order> findAll();
 
     void update(Order order);
-
-    void delete(Long id);
 }

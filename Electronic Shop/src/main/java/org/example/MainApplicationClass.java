@@ -23,9 +23,11 @@ import org.example.user.RestUserDao;
 
 public class MainApplicationClass extends Application {
 
+    public static String serverAddress = "http://localhost:8080";
+
     @Override
     public void init() {
-        RestClient restClient = new HttpRestClient("http://localhost:8080");
+        RestClient restClient = new HttpRestClient(serverAddress);
 
         Factory.INSTANCE.setRestClient(restClient);
 

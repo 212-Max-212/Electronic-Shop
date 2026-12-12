@@ -16,9 +16,7 @@ public class RestUserDao implements UserDao {
 
     @Override
     public User create(User user) {
-        UserResponse response = restClient.post("/users", user, UserResponse.class);
-
-        return response.toUser();
+        throw new UnsupportedOperationException("Use the registration endpoint to create users");
     }
 
     @Override
@@ -28,14 +26,18 @@ public class RestUserDao implements UserDao {
 
     @Override
     public User findByEmail(String email) {
-        String encodedEmail = URLEncoder.encode(email, StandardCharsets.UTF_8);
+        if (email == null || email.isBlank())
+            throw new IllegalArgumentException("Email cannot be empty");
+
+        String encodedEmail = URLEncoder.encode(email.trim(), StandardCharsets.UTF_8);
 
         return restClient.get("/users/by-email?email=" + encodedEmail, UserResponse.class).toUser();
     }
 
     @Override
     public List<User> findAll() {
-        return restClient.getList("/users", UserResponse.class)
+        return restClient
+                .getList("/users", UserResponse.class)
                 .stream()
                 .map(UserResponse::toUser)
                 .toList();
@@ -43,6 +45,9 @@ public class RestUserDao implements UserDao {
 
     @Override
     public void update(User user) {
+        if (user == null || user.id() == null)
+            throw new IllegalArgumentException("User and user ID cannot be null");
+
         restClient.put("/users/" + user.id(), user);
     }
 

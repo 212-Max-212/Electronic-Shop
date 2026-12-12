@@ -8,6 +8,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
 import org.example.factory.Factory;
+import org.example.orders.order.CancelOrderRequest;
 import org.example.ui.header.HeaderController;
 import org.example.ui.app.AppLayoutController;
 import org.example.ui.product_detail.ProductDetailController;
@@ -21,7 +22,6 @@ import org.example.product.ProductDao;
 
 import org.example.review.ReviewDao;
 
-import org.example.orders.OrderService;
 import org.example.orders.address.Address;
 import org.example.orders.address.AddressDao;
 import org.example.orders.order.Order;
@@ -87,8 +87,6 @@ public class ProfileController {
     private ReviewDao reviewDao;
     private UserDao userDao;
 
-    private OrderService orderService;
-
     @FXML
     private void initialize() {
         showProfileTab();
@@ -104,14 +102,6 @@ public class ProfileController {
         productDao = Factory.INSTANCE.getProductDao();
         reviewDao = Factory.INSTANCE.getReviewDao();
         userDao = Factory.INSTANCE.getUserDao();
-
-        orderService = new OrderService(
-                productDao,
-                addressDao,
-                orderDao,
-                orderItemDao,
-                userSession
-        );
 
         headerController.configure(appLayoutController);
 
@@ -176,25 +166,29 @@ public class ProfileController {
         User user = userSession.getCurrentUser();
         if (user == null) return;
 
-        List<Address> addresses = addressDao.findActiveByUserId(user.id());
+        try {
+            List<Address> addresses = addressDao.findActiveByUserId(user.id());
 
-        if (addresses.isEmpty()) {
-            addressesContainer.getChildren().add(new Label("You have no saved addresses."));
-            return;
-        }
-
-        for (Address address : addresses) {
-            try {
-                var loader = new FXMLLoader(getClass().getResource("AddressCard.fxml"));
-                Parent card = loader.load();
-
-                AddressCardController controller = loader.getController();
-                controller.setData(address, this::editAddress, this::deactivateAddress, this::reactivateAddress);
-
-                addressesContainer.getChildren().add(card);
-            } catch (IOException e) {
-                showError("Could not load address card.");
+            if (addresses.isEmpty()) {
+                addressesContainer.getChildren().add(new Label("You have no saved addresses."));
+                return;
             }
+
+            for (Address address : addresses) {
+                try {
+                    var loader = new FXMLLoader(getClass().getResource("AddressCard.fxml"));
+                    Parent card = loader.load();
+
+                    AddressCardController controller = loader.getController();
+                    controller.setData(address, this::editAddress, this::deactivateAddress, this::reactivateAddress);
+
+                    addressesContainer.getChildren().add(card);
+                } catch (IOException e) {
+                    showError("Could not load address card.");
+                }
+            }
+        } catch (RuntimeException e) {
+            showError("Could not load addresses: " + e.getMessage());
         }
     }
 
@@ -250,6 +244,8 @@ public class ProfileController {
             dialog.showAndWait().ifPresent(address -> loadAddresses());
         } catch (IOException e) {
             showError("Could not open address form.");
+        } catch (RuntimeException e) {
+            showError("Could not save address: " + e.getMessage());
         }
     }
 
@@ -280,29 +276,34 @@ public class ProfileController {
         User user = userSession.getCurrentUser();
         if (user == null) return;
 
-        List<Order> orders = orderDao
-                .findByUserId(user.id())
-                .stream()
-                .sorted(Comparator.comparing(Order::createdAt, Comparator.nullsLast(Comparator.reverseOrder())))
-                .toList();
+        try {
+            List<Order> orders = orderDao
+                    .findByUserId(user.id())
+                    .stream()
+                    .sorted(Comparator.comparing(
+                            Order::createdAt, Comparator.nullsLast(Comparator.reverseOrder()))
+                    ).toList();
 
-        if (orders.isEmpty()) {
-            ordersContainer.getChildren().add(new Label("You have no orders yet."));
-            return;
-        }
-
-        for (Order order : orders) {
-            try {
-                var loader = new FXMLLoader(getClass().getResource("OrderCard.fxml"));
-                Parent card = loader.load();
-
-                OrderCardController controller = loader.getController();
-                controller.setData(order, orderItemDao, this::openProduct, this::cancelOrder);
-
-                ordersContainer.getChildren().add(card);
-            } catch (IOException e) {
-                showError("Could not load order card.");
+            if (orders.isEmpty()) {
+                ordersContainer.getChildren().add(new Label("You have no orders yet."));
+                return;
             }
+
+            for (Order order : orders) {
+                try {
+                    var loader = new FXMLLoader(getClass().getResource("OrderCard.fxml"));
+                    Parent card = loader.load();
+
+                    OrderCardController controller = loader.getController();
+                    controller.setData(order, orderItemDao, this::openProduct, this::cancelOrder);
+
+                    ordersContainer.getChildren().add(card);
+                } catch (IOException e) {
+                    showError("Could not load order card.");
+                }
+            }
+        } catch (RuntimeException e) {
+            showError("Could not load orders: " + e.getMessage());
         }
     }
 
@@ -316,7 +317,17 @@ public class ProfileController {
         confirmation.showAndWait().ifPresent(button -> {
             if (button == ButtonType.OK) {
                 try {
-                    orderService.cancelOrder(userSession.getCurrentUser().id(), order.id());
+                    User user = userSession.getCurrentUser();
+
+                    if (user == null) {
+                        showError("You must be logged in.");
+                        return;
+                    }
+
+                    Factory.INSTANCE.getRestClient().post(
+                            "/orders/" + order.id() + "/cancel", new CancelOrderRequest(user.id()), Order.class
+                    );
+
                     loadOrders();
                 } catch (RuntimeException e) {
                     showError("Could not cancel order: " + e.getMessage());

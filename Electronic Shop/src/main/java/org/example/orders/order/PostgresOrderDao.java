@@ -152,20 +152,7 @@ public class PostgresOrderDao implements OrderDao {
             throw new NoSuchElementException("Order with id: " + order.id() + " not found");
     }
 
-    @Override
-    public void delete(Long id) {
-        // Like MemoryOrderDao, deletion means cancellation.
-        String sql = """
-                UPDATE orders
-                SET status_id = ?
-                WHERE id = ?
-                """;
 
-        int updated = jdbcTemplate.update(sql, getStatusId(Order.OrderStatus.CANCELLED), id);
-        if (updated == 0)
-            throw new NoSuchElementException("Order with id: " + id + " not found");
-
-    }
 
     private Long getStatusId(Order.OrderStatus status) {
         String sql = """

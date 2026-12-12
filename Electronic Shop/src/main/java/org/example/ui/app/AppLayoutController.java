@@ -12,7 +12,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import lombok.Setter;
 import org.example.factory.Factory;
-import org.example.orders.OrderService;
+import org.example.orders.order.CheckoutRequest;
 import org.example.orders.order.Order;
 import org.example.product.Product;
 import org.example.ui.cart.CartItemController;
@@ -190,24 +190,11 @@ public class AppLayoutController {
     private void openCheckout() {
         try {
             var loader = new FXMLLoader(getClass().getResource("/org/example/ui/checkout/Checkout.fxml"));
+
             Parent page = loader.load();
 
-            OrderService orderService = new OrderService(
-                    Factory.INSTANCE.getProductDao(),
-                    Factory.INSTANCE.getAddressDao(),
-                    Factory.INSTANCE.getOrderDao(),
-                    Factory.INSTANCE.getOrderItemDao(),
-                    Factory.INSTANCE.getUserSession()
-            );
-
             CheckoutController controller = loader.getController();
-
-            controller.setData(
-                    this,
-                    Factory.INSTANCE.getAddressDao(),
-                    orderService,
-                    Factory.INSTANCE.getUserSession()
-            );
+            controller.setData(this, Factory.INSTANCE.getAddressDao(), Factory.INSTANCE.getUserSession());
 
             closeCart();
             navigateTo(page);
@@ -230,11 +217,20 @@ public class AppLayoutController {
     }
 
 
-    public Order completeCheckout(Long addressId, OrderService orderService) {
-        Map<Long, Integer> quantities = new LinkedHashMap<>();
+    public Order completeCheckout(Long addressId) {
+        var userSession = Factory.INSTANCE.getUserSession();
+        var user = userSession.getCurrentUser();
 
+        if (user == null)
+            throw new IllegalStateException("User is not logged in");
+        if (cartItems.isEmpty())
+            throw new IllegalStateException("Cart is empty");
+
+        Map<Long, Integer> quantities = new LinkedHashMap<>();
         cartItems.forEach((productId, item) -> quantities.put(productId, item.quantity));
-        Order order = orderService.placeOrder(addressId, quantities);
+
+        CheckoutRequest request = new CheckoutRequest(user.id(), addressId, quantities);
+        Order order = Factory.INSTANCE.getRestClient().post("/orders/checkout", request, Order.class);
 
         // Clear cart only after successful order creation.
         cartItems.clear();

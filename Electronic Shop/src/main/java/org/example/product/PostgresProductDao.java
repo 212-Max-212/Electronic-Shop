@@ -181,11 +181,15 @@ public class PostgresProductDao implements ProductDao {
     }
 
     private void changeActiveStatus(Long id, boolean active) {
+        if (id == null)
+            throw new IllegalArgumentException("Product ID cannot be null");
+
         String sql = """
                 UPDATE product
                 SET active = ?
                 WHERE id = ?
                 """;
+
         int updated = jdbcTemplate.update(sql, active, id);
 
         if (updated == 0)

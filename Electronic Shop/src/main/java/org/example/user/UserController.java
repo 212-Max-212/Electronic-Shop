@@ -1,10 +1,12 @@
 package org.example.user;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.NoSuchElementException;
 
 @RestController
@@ -19,16 +21,24 @@ public class UserController {
 
     @PostMapping("/login")
     public UserResponse login(@RequestBody LoginRequest request) {
+        if (request == null
+                || request.email() == null || request.email().isBlank()
+                || request.password() == null || request.password().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email and password are required");
+        }
+
         User user;
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
 
         try {
-            user = userDao.findByEmail(request.email().trim().toLowerCase());
+            user = userDao.findByEmail(email);
         } catch (NoSuchElementException e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
 
-        if (!user.active() || !PasswordUtil.verify(request.password(), user.passwordHash()))
+        if (!user.active() || !PasswordUtil.verify(request.password(), user.passwordHash())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
+        }
 
         return UserResponse.from(user);
     }
@@ -36,14 +46,15 @@ public class UserController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse register(@RequestBody RegisterRequest request) {
-        if (request.email() == null || request.email().isBlank()
+        if (request == null
+                || request.email() == null || request.email().isBlank()
                 || request.password() == null || request.password().length() < 8
                 || request.firstName() == null || request.firstName().isBlank()
                 || request.lastName() == null || request.lastName().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid registration data");
         }
 
-        String email = request.email().trim().toLowerCase();
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
 
         try {
             userDao.findByEmail(email);
@@ -64,7 +75,12 @@ public class UserController {
                 request.birthDate()
         );
 
-        return UserResponse.from(userDao.create(user));
+        try {
+            return UserResponse.from(userDao.create(user));
+        } catch (DataIntegrityViolationException e) {
+            // Handles duplicate email if another registration happened simultaneously.
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
+        }
     }
 
     @GetMapping("/{id}")
@@ -79,7 +95,7 @@ public class UserController {
     @GetMapping("/by-email")
     public UserResponse findByEmail(@RequestParam String email) {
         try {
-            return UserResponse.from(userDao.findByEmail(email));
+            return UserResponse.from(userDao.findByEmail(email.trim().toLowerCase(Locale.ROOT)));
         } catch (NoSuchElementException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }

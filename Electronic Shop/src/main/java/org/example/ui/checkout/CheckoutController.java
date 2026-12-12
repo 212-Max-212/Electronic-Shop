@@ -3,14 +3,13 @@ package org.example.ui.checkout;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.util.StringConverter;
-import org.example.orders.OrderService;
 import org.example.orders.address.Address;
 import org.example.orders.address.AddressDao;
 import org.example.orders.order.Order;
+import org.example.ui.app.AppLayoutController;
 import org.example.ui.header.HeaderController;
 import org.example.user.User;
 import org.example.user.UserSession;
-import org.example.ui.app.AppLayoutController;
 
 import java.util.List;
 import java.util.Locale;
@@ -43,18 +42,15 @@ public class CheckoutController {
 
     private AppLayoutController appLayoutController;
     private AddressDao addressDao;
-    private OrderService orderService;
     private UserSession userSession;
 
     public void setData(
             AppLayoutController appLayoutController,
             AddressDao addressDao,
-            OrderService orderService,
             UserSession userSession
     ) {
         this.appLayoutController = appLayoutController;
         this.addressDao = addressDao;
-        this.orderService = orderService;
         this.userSession = userSession;
 
         headerController.configure(appLayoutController);
@@ -92,11 +88,19 @@ public class CheckoutController {
             return;
         }
 
-        List<Address> addresses = addressDao.findActiveByUserId(user.id());
-        addressComboBox.getItems().setAll(addresses);
+        try {
+            List<Address> addresses = addressDao.findActiveByUserId(user.id());
+            addressComboBox.getItems().setAll(addresses);
 
-        if (!addresses.isEmpty())
+            if (addresses.isEmpty()) {
+                messageLabel.setText("You don't have any saved addresses. Add one first.");
+                return;
+            }
+
             addressComboBox.getSelectionModel().selectFirst();
+        } catch (RuntimeException e) {
+            messageLabel.setText("Could not load addresses: " + e.getMessage());
+        }
     }
 
     @FXML
@@ -168,7 +172,7 @@ public class CheckoutController {
         }
 
         try {
-            Order order = appLayoutController.completeCheckout(selectedAddress.id(), orderService);
+            Order order = appLayoutController.completeCheckout(selectedAddress.id());
 
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
             alert.setTitle("Order completed");

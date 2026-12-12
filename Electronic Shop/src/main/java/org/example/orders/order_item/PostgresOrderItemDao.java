@@ -27,7 +27,11 @@ public class PostgresOrderItemDao implements OrderItemDao {
 
     @Override
     public OrderItem create(OrderItem item) {
+        if (item == null)
+            throw new IllegalArgumentException("Order item is required");
+
         validateQuantity(item.quantity());
+        validatePrice(item.price());
 
         String sql = """
                 INSERT INTO order_item (
@@ -99,7 +103,11 @@ public class PostgresOrderItemDao implements OrderItemDao {
 
     @Override
     public void update(OrderItem item) {
+        if (item == null)
+            throw new IllegalArgumentException("Order item is required");
+
         validateQuantity(item.quantity());
+        validatePrice(item.price());
 
         String sql = """
                 UPDATE order_item
@@ -119,16 +127,18 @@ public class PostgresOrderItemDao implements OrderItemDao {
         );
 
         if (updated == 0)
-            throw new NoSuchElementException(
-                    "Order item not found for order: " + item.orderId() + ", product: " + item.productId()
-            );
+            throw new NoSuchElementException("Order item not found for order: " + item.orderId() + ", product: " + item.productId());
     }
 
     @Override
     public void delete(Long orderId, Long productId) {
-        String sql = "DELETE FROM order_item WHERE order_id = ? AND product_id = ?";
+        String sql = """
+                DELETE FROM order_item
+                WHERE order_id = ? AND product_id = ?
+                """;
 
         int deleted = jdbcTemplate.update(sql, orderId, productId);
+
         if (deleted == 0)
             throw new NoSuchElementException("Order item not found for order: " + orderId + ", product: " + productId);
     }
@@ -142,5 +152,10 @@ public class PostgresOrderItemDao implements OrderItemDao {
     private void validateQuantity(int quantity) {
         if (quantity < 1 || quantity > Short.MAX_VALUE)
             throw new IllegalArgumentException("Quantity must be between 1 and " + Short.MAX_VALUE);
+    }
+
+    private void validatePrice(java.math.BigDecimal price) {
+        if (price == null || price.signum() < 0)
+            throw new IllegalArgumentException("Price must be non-negative");
     }
 }

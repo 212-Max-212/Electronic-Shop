@@ -21,6 +21,9 @@ public class ProductController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Product create(@RequestBody Product product) {
+        if (product == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Product cannot be null");
+
         try {
             return productDao.create(product);
         } catch (IllegalArgumentException e) {
@@ -39,8 +42,11 @@ public class ProductController {
 
     @GetMapping("/by-name")
     public Product findByName(@RequestParam String name) {
+        if (name == null || name.isBlank())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Product name cannot be empty");
+
         try {
-            return productDao.findByName(name);
+            return productDao.findByName(name.trim());
         } catch (NoSuchElementException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
         }
@@ -63,6 +69,13 @@ public class ProductController {
 
     @GetMapping("/price-range")
     public List<Product> findInPriceRange(@RequestParam BigDecimal lowerPrice, @RequestParam BigDecimal upperPrice) {
+        if (lowerPrice == null || upperPrice == null
+                || lowerPrice.compareTo(BigDecimal.ZERO) < 0
+                || upperPrice.compareTo(BigDecimal.ZERO) < 0
+                || lowerPrice.compareTo(upperPrice) > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid price range");
+        }
+
         try {
             return productDao.findInPriceRange(lowerPrice, upperPrice);
         } catch (IllegalArgumentException e) {
