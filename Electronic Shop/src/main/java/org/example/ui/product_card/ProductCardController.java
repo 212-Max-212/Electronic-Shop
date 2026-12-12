@@ -7,6 +7,7 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
 import lombok.Setter;
 import org.example.MainApplicationClass;
 import org.example.image.ImageDao;
@@ -83,7 +84,13 @@ public class ProductCardController {
         );
 
         productPrice.setText(product.price() + " €");
-        productStock.setText(product.stock() > 0 ? "In stock: " + product.stock() : "Out of stock");
+        if (product.stock() > 0) {
+            productStock.setText("In stock");
+            productStock.setTextFill(Color.web("#27834a"));
+        } else {
+            productStock.setText("Out of stock");
+            productStock.setTextFill(Color.web("#e53935"));
+        }
 
         addToCartButton.setDisable(!product.active() || product.stock() <= 0);
 
