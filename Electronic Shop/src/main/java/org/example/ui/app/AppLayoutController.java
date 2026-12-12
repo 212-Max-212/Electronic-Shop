@@ -12,19 +12,15 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import lombok.Setter;
 import org.example.factory.Factory;
-import org.example.orders.order.CheckoutRequest;
 import org.example.orders.order.Order;
 import org.example.product.Product;
-import org.example.ui.cart.CartItemController;
+import org.example.ui.cart.Cart;
+import org.example.ui.cart.CartView;
+import org.example.ui.checkout.CheckoutClient;
 import org.example.ui.checkout.CheckoutController;
 import org.example.ui.profile.AuthPageNavigator;
 
 import java.io.IOException;
-import java.math.BigDecimal;
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.function.Consumer;
 
 public class AppLayoutController {
@@ -48,137 +44,38 @@ public class AppLayoutController {
     private HBox cartFooter;
 
     @Setter
+    private Runnable productsChangedHandler;
+
+    @Setter
     private Consumer<String> mainPageSearchHandler;
 
-    private Parent mainPage;
+    private final Cart cart = new Cart();
+    private final CheckoutClient checkoutClient = new CheckoutClient();
 
-    private final Map<Long, CartItem> cartItems = new LinkedHashMap<>();
+    private PageNavigator navigator;
+    private CartView cartView;
 
-    private final Deque<Parent> pageHistory = new ArrayDeque<>();
-
-    private static class CartItem {
-        private final Product product;
-        private int quantity;
-
-        public CartItem(Product product) {
-            this.product = product;
-            this.quantity = 1;
-        }
+    @FXML
+    private void initialize() {
+        navigator = new PageNavigator(pageContainer);
+        cartView = new CartView(cartItemsContainer, cart, this::renderCart);
     }
 
-    // Set the first page when the application starts.
+    // Navigation
     public void setInitialPage(Parent page) {
-        this.mainPage = page;
-        pageContainer.getChildren().setAll(page);
+        navigator.setInitialPage(page);
     }
 
-    // Open a new page and remember the current one.
     public void navigateTo(Parent page) {
-        if (page == null || page == pageContainer)
-            throw new IllegalArgumentException("Invalid page");
-
-        Parent currentPage = (Parent) pageContainer.getChildren().getFirst();
-        if (currentPage == page) return;
-
-        pageHistory.push(currentPage);
-        pageContainer.getChildren().setAll(page);
+        navigator.navigateTo(page);
     }
 
-
-    // Return to the previous page.
     public void goBack() {
-        if (pageHistory.isEmpty()) return;
-
-        Parent previousPage = pageHistory.pop();
-        if (previousPage == pageContainer)
-            throw new IllegalStateException("pageContainer cannot be stored in page history");
-
-        pageContainer.getChildren().setAll(previousPage);
-    }
-
-    public void addToCart(Product product) {
-        if (product == null || !product.active() || product.stock() <= 0) return;
-
-        CartItem item = cartItems.get(product.id());
-
-        if (item == null) cartItems.put(product.id(), new CartItem(product));
-        else if (item.quantity < product.stock()) item.quantity++;
-
-        renderCart();
-    }
-
-    private void changeQuantity(Long productId, int change) {
-        CartItem item = cartItems.get(productId);
-        if (item == null) return;
-
-        int newQuantity = item.quantity + change;
-
-        if (newQuantity <= 0) cartItems.remove(productId);
-        else if (newQuantity <= item.product.stock()) item.quantity = newQuantity;
-
-        renderCart();
-    }
-
-    private void removeFromCart(Long productId) {
-        cartItems.remove(productId);
-        renderCart();
-    }
-
-    private void renderCart() {
-        cartItemsContainer.getChildren().clear();
-
-        boolean isEmpty = cartItems.isEmpty();
-
-        emptyCartLabel.setVisible(isEmpty);
-        emptyCartLabel.setManaged(isEmpty);
-
-        cartFooter.setVisible(!isEmpty);
-        cartFooter.setManaged(!isEmpty);
-
-        if (isEmpty) {
-            cartTotalLabel.setText("Total: 0.00 €");
-            return;
-        }
-
-        BigDecimal total = BigDecimal.ZERO;
-
-        for (Map.Entry<Long, CartItem> entry : cartItems.entrySet()) {
-            CartItem item = entry.getValue();
-            Product product = item.product;
-
-            BigDecimal price = new BigDecimal(String.valueOf(product.price()));
-            total = total.add(price.multiply(BigDecimal.valueOf(item.quantity)));
-
-            try {
-                var loader = new FXMLLoader(getClass().getResource("/org/example/ui/cart/CartItem.fxml"));
-
-                Parent row = loader.load();
-                CartItemController controller = loader.getController();
-
-                controller.setData(
-                        product,
-                        null,
-                        item.quantity,
-                        () -> changeQuantity(product.id(), -1),
-                        () -> changeQuantity(product.id(), 1),
-                        () -> removeFromCart(product.id())
-                );
-
-                cartItemsContainer.getChildren().add(row);
-            } catch (IOException e) {
-                throw new RuntimeException("Failed to load cart item", e);
-            }
-        }
-        cartTotalLabel.setText("Total: " + String.format("%.2f", total) + " €");
+        navigator.goBack();
     }
 
     public void searchFromAnywhere(String query) {
-        if (mainPage == null) return;
-
-        pageHistory.clear();
-        pageContainer.getChildren().setAll(mainPage);
-
-        if (mainPageSearchHandler != null)
+        if (navigator.goHome() && mainPageSearchHandler != null)
             mainPageSearchHandler.accept(query);
     }
 
@@ -186,61 +83,12 @@ public class AppLayoutController {
         AuthPageNavigator.openProfile(this);
     }
 
-
-    private void openCheckout() {
-        try {
-            var loader = new FXMLLoader(getClass().getResource("/org/example/ui/checkout/Checkout.fxml"));
-
-            Parent page = loader.load();
-
-            CheckoutController controller = loader.getController();
-            controller.setData(this, Factory.INSTANCE.getAddressDao(), Factory.INSTANCE.getUserSession());
-
-            closeCart();
-            navigateTo(page);
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to open checkout page", e);
-        }
-    }
-
-    @FXML
-    private void checkout() {
-        if (cartItems.isEmpty()) return;
-
-        if (!Factory.INSTANCE.getUserSession().isLoggedIn()) {
-            closeCart();
-            openProfile();
-            return;
-        }
-
-        openCheckout();
-    }
-
-
-    public Order completeCheckout(Long addressId) {
-        var userSession = Factory.INSTANCE.getUserSession();
-        var user = userSession.getCurrentUser();
-
-        if (user == null)
-            throw new IllegalStateException("User is not logged in");
-        if (cartItems.isEmpty())
-            throw new IllegalStateException("Cart is empty");
-
-        Map<Long, Integer> quantities = new LinkedHashMap<>();
-        cartItems.forEach((productId, item) -> quantities.put(productId, item.quantity));
-
-        CheckoutRequest request = new CheckoutRequest(user.id(), addressId, quantities);
-        Order order = Factory.INSTANCE.getRestClient().post("/orders/checkout", request, Order.class);
-
-        // Clear cart only after successful order creation.
-        cartItems.clear();
+    // Cart
+    public void addToCart(Product product) {
+        cart.add(product);
         renderCart();
-        closeCart();
-
-        return order;
     }
 
-    // Show the cart overlay.
     public void openCart() {
         renderCart();
 
@@ -248,7 +96,6 @@ public class AppLayoutController {
         cartOverlay.setVisible(true);
     }
 
-    // Hide the cart overlay.
     @FXML
     private void closeCart() {
         cartOverlay.setVisible(false);
@@ -261,6 +108,68 @@ public class AppLayoutController {
         event.consume();
     }
 
+    private void renderCart() {
+        cartView.render();
+
+        boolean empty = cart.isEmpty();
+
+        emptyCartLabel.setVisible(empty);
+        emptyCartLabel.setManaged(empty);
+
+        cartFooter.setVisible(!empty);
+        cartFooter.setManaged(!empty);
+
+        cartTotalLabel.setText("Total: " + String.format("%.2f", cart.total()) + " €");
+    }
+
+    // Checkout
+    @FXML
+    private void checkout() {
+        if (cart.isEmpty()) return;
+
+        if (!Factory.INSTANCE.getUserSession().isLoggedIn()) {
+            closeCart();
+            openProfile();
+            return;
+        }
+
+        openCheckout();
+    }
+
+    private void openCheckout() {
+        try {
+            var loader = new FXMLLoader(getClass().getResource("/org/example/ui/checkout/Checkout.fxml"));
+            Parent page = loader.load();
+
+            CheckoutController controller = loader.getController();
+            controller.setData(this, Factory.INSTANCE.getAddressDao(), Factory.INSTANCE.getUserSession());
+
+            closeCart();
+            navigateTo(page);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to open checkout page", e);
+        }
+    }
+
+    public void notifyProductsChanged() {
+        if (productsChangedHandler != null)
+            productsChangedHandler.run();
+    }
+
+    public Order completeCheckout(Long addressId) {
+        Order order = checkoutClient.placeOrder(addressId, cart.quantities());
+
+        // Clear cart only after successful order creation.
+        cart.clear();
+        renderCart();
+        closeCart();
+
+        if (productsChangedHandler != null) productsChangedHandler.run();
+
+        return order;
+    }
+
+    // Keyboard
     public void setupEscapeKey(Scene scene) {
         scene.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ESCAPE && cartOverlay.isVisible()) {
