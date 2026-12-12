@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.example.exceptions.UnauthorizedException;
 
 import java.io.IOException;
 import java.net.URI;
@@ -42,6 +43,67 @@ public class HttpRestClient implements RestClient {
         return HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + path))
                 .timeout(REQUEST_TIMEOUT);
+    }
+
+    private HttpRequest createRequest(String path, String method, Object body) {
+        try {
+            String json = objectMapper.writeValueAsString(body);
+
+            return requestBuilder(path)
+                    .header("Content-Type", "application/json")
+                    .method(method, HttpRequest.BodyPublishers.ofString(json))
+                    .build();
+
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to serialize request", e);
+        }
+    }
+
+    private <T> T send(HttpRequest request, Class<T> responseType) {
+        HttpResponse<String> response = execute(request);
+
+        if (response.body().isBlank()) return null;
+
+        try {
+            return objectMapper.readValue(response.body(), responseType);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to deserialize response", e);
+        }
+    }
+
+    private HttpResponse<String> execute(HttpRequest request) {
+        try {
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            int status = response.statusCode();
+
+            if (status >= 200 && status < 300)
+                return response;
+
+            String message = errorMessage(response);
+
+            throw switch (status) {
+                case 400 -> new IllegalArgumentException(message);
+                case 401 -> new UnauthorizedException(message);
+                case 404 -> new NoSuchElementException(message);
+                case 409 -> new IllegalStateException(message);
+                default -> new RuntimeException("HTTP error: " + status + ", " + message);
+            };
+        } catch (IOException e) {
+            throw new RuntimeException("REST request failed", e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("REST request interrupted", e);
+        }
+    }
+
+    private String errorMessage(HttpResponse<String> response) {
+        try {
+            String detail = objectMapper.readTree(response.body()).path("detail").asText();
+            if (!detail.isBlank())
+                return detail;
+        } catch (IOException ignored) {
+        }
+        return "HTTP error: " + response.statusCode();
     }
 
     @Override
@@ -113,50 +175,5 @@ public class HttpRestClient implements RestClient {
                 .build();
 
         execute(request);
-    }
-
-    private HttpRequest createRequest(String path, String method, Object body) {
-        try {
-            String json = objectMapper.writeValueAsString(body);
-
-            return requestBuilder(path)
-                    .header("Content-Type", "application/json")
-                    .method(method, HttpRequest.BodyPublishers.ofString(json))
-                    .build();
-
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to serialize request", e);
-        }
-    }
-
-    private <T> T send(HttpRequest request, Class<T> responseType) {
-        HttpResponse<String> response = execute(request);
-
-        if (response.body().isBlank()) return null;
-
-        try {
-            return objectMapper.readValue(response.body(), responseType);
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to deserialize response", e);
-        }
-    }
-
-    private HttpResponse<String> execute(HttpRequest request) {
-        try {
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            int status = response.statusCode();
-
-            if (status == 404)
-                throw new NoSuchElementException("Resource not found");
-            if (status < 200 || status >= 300)
-                throw new RuntimeException("HTTP error: " + status + ", " + response.body());
-
-            return response;
-        } catch (IOException e) {
-            throw new RuntimeException("REST request failed", e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new RuntimeException("REST request interrupted", e);
-        }
     }
 }
