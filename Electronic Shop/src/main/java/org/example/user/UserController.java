@@ -30,6 +30,9 @@ public class UserController {
         User user;
         String email = request.email().trim().toLowerCase(Locale.ROOT);
 
+        if (!email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid email");
+
         try {
             user = userDao.findByEmail(email);
         } catch (NoSuchElementException e) {

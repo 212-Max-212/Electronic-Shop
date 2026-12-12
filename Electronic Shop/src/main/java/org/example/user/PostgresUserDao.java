@@ -51,6 +51,17 @@ public class PostgresUserDao implements UserDao {
         }
     }
 
+    private void setActive(Long id, boolean active) {
+        if (id == null)
+            throw new IllegalArgumentException("User ID cannot be null");
+
+        String sql = "UPDATE users SET active = ? WHERE id = ?";
+
+        int updated = jdbcTemplate.update(sql, active, id);
+        if (updated == 0)
+            throw new NoSuchElementException("User with id: " + id + " not found");
+    }
+
     @Override
     @Transactional
     public User create(User user) {
@@ -72,10 +83,9 @@ public class PostgresUserDao implements UserDao {
                     role_id,
                     phone,
                     active,
-                    birth_date,
-                    company_id
+                    birth_date
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 RETURNING id
                 """;
 
@@ -173,6 +183,8 @@ public class PostgresUserDao implements UserDao {
     public void update(User user) {
         if (user == null || user.id() == null)
             throw new IllegalArgumentException("User and user ID cannot be null");
+        if (user.firstName() == null || user.firstName().isBlank() || user.lastName() == null || user.lastName().isBlank())
+            throw new IllegalArgumentException("First and last name are required");
 
         String email = normalizeEmail(user.email());
 
@@ -182,7 +194,6 @@ public class PostgresUserDao implements UserDao {
                     last_name = ?,
                     email = ?,
                     phone = ?,
-                    active = ?,
                     birth_date = ?
                 WHERE id = ?
                 """;
@@ -193,7 +204,6 @@ public class PostgresUserDao implements UserDao {
                 user.lastName(),
                 email,
                 user.phoneNumber(),
-                user.active(),
                 user.birthDate(),
                 user.id()
         );
@@ -210,16 +220,5 @@ public class PostgresUserDao implements UserDao {
     @Override
     public void reactivate(Long id) {
         setActive(id, true);
-    }
-
-    private void setActive(Long id, boolean active) {
-        if (id == null)
-            throw new IllegalArgumentException("User ID cannot be null");
-
-        String sql = "UPDATE users SET active = ? WHERE id = ?";
-
-        int updated = jdbcTemplate.update(sql, active, id);
-        if (updated == 0)
-            throw new NoSuchElementException("User with id: " + id + " not found");
     }
 }
