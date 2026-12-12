@@ -27,6 +27,21 @@ public class CartItemController {
     private Runnable onIncrease;
     private Runnable onRemove;
 
+    @FXML
+    private void decreaseQuantity() {
+        if (onDecrease != null) onDecrease.run();
+    }
+
+    @FXML
+    private void increaseQuantity() {
+        if (onIncrease != null) onIncrease.run();
+    }
+
+    @FXML
+    private void removeItem() {
+        if (onRemove != null) onRemove.run();
+    }
+
     public void setData(Product product, Image image, int quantity, Runnable onDecrease, Runnable onIncrease, Runnable onRemove) {
         nameLabel.setText(product.name());
         priceLabel.setText(product.price() + " €");
@@ -59,20 +74,5 @@ public class CartItemController {
                 }
             }
         });
-    }
-
-    @FXML
-    private void decreaseQuantity() {
-        if (onDecrease != null) onDecrease.run();
-    }
-
-    @FXML
-    private void increaseQuantity() {
-        if (onIncrease != null) onIncrease.run();
-    }
-
-    @FXML
-    private void removeItem() {
-        if (onRemove != null) onRemove.run();
     }
 }
