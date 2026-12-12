@@ -75,6 +75,7 @@
 
                 <VBox fx:id="emptyProductsMessage" alignment="CENTER" spacing="10" visible="false" managed="false">
                     <Label text="No products found" style="-fx-font-size: 24px; -fx-font-weight: bold;"/>
+                    <Label text="Try changing your search or filters." style="-fx-font-size: 14px; -fx-text-fill: #888888;"/>
                 </VBox>
             </StackPane>
 
