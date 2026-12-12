@@ -6,15 +6,14 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.VBox;
-
 import org.example.review.Review;
 import org.example.user.User;
 import org.example.user.UserDao;
 
 import java.io.IOException;
-import java.util.function.Predicate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.function.Predicate;
 
 public class ReviewCardController {
 
@@ -28,9 +27,6 @@ public class ReviewCardController {
     private Label reviewText;
 
     @FXML
-    private Button replyButton;
-
-    @FXML
     private Label publishedAt;
 
     @FXML
@@ -42,10 +38,39 @@ public class ReviewCardController {
     @FXML
     private TextArea replyInput;
 
+    @FXML
+    private VBox repliesContainer;
+
     private Predicate<String> onReply;
 
     @FXML
-    private VBox repliesContainer;
+    private void handleShowReplyForm() {
+        replyForm.setVisible(true);
+        replyForm.setManaged(true);
+        replyInput.requestFocus();
+    }
+
+    @FXML
+    private void handleCancelReply() {
+        replyInput.clear();
+        replyForm.setVisible(false);
+        replyForm.setManaged(false);
+    }
+
+    @FXML
+    private void handleSendReply() {
+        String text = replyInput.getText().trim();
+
+        if (text.isEmpty()) {
+            return;
+        }
+
+        if (onReply != null && onReply.test(text)) {
+            replyInput.clear();
+            replyForm.setVisible(false);
+            replyForm.setManaged(false);
+        }
+    }
 
     // Fill the review card and create its reply cards from the corresponding FXML layout.
     public void setData(Review review, UserDao userDao, List<Review> replies, Predicate<String> onReply) {
@@ -92,35 +117,6 @@ public class ReviewCardController {
 
                 showRepliesButton.setText(show ? "Hide answers" : "Look at " + replies.size() + " replies");
             });
-        }
-    }
-
-    @FXML
-    private void handleShowReplyForm() {
-        replyForm.setVisible(true);
-        replyForm.setManaged(true);
-        replyInput.requestFocus();
-    }
-
-    @FXML
-    private void handleCancelReply() {
-        replyInput.clear();
-        replyForm.setVisible(false);
-        replyForm.setManaged(false);
-    }
-
-    @FXML
-    private void handleSendReply() {
-        String text = replyInput.getText().trim();
-
-        if (text.isEmpty()) {
-            return;
-        }
-
-        if (onReply != null && onReply.test(text)) {
-            replyInput.clear();
-            replyForm.setVisible(false);
-            replyForm.setManaged(false);
         }
     }
 }
