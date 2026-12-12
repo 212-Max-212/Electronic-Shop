@@ -1,13 +1,14 @@
 package org.example;
 
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.stage.Stage;
-
-import org.example.category.RestCategoryDao;
 import org.example.brand.RestBrandDao;
+import org.example.category.RestCategoryDao;
 import org.example.factory.Factory;
 import org.example.image.RestImageDao;
 import org.example.orders.address.RestAddressDao;
@@ -43,7 +44,23 @@ public class MainApplicationClass extends Application {
     }
 
     @Override
-    public void start(Stage stage) throws Exception {
+    public void start(Stage stage) {
+        try {
+            showMainWindow(stage);
+        } catch (Exception e) {
+            e.printStackTrace();
+
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("E-Shop");
+            alert.setHeaderText("Could not start the application");
+            alert.setContentText("Check that the server is running at " + serverAddress);
+            alert.showAndWait();
+
+            Platform.exit();
+        }
+    }
+
+    public void showMainWindow(Stage stage) throws Exception {
         var layoutLoader = new FXMLLoader(getClass().getResource("/org/example/ui/app/AppLayout.fxml"));
         Parent root = layoutLoader.load();
 
@@ -55,7 +72,6 @@ public class MainApplicationClass extends Application {
 
         // Connect header to global cart overlay.
         mainController.setAppLayoutController(layoutController);
-        mainController.setOnCartOpen(layoutController::openCart);
 
         layoutController.setInitialPage(mainPage);
 
