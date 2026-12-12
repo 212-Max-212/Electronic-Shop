@@ -26,14 +26,14 @@
 
         <HBox alignment="CENTER" spacing="8.0">
             <FontIcon iconLiteral="fas-store" iconSize="22"/>
-            <Label fx:id="shopName" prefWidth="87.0" text="E-Shop">
+            <Label prefWidth="87.0" text="E-Shop">
                 <font>
                     <Font size="20.0"/>
                 </font>
             </Label>
         </HBox>
 
-        <HBox fx:id="searchContainer" alignment="CENTER" spacing="8.0" HBox.hgrow="ALWAYS">
+        <HBox alignment="CENTER" spacing="8.0" HBox.hgrow="ALWAYS">
 
             <HBox.margin>
                 <Insets left="35.0"/>

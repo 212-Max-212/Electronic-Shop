@@ -2,12 +2,8 @@ package org.example.ui.header;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.HBox;
-
 import lombok.Setter;
-
 import org.example.ui.app.AppLayoutController;
 
 import java.util.function.Consumer;
@@ -16,12 +12,6 @@ public class HeaderController {
 
     @FXML
     private Button backButton;
-
-    @FXML
-    private Label shopName;
-
-    @FXML
-    private HBox searchContainer;
 
     @FXML
     private TextField searchField;
