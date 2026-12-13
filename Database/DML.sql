@@ -170,15 +170,6 @@ VALUES
     true, '2026-01-01T10:00:00Z'
 ),
 (
-    'Lenovo ThinkPad E14', '21E3003QCK',
-    'Lenovo ThinkPad E14 is a business-oriented notebook offering reliable performance, a comfortable keyboard and a compact design.',
-    899.00, 10,
-    '{"RAM":"16GB","Storage":"512GB SSD","CPU":"Ryzen 5","Display":"14 inch IPS"}',
-    (SELECT id FROM brand WHERE name = 'Lenovo'),
-    (SELECT id FROM category WHERE name = 'Laptop'),
-    true, '2026-01-01T10:00:00Z'
-),
-(
     'HP Pavilion 15', '15-EG3000',
     'HP Pavilion 15 is a versatile laptop suitable for office work, web browsing and multimedia entertainment.',
     749.00, 14,
@@ -501,7 +492,7 @@ FROM product p
                    ('iPhone 15', 'foto_paz1c/iphone-15-pro-2.jpg', 1),
                    ('iPhone 15', 'foto_paz1c/iphone-15-pro-3.jpg', 2),
 
-                   ('ThinkPad E14', 'foto_paz1c/ThinkPad E14-1.jpg', 0),
+                   ('ThinkPad E14', 'foto_paz1c/ThinkPad-E14-1.jpg', 0),
                    ('ThinkPad E14', 'foto_paz1c/ThinkPad E14-2.jpg', 1),
                    ('ThinkPad E14', 'foto_paz1c/ThinkPad E14-3.jpg', 2),
 
@@ -529,7 +520,6 @@ FROM product p
                    ('HyperX Cloud III', 'foto_paz1c/HyperX Cloud III.jpg', 0),
                    ('Keychron K2 Pro', 'foto_paz1c/Keychron K2 Pro.jpg', 0),
                    ('Keychron K8 Pro', 'foto_paz1c/Keychron K8 Pro.jpg', 0),
-                   ('Lenovo ThinkPad E14', 'foto_paz1c/Lenovo Thinkpad E14.jpg', 0),
                    ('LG 27UP850', 'foto_paz1c/LG 27UP850.jpg', 0),
                    ('LG UltraGear 27GP850', 'foto_paz1c/LG UltraGear 27GP850.jpg', 0),
                    ('Logitech C920 HD Pro', 'foto_paz1c/Logitech C920 HD Pro.jpg', 0),
