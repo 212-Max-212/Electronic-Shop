@@ -1,15 +1,41 @@
 services:
   postgres:
     image: postgres:16
-    container_name: test-postgres
+    container_name: electronic-shop-db
+    restart: unless-stopped
     environment:
-      POSTGRES_DB: test_db
-      POSTGRES_USER: test
-      POSTGRES_PASSWORD: test
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
-      - "5433:5432"
+      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: electronic-shop-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      APP_IMAGES_DIRECTORY: /app/images
+    ports:
+      - "8080:8080"
+    volumes:
+      - ..:/app/images
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   postgres_data:
