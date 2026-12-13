@@ -26,7 +26,7 @@
             <Label text="Create Account" style="-fx-font-size: 26px; -fx-font-weight: bold;"/>
 
             <TextField fx:id="firstNameField" promptText="First name"/>
-            <TextField fx:id="lastNameField" promptText="Last name (optional)"/>
+            <TextField fx:id="lastNameField" promptText="Last name"/>
             <TextField fx:id="emailField" promptText="Email"/>
             <TextField fx:id="phoneField" promptText="Phone number (optional)"/>
 
