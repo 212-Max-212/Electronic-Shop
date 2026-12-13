@@ -501,7 +501,7 @@ FROM product p
                    ('iPhone 15', 'foto_paz1c/iphone-15-pro-2.jpg', 1),
                    ('iPhone 15', 'foto_paz1c/iphone-15-pro-3.jpg', 2),
 
-                   ('ThinkPad E14', 'foto_paz1c/ThinkPad E14-1.jpeg', 0),
+                   ('ThinkPad E14', 'foto_paz1c/ThinkPad E14-1.jpg', 0),
                    ('ThinkPad E14', 'foto_paz1c/ThinkPad E14-2.jpg', 1),
                    ('ThinkPad E14', 'foto_paz1c/ThinkPad E14-3.jpg', 2),
 
